@@ -540,7 +540,15 @@ export default defineConfig({
         // here, or it silently collapses back into the entry.
         advancedChunks: {
           groups: [
-            { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|react-router|react-router-dom)[\\/]/ },
+            // The second alternative is Vite's own modulepreload helper: toolchain code, not copy.
+            // Left alone it lands in whichever eager chunk first does a dynamic import(), which is
+            // i18n.ts, and Vite 8.4's bigger helper put the FR dictionary over its ratcheted cap
+            // (2026-11-30). It rides with the other vendor code, just as eager and as rarely changed.
+            // ONE group, not two: a second group with the same name emits a second chunk.
+            {
+              name: 'react-vendor',
+              test: /node_modules[\\/](react|react-dom|react-router|react-router-dom)[\\/]|vite[\\/]preload-helper/,
+            },
             { name: 'i18n', test: /[\\/]src[\\/]i18n\.ts$/ },
             // THE LAZY-SHARED GROUP — an ENUMERATED list, not a pattern, and that is the
             // whole point (stranger review 2026-10-23, item 6). Opening /board fetched
