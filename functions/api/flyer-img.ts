@@ -14,6 +14,9 @@ import { mediaHeaders, safeMediaType } from '../_lib/r2'
 // and it only returns image content. Bytes are immutable, so we cache hard at the
 // edge (caches.default) + browser, sparing repeat fetches.
 const ALLOW = new Set(['f.wishabi.net', 'images.wishabi.net'])
+// A 404/410 from Flipp is cached too (edge 24 h, browser 1 h); 5xx / network errors never.
+const GONE_EDGE_TTL = 86400
+const GONE_BROWSER_TTL = 3600
 
 export const onRequestGet: PagesFunction<Env> = async (ctx) => {
   const url = new URL(ctx.request.url)
@@ -53,6 +56,16 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     if (res && res.status < 500) break
   }
   if (!res) return serviceUnavailable('Image indisponible.')
+  if (res.status === 404 || res.status === 410) {
+    // The image is gone at Flipp: remember that at the edge for a day (browser: an
+    // hour), so a repeat download stops here instead of asking Flipp again.
+    const gone = notFound()
+    gone.headers.set('cache-control', `public, max-age=${GONE_BROWSER_TTL}`)
+    const stored = gone.clone()
+    stored.headers.set('cache-control', `public, max-age=${GONE_EDGE_TTL}`)
+    ctx.waitUntil(cache.put(cacheKey, stored))
+    return gone
+  }
   if (!res.ok) return notFound()
   // Same origin as the app, so the same allowlist + headers as /api/img: a clipping
   // that arrives as SVG is not an image we will vouch for (review 2026-11-17, P0 #1).
