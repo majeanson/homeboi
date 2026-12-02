@@ -8,6 +8,16 @@
 // A small concurrency pool keeps it off the critical path without flooding the proxy —
 // the browser already caps itself at ~6 connections per origin. `onTick` reports
 // progress (count done) for callers that show a download bar; silent callers omit it.
+// URLs that answered 404/410 this session (an image gone at its source). Remembered in
+// memory so the next warm skips them instead of asking again; they still tick the bar
+// as done, since a dead image is not a failed download.
+const gone = new Set<string>()
+
+/** Test seam: forget the session's not-found memory. */
+export function resetGoneImages(): void {
+  gone.clear()
+}
+
 export async function warmImageCache(
   urls: string[],
   concurrency = 6,
@@ -21,8 +31,11 @@ export async function warmImageCache(
     while (next < queue.length) {
       const u = queue[next++]
       if (u === undefined) break
-      // oxlint-disable-next-line babillard/no-bare-fetch, babillard/no-anonymous-catch -- warms the service worker cache with image URLs (api() would parse the bytes as JSON), best-effort
-      await fetch(u).catch(() => {})
+      if (!gone.has(u)) {
+        // oxlint-disable-next-line babillard/no-bare-fetch, babillard/no-anonymous-catch -- warms the service worker cache with image URLs (api() would parse the bytes as JSON), best-effort
+        const res = await fetch(u).catch(() => undefined)
+        if (res && (res.status === 404 || res.status === 410)) gone.add(u)
+      }
       done++
       onTick?.(done)
     }
