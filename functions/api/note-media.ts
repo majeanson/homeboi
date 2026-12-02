@@ -28,7 +28,7 @@ export const onRequestPost = authed(async (ctx) => {
   if (!kind) return badRequest('Audio, image ou scène requis.')
   // Type already validated to audio/image/json above → accept any here; the prefix
   // is dynamic (ns_ for the editable scene, nm_ otherwise).
-  const up = await uploadR2Media(ctx.env.PHOTOS!, ctx.request, { env: ctx.env,
+  const up = await uploadR2Media(ctx.env.PHOTOS, ctx.request, { env: ctx.env,
     prefix: kind === 'scene' ? 'ns' : 'nm',
     maxBytes: MAX_BYTES,
     accept: () => true,
@@ -55,7 +55,7 @@ export const onRequestDelete = authed(async (ctx) => {
   const body = await readJson<{ key?: string }>(ctx.request)
   const key = body?.key?.trim()
   if (!isValidR2Key(key)) return badRequest('key invalide.')
-  if (!key!.startsWith('nm_') && !key!.startsWith('ns_')) return badRequest('key hors périmètre.')
+  if (!key.startsWith('nm_') && !key.startsWith('ns_')) return badRequest('key hors périmètre.')
   await deleteR2Blob(ctx.env, key)
   return ok({ ok: true })
 })

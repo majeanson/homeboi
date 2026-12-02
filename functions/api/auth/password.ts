@@ -1,4 +1,4 @@
-import { badRequest, readJson, serverError } from '../../_lib/json'
+import { badRequest, forbidden, readJson, serverError } from '../../_lib/json'
 import { authed } from '../../_lib/route'
 import { requirePassword } from '../../_lib/sudo'
 import { hashPassword } from '../../_lib/password'
@@ -23,7 +23,8 @@ export const onRequestPost = authed(async (ctx, actor) => {
   if (next.length < 8) return badRequest('Mot de passe trop court (8 caractères minimum).')
   const denied = await requirePassword(ctx.env, actor, body?.current)
   if (denied) return denied
-  const email = actor.email!
+  const email = actor.email
+  if (!email) return forbidden('Cette action demande le compte, pas une tablette.')
   await ctx.env.DB.batch([
     ctx.env.DB.prepare('UPDATE operators SET password_hash = ? WHERE email = ?').bind(await hashPassword(next), email),
     revokeAllSessionsStatement(ctx.env, email),

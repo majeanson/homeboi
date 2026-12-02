@@ -1,4 +1,4 @@
-import { readJson, serverError } from '../../_lib/json'
+import { forbidden, readJson, serverError } from '../../_lib/json'
 import { authed } from '../../_lib/route'
 import { requirePassword } from '../../_lib/sudo'
 import { revokeAllSessions, sessionCookies, signInAs } from '../../_lib/auth'
@@ -21,9 +21,11 @@ export const onRequestPost = authed(async (ctx, actor) => {
   const body = await readJson<{ password?: string }>(ctx.request)
   const denied = await requirePassword(ctx.env, actor, body?.password)
   if (denied) return denied
-  await revokeAllSessions(ctx.env, actor.email!)
+  const email = actor.email
+  if (!email) return forbidden('Cette action demande le compte, pas une tablette.')
+  await revokeAllSessions(ctx.env, email)
   try {
-    const { session, csrf } = await signInAs(ctx.env, actor.email!)
+    const { session, csrf } = await signInAs(ctx.env, email)
     const headers = new Headers({ 'content-type': 'application/json; charset=utf-8' })
     for (const c of sessionCookies(session, csrf)) headers.append('Set-Cookie', c)
     return new Response(JSON.stringify({ ok: true }), { status: 200, headers })

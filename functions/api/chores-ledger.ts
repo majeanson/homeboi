@@ -99,9 +99,9 @@ export const onRequestGet = authed(async (ctx, actor) => {
         helpers: [],
       }
       groups.set(key, row)
-      seen.set(key, new Set<string>())
     }
-    const s = seen.get(key)!
+    let s = seen.get(key)
+    if (!s) seen.set(key, (s = new Set<string>()))
     const dedupe = r.name ?? `role:${r.role}`
     if (!s.has(dedupe) && row.helpers.length < 8) {
       s.add(dedupe)

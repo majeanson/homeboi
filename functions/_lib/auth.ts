@@ -194,12 +194,12 @@ export interface CurrentOperator {
 export async function currentOperator(env: Env, request: Request): Promise<CurrentOperator | null> {
   const cookie = readCookie(request, SESSION_COOKIE)
   const payload = await verifyToken<{ e?: string; v?: number }>(env, cookie)
-  if (!payload || typeof payload.e !== 'string') return null
+  if (!cookie || !payload || typeof payload.e !== 'string') return null
   // …and not signed out on its own (0160): the same read, so logout costs no round trip.
   const row = await env.DB.prepare(
     'SELECT household_id, session_version, EXISTS (SELECT 1 FROM revoked_sessions WHERE token_hash = ?) AS revoked FROM operators WHERE email = ?',
   )
-    .bind(await sha256Hex(cookie!), payload.e)
+    .bind(await sha256Hex(cookie), payload.e)
     .first<{ household_id: string; session_version: number | null; revoked: number | null }>()
   if (!row || row.revoked) return null
   const live = row.session_version ?? 1

@@ -41,13 +41,15 @@ export const onRequestGet = authed(async (ctx, actor) => {
 
 export const onRequestPost = authed(async (ctx, actor) => {
   const body = await readJson<{ media_key?: string; scene_key?: string }>(ctx.request)
-  if (!isValidR2Key(body?.media_key?.trim())) return badRequest('media_key requis.')
-  const sceneKey = isValidR2Key(body?.scene_key?.trim()) ? body!.scene_key!.trim() : null
+  const mediaKey = body?.media_key?.trim()
+  if (!isValidR2Key(mediaKey)) return badRequest('media_key requis.')
+  const postedScene = body?.scene_key?.trim()
+  const sceneKey = isValidR2Key(postedScene) ? postedScene : null
   const id = newId()
   await ctx.env.DB.prepare(
     'INSERT INTO drawings (id, household_id, member_id, media_key, scene_key, created_at) VALUES (?, ?, ?, ?, ?, ?)',
   )
-    .bind(id, actor.householdId, profileMemberId(ctx.request), body!.media_key!.trim(), sceneKey, nowSec())
+    .bind(id, actor.householdId, profileMemberId(ctx.request), mediaKey, sceneKey, nowSec())
     .run()
   return ok({ ok: true, id })
 })
@@ -66,9 +68,10 @@ export const onRequestPatch = authed(async (ctx, actor) => {
       .run()
     return ok({ ok: true })
   }
-  if (!id || !isValidR2Key(body?.media_key?.trim())) return badRequest('id et media_key requis.')
-  const mediaKey = body!.media_key!.trim()
-  const sceneKey = isValidR2Key(body?.scene_key?.trim()) ? body!.scene_key!.trim() : null
+  const mediaKey = body?.media_key?.trim()
+  if (!id || !isValidR2Key(mediaKey)) return badRequest('id et media_key requis.')
+  const postedScene = body?.scene_key?.trim()
+  const sceneKey = isValidR2Key(postedScene) ? postedScene : null
   const row = await ctx.env.DB.prepare('SELECT media_key, scene_key FROM drawings WHERE id = ? AND household_id = ?')
     .bind(id, actor.householdId)
     .first<{ media_key: string | null; scene_key: string | null }>()

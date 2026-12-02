@@ -140,7 +140,7 @@ async function buildContentShare(
 export const onRequestPost = authed(async (ctx, actor) => {
   const body = await readJson<ShareBody>(ctx.request)
   const kind = body?.kind
-  if (!isShareKind(kind)) return badRequest('kind invalide.')
+  if (!body || !isShareKind(kind)) return badRequest('kind invalide.')
   const hh = actor.householdId
 
   if ((await countLiveShares(ctx.env, hh)) >= MAX_SHARES) {
@@ -156,7 +156,7 @@ export const onRequestPost = authed(async (ctx, actor) => {
     return ok({ id, url: `${origin}/partage/${id}`, expiresAt, sharedPeople: snap.sharedPeople, totalPeople: snap.totalPeople })
   }
 
-  const built = await buildContentShare(ctx.env, hh, kind, body!)
+  const built = await buildContentShare(ctx.env, hh, kind, body)
   if (!built) return notFound('Introuvable.')
   const label = isStr(body?.label) && body.label.trim() ? body.label : built.label
   const { id, expiresAt } = await insertShare(ctx.env, hh, kind, label, built.payloadJson, clampSnapshotTtl(kind, null))

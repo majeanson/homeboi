@@ -31,6 +31,7 @@ export function inviteRequired(env: GateEnv): boolean {
 
 // May this request create an account? `presented` is the body's `invite`.
 export function inviteAccepted(env: GateEnv, presented: unknown): boolean {
-  if (!inviteRequired(env)) return true
-  return typeof presented === 'string' && safeEqual(presented, env.INVITE_CODE!)
+  const code = env.INVITE_CODE
+  if (!code || !inviteRequired(env)) return true
+  return typeof presented === 'string' && safeEqual(presented, code)
 }

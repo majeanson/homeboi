@@ -45,8 +45,10 @@ export const onRequestPost = authed(async (ctx, actor) => {
     body?.media_kind === 'audio' || body?.media_kind === 'drawing' || body?.media_kind === 'image'
       ? body.media_kind
       : null
-  let mediaKey = kind && isValidR2Key(body?.media_key?.trim()) ? body!.media_key!.trim() : null
-  let sceneKey = kind === 'drawing' && isValidR2Key(body?.scene_key?.trim()) ? body!.scene_key!.trim() : null
+  const postedKey = body?.media_key?.trim()
+  const postedScene = body?.scene_key?.trim()
+  let mediaKey = kind && isValidR2Key(postedKey) ? postedKey : null
+  let sceneKey = kind === 'drawing' && isValidR2Key(postedScene) ? postedScene : null
 
   // Ownership: a submitted key must be one THIS guest actually staged (guest/postbox-
   // media), not an arbitrary/guessed R2 path. Drop anything unowned — the whole

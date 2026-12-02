@@ -279,11 +279,11 @@ export function ingredientsFromMethod(steps: string[]): string[] {
     // Parenthetical spans are part of a phrase that starts before them; a quantity
     // INSIDE one (« (1 c. à soupe) ») is never a phrase of its own.
     const inParen: [number, number][] = []
-    for (const p of step.matchAll(/\([^)]*\)/g)) inParen.push([p.index!, p.index! + p[0].length])
+    for (const p of step.matchAll(/\([^)]*\)/g)) if (p.index !== undefined) inParen.push([p.index, p.index + p[0].length])
     let consumedTo = 0
     for (const m of step.matchAll(start)) {
-      const at = m.index!
-      if (at < consumedTo) continue
+      const at = m.index
+      if (at === undefined || at < consumedTo) continue
       if (inParen.some(([a, b]) => at > a && at < b)) continue
       // A spelled article (« une », « a ») only counts before a unit: « une pincée de »
       // yes, « une grande poêle » / « a pan » no.

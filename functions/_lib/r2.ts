@@ -115,7 +115,7 @@ const SAFE_MEDIA =
 /** The normalised (lowercase, no parameters) media type when it is one we store and
  *  serve, else null. `audio/webm;codecs=opus` → `audio/webm`; `image/svg+xml` → null. */
 export function safeMediaType(contentType: string | null | undefined): string | null {
-  const t = (contentType ?? '').split(';')[0]!.trim().toLowerCase()
+  const t = ((contentType ?? '').split(';')[0] ?? '').trim().toLowerCase()
   return SAFE_MEDIA.test(t) ? t : null
 }
 

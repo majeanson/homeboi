@@ -61,7 +61,7 @@ export const onRequestPost = authed(
       return withAiError(serviceUnavailable('Rien à écouler pour le moment.'), report)
     }
     const avoid = Array.isArray(body?.avoid)
-      ? body!.avoid.filter((x): x is string => typeof x === 'string').slice(0, 20)
+      ? body.avoid.filter((x): x is string => typeof x === 'string').slice(0, 20)
       : []
     const ideas = await fridgeIdeas(ctx.env, have, lang, avoid, report)
     if (!ideas.length) return withAiError(serviceUnavailable('Pas d’idée pour le moment.'), report)

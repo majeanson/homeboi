@@ -93,7 +93,8 @@ export const onRequestPost = authed(async (ctx, actor) => {
   const mediaKey = kind ? body?.media_key?.trim() || null : null
   const label = body?.label?.trim()?.slice(0, 200) || null
   if (!text && !label && !(kind && mediaKey)) return badRequest('Note vide.')
-  const sceneKey = kind === 'drawing' && isValidR2Key(body?.scene_key?.trim()) ? body!.scene_key!.trim() : null
+  const postedScene = body?.scene_key?.trim()
+  const sceneKey = kind === 'drawing' && isValidR2Key(postedScene) ? postedScene : null
   const memberId = await validMember(ctx, actor.householdId, body?.member_id)
 
   const id = newId()
@@ -157,7 +158,8 @@ export const onRequestPatch = authed(async (ctx, actor) => {
   const newMediaKey = body?.media_key?.trim()
   if (newMediaKey) {
     if (row.media_kind !== 'drawing') return badRequest('Cette note n’est pas un dessin.')
-    const sceneKey = isValidR2Key(body?.scene_key?.trim()) ? body!.scene_key!.trim() : null
+    const postedScene = body?.scene_key?.trim()
+    const sceneKey = isValidR2Key(postedScene) ? postedScene : null
     if (row.media_key && row.media_key !== newMediaKey) await deleteR2Blob(ctx.env, row.media_key)
     if (row.scene_key && row.scene_key !== sceneKey) await deleteR2Blob(ctx.env, row.scene_key)
     set('media_key', newMediaKey)

@@ -77,7 +77,8 @@ export const onRequestPost = authed(async (ctx, actor) => {
   const mediaKey = kind ? body?.media_key?.trim() || null : null
   if (!title && !text && !(kind && mediaKey)) return badRequest('Note vide.')
   // The editable drawing scene (#1) — only meaningful for a drawing.
-  const sceneKey = kind === 'drawing' && isValidR2Key(body?.scene_key?.trim()) ? body!.scene_key!.trim() : null
+  const postedScene = body?.scene_key?.trim()
+  const sceneKey = kind === 'drawing' && isValidR2Key(postedScene) ? postedScene : null
 
   // Scope resolution — the composer toggle is authoritative over X-Profile.
   //   'family' -> Maisonnée note (member_id NULL)
@@ -138,12 +139,16 @@ export const onRequestPatch = authed(async (ctx, actor) => {
   }>(ctx.request)
   const id = body?.id?.trim()
   if (!id) return badRequest('id requis.')
-  const hasTitle = typeof body?.title === 'string'
-  const hasText = typeof body?.text === 'string'
+  const newTitle = typeof body?.title === 'string' ? body.title.trim().slice(0, TITLE_CAP) : null
+  const newText = typeof body?.text === 'string' ? body.text.trim().slice(0, TEXT_CAP) : null
+  const hasTitle = newTitle !== null
+  const hasText = newText !== null
   const hasScope = 'scope' in (body ?? {}) || 'member_id' in (body ?? {})
   // Drag-reorder (migration 0111): the client renumbers the displayed list 0..n-1
   // (one PATCH per moved row); GET's `ORDER BY position, created_at DESC` pins it.
-  const hasPosition = typeof body?.position === 'number' && Number.isFinite(body.position)
+  const newPosition =
+    typeof body?.position === 'number' && Number.isFinite(body.position) ? Math.max(0, Math.trunc(body.position)) : null
+  const hasPosition = newPosition !== null
   const hasMediaField = 'media_kind' in (body ?? {})
   // Legacy re-draw: an older caller PATCHes { id, media_key } without media_kind to swap
   // a drawing's blob in place. Treat that as a media change keeping the existing kind.
@@ -186,9 +191,10 @@ export const onRequestPatch = authed(async (ctx, actor) => {
       const newKey = body?.media_key?.trim()
       if (!isValidR2Key(newKey)) return badRequest('media_key invalide.')
       mediaKind = wantKind
-      mediaKey = newKey!
+      mediaKey = newKey
       // Only a drawing carries an editable scene; an image never does.
-      sceneKey = wantKind === 'drawing' && isValidR2Key(body?.scene_key?.trim()) ? body!.scene_key!.trim() : null
+      const postedScene = body?.scene_key?.trim()
+      sceneKey = wantKind === 'drawing' && isValidR2Key(postedScene) ? postedScene : null
     } else {
       return badRequest('media_kind invalide.')
     }
@@ -201,11 +207,11 @@ export const onRequestPatch = authed(async (ctx, actor) => {
     'UPDATE family_notes SET title = COALESCE(?, title), text = COALESCE(?, text), member_id = CASE WHEN ? = 1 THEN ? ELSE member_id END, position = COALESCE(?, position), media_kind = ?, media_key = ?, scene_key = ?, updated_at = ? WHERE id = ? AND household_id = ?',
   )
     .bind(
-      hasTitle ? body!.title!.trim().slice(0, TITLE_CAP) : null,
-      hasText ? body!.text!.trim().slice(0, TEXT_CAP) : null,
+      newTitle,
+      newText,
       hasScope ? 1 : 0,
       scopeMemberId,
-      hasPosition ? Math.max(0, Math.trunc(body!.position!)) : null,
+      newPosition,
       mediaKind,
       mediaKey,
       sceneKey,

@@ -40,7 +40,7 @@ export const onRequestPost = authed(async (ctx, actor) => {
       title,
       body?.recipeId?.trim() || null,
       body?.suggestedBy ?? null,
-      Number.isFinite(body?.date) ? (body!.date as number) : null,
+      typeof body?.date === 'number' && Number.isFinite(body.date) ? body.date : null,
       nowSec(),
     )
     .run()

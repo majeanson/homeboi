@@ -235,7 +235,8 @@ const TOOLS: Tool[] = [
       const hit = all.find((r) => {
         const rec = r as { id?: unknown; title?: unknown }
         if (id) return rec.id === id
-        return fold(String(rec.title ?? '')) === title || fold(String(rec.title ?? '')).includes(title!)
+        if (!title) return false
+        return fold(String(rec.title ?? '')) === title || fold(String(rec.title ?? '')).includes(title)
       })
       if (!hit) return { error: id ? `No recipe with id ${id}.` : `No recipe matching « ${String(args.title)} ».` }
       return { text: digest(hit), structured: hit }

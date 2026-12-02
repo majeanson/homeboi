@@ -85,7 +85,7 @@ function explicitDate(w: string, dayText: string, ty: number, tmo: number, td: n
     // "semaine", "may" in "maybe").
     if (!new RegExp(`\\b${name}\\b`).test(w)) continue
     const m = dayText.match(/\b(\d{1,2})\b/)
-    const day = m ? parseInt(m[1]!, 10) : NaN
+    const day = parseInt(m?.[1] ?? '', 10)
     if (!(day >= 1 && day <= 31)) continue
     let year = ty
     if (Date.UTC(year, mo, day) < todayKey) year++
@@ -95,7 +95,7 @@ function explicitDate(w: string, dayText: string, ty: number, tmo: number, td: n
   // if it's already past.
   const le = dayText.match(/\b(?:le|the)\s+(\d{1,2})\b/)
   if (le) {
-    const day = parseInt(le[1]!, 10)
+    const day = parseInt(le[1] ?? '', 10)
     if (day >= 1 && day <= 31) {
       let mo = tmo
       let year = ty
@@ -132,7 +132,7 @@ export function parseWhen(when: string | undefined, nowMs: number): { startAt: n
   let secsOfDay: number | null = null
   const tMatch = w.match(/(\d{1,2})\s*(?:h|:)\s*(\d{0,2})/) || w.match(/(\d{1,2})\s*(am|pm)/)
   if (tMatch) {
-    let hour = parseInt(tMatch[1]!, 10)
+    let hour = parseInt(tMatch[1] ?? '', 10)
     const min = tMatch[2] && /^\d+$/.test(tMatch[2]) ? parseInt(tMatch[2], 10) : 0
     if (/pm/.test(w) && hour < 12) hour += 12
     if (/am/.test(w) && hour === 12) hour = 0

@@ -12,7 +12,7 @@ export const onRequestPost = authed(async (ctx, actor) => {
   // same ten. Optional (older clients send no body).
   const body = await readJson<{ avoid?: string[] }>(ctx.request).catch(() => null)
   const avoid = Array.isArray(body?.avoid)
-    ? body!.avoid.filter((x): x is string => typeof x === 'string').slice(0, 20)
+    ? body.avoid.filter((x): x is string => typeof x === 'string').slice(0, 20)
     : []
 
   const today = localDayStart(new Date(Date.now()))

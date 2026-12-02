@@ -70,8 +70,9 @@ function readMedia(
   const key = body?.media_key?.trim()
   if (!isValidR2Key(key)) return { error: badRequest('media_key invalide.') }
   // Only a drawing carries a re-editable scene; an image and an audio clip never do.
-  const scene = want === 'drawing' && isValidR2Key(body?.scene_key?.trim()) ? body!.scene_key!.trim() : null
-  return { kind: want, key: key!, scene }
+  const postedScene = body?.scene_key?.trim()
+  const scene = want === 'drawing' && isValidR2Key(postedScene) ? postedScene : null
+  return { kind: want, key, scene }
 }
 
 export const onRequestGet = authed(async (ctx, actor) => {

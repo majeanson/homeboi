@@ -71,7 +71,8 @@ export const onRequestPost = authed(async (ctx, actor) => {
   // Create group
   const name = body?.name?.trim()
   if (!name) return badRequest('Nom requis.')
-  const kind = VALID_KINDS.has(body?.kind ?? '') ? (body!.kind as string) : 'other'
+  const kindIn = body?.kind ?? ''
+  const kind = VALID_KINDS.has(kindIn) ? kindIn : 'other'
   const colour = body?.colour && HEX_RE.test(body.colour) ? body.colour : null
   const id = newId()
   await ctx.env.DB.prepare(

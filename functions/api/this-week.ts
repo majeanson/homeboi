@@ -152,9 +152,9 @@ export const onRequestGet = authed(async (ctx, actor) => {
     if (!row) {
       row = { date: day, choreTitle: r.chore_title, choreColor: r.chore_color, helpers: [] }
       groups.set(key, row)
-      seen.set(key, new Set())
     }
-    const s = seen.get(key)!
+    let s = seen.get(key)
+    if (!s) seen.set(key, (s = new Set<string>()))
     const dedupe = r.name ?? `role:${r.role}`
     if (!s.has(dedupe) && row.helpers.length < 8) {
       s.add(dedupe)

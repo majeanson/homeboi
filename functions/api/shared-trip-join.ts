@@ -106,7 +106,7 @@ export const onRequestGet: PagesFunction<Env> = async (ctx) => {
     colour: meta?.colour ?? '#88a36f',
     media_key: meta?.media_key ?? null,
     members: members.results.length,
-    households: members.results.map((m) => ({ id: as(m.household_id)!, label: m.label, colour: m.colour, role: m.role })),
+    households: members.results.map((m) => ({ id: as(m.household_id) ?? 'gone', label: m.label, colour: m.colour, role: m.role })),
     notes: notes.results.map((n) => ({ ...n, shared_trip_id: 'preview', author_household_id: as(n.author_household_id), scene_key: null, updated_at: null })),
     packing: packing.results.map((p) => ({ ...p, shared_trip_id: 'preview', household_id: as(p.household_id) ?? 'gone', packed_at: null })),
     claims: claims.results.map((c) => ({ ...c, shared_trip_id: 'preview', household_id: as(c.household_id), author_household_id: null, updated_at: null })),

@@ -160,8 +160,9 @@ export const onRequestGet = authed(async (ctx, actor) => {
   // Build a map group_id → [{personId, personKind}]
   const gmByGroup = new Map<string, { personId: string; personKind: string }[]>()
   for (const gm of groupMembers.results) {
-    if (!gmByGroup.has(gm.group_id)) gmByGroup.set(gm.group_id, [])
-    gmByGroup.get(gm.group_id)!.push({ personId: gm.person_id, personKind: gm.person_kind })
+    let list = gmByGroup.get(gm.group_id)
+    if (!list) gmByGroup.set(gm.group_id, (list = []))
+    list.push({ personId: gm.person_id, personKind: gm.person_kind })
   }
 
   // Pets are people in the circle too (PersonKind 'pet') — returned so the SPA folds
@@ -251,7 +252,7 @@ export const onRequestPost = authed(async (ctx, actor) => {
   if (type.startsWith('image/')) {
     if (!ctx.env.PHOTOS) return serviceUnavailable('Stockage photo indisponible ici.')
     // Already image-gated by the dispatch above → accept any here.
-    const up = await uploadR2Media(ctx.env.PHOTOS!, ctx.request, { env: ctx.env,
+    const up = await uploadR2Media(ctx.env.PHOTOS, ctx.request, { env: ctx.env,
       prefix: 'cn',
       maxBytes: MAX_PHOTO_BYTES,
       accept: () => true,

@@ -1199,7 +1199,7 @@ ${context}`
     const parsed = extractJson(res.response) as { answer?: unknown; kind?: unknown } | null
     const answer = typeof parsed?.answer === 'string' ? decodeStrayEscapes(parsed.answer).trim() : ''
     if (!answer) return null
-    const kind = ANSWER_KINDS.has(parsed?.kind as AnswerKind) ? (parsed!.kind as AnswerKind) : 'none'
+    const kind = ANSWER_KINDS.has(parsed?.kind as AnswerKind) ? (parsed?.kind as AnswerKind) : 'none'
     return { answer, kind }
   } catch (err) {
     if (report) report.error = logAi('answerQuestion', err)

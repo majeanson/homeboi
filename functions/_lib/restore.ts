@@ -416,7 +416,8 @@ export async function restoreHousehold(env: Env, householdId: string, dump: Take
   const selfRefFixes: D1PreparedStatement[] = []
   let rowCount = 0
   for (const name of order) {
-    const cols = live.get(name)!
+    const cols = live.get(name)
+    if (!cols) continue
     let rows = rewriteIds(takeout.tables[name] ?? [], map)
     const ownedBy = (fk: string, parent: string) => (r: Row) => typeof r[fk] === 'string' && (inserted.get(parent)?.has(r[fk] as string) ?? false)
     if (name === 'shared_trips') rows = rows.filter((r) => r.owner_household_id === from)

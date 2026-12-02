@@ -320,6 +320,8 @@ export function draftFromSelection(lines: string[], sel: LineSelection, known: K
       .map((i) => bare(i).replace(/^\d{1,2}\s+(?=[A-ZÀ-ÖŒ«])/, ''))
       .join('\n')
       .slice(0, MAX_NOTES_LEN) || null
+  const prepLine = at(sel.prep)
+  const cookLine = at(sel.cook)
   return {
     // The TITLE is the model's pick first: a selection among the page's lines, where the
     // text read takes the first line and a cookbook's first line is its chapter kicker
@@ -331,8 +333,8 @@ export function draftFromSelection(lines: string[], sel: LineSelection, known: K
     servings: known.servings ?? parseYield(at(sel.servings)),
     servingsUnit: known.servingsUnit,
     times: {
-      prep: known.times.prep ?? (at(sel.prep) ? textToMinutes(at(sel.prep)!) : null),
-      cook: known.times.cook ?? (at(sel.cook) ? textToMinutes(at(sel.cook)!) : null),
+      prep: known.times.prep ?? (prepLine ? textToMinutes(prepLine) : null),
+      cook: known.times.cook ?? (cookLine ? textToMinutes(cookLine) : null),
       total: known.times.total,
     },
     notes,

@@ -301,7 +301,9 @@ export const onRequestPatch = authed(async (ctx, actor) => {
   if (!(renameFrom && renameTo) && !removeTag) return badRequest('presets, rename ou remove requis.')
 
   // Rewrite the tag on every recipe that carries it (case-insensitive match).
-  const fromKey = (renameFrom ?? removeTag!).toLowerCase()
+  const fromTag = renameFrom ?? removeTag
+  if (!fromTag) return badRequest('presets, rename ou remove requis.')
+  const fromKey = fromTag.toLowerCase()
   const { results } = await ctx.env.DB.prepare('SELECT id, tags_json FROM recipes WHERE household_id = ?')
     .bind(actor.householdId)
     .all<{ id: string; tags_json: string }>()
@@ -353,8 +355,8 @@ export const onRequestPatch = authed(async (ctx, actor) => {
   // this function builds) — a rename that only moved slots still reports 0 changed
   // rows, which is honest: no recipe changed.
   const tagSlots = await readTagSlots(ctx.env, actor.householdId)
-  if (fromKey in tagSlots) {
-    const slots = tagSlots[fromKey]!
+  const slots = tagSlots[fromKey]
+  if (slots !== undefined) {
     delete tagSlots[fromKey]
     if (renameTo) tagSlots[renameTo.toLowerCase()] = slots
     await setPref(ctx.env as never, actor.householdId, TAG_SLOTS_KEY, tagSlots)

@@ -94,7 +94,8 @@ export const onRequestPost = authed(async (ctx, actor) => {
   // Only a blob this household uploaded: a key it had merely SEEN was stored, then freed
   // on dismiss — and transcribed, at this household's AI cost (review 2026-11-17, P0 #4).
   if (mediaKey && !(await ownsMedia(ctx.env, actor.householdId, mediaKey))) return badRequest('Pièce jointe inconnue.')
-  const rawScene = kind === 'drawing' && isValidR2Key(body?.scene_key?.trim()) ? body!.scene_key!.trim() : null
+  const postedScene = body?.scene_key?.trim()
+  const rawScene = kind === 'drawing' && isValidR2Key(postedScene) ? postedScene : null
   const sceneKey = rawScene && (await ownsMedia(ctx.env, actor.householdId, rawScene)) ? rawScene : null
 
   // A recipient must be a member of THIS household — never trust a posted id.
@@ -143,7 +144,8 @@ export const onRequestPatch = authed(async (ctx, actor) => {
   const mediaKey = body?.media_key?.trim()
   if (mediaKey) {
     if (!(await ownsMedia(ctx.env, actor.householdId, mediaKey))) return badRequest('Pièce jointe inconnue.')
-    const rawScene = isValidR2Key(body?.scene_key?.trim()) ? body!.scene_key!.trim() : null
+    const postedScene = body?.scene_key?.trim()
+    const rawScene = isValidR2Key(postedScene) ? postedScene : null
     const sceneKey = rawScene && (await ownsMedia(ctx.env, actor.householdId, rawScene)) ? rawScene : null
     const row = await ctx.env.DB.prepare(
       "SELECT media_key, scene_key FROM notes WHERE id = ? AND household_id = ? AND media_kind = 'drawing' AND dismissed_at IS NULL",
@@ -161,8 +163,10 @@ export const onRequestPatch = authed(async (ctx, actor) => {
 
   // ---- Open / keep / edit / reschedule --------------------------------------------------
   const hasOpened = body?.opened === true
-  const hasSaved = typeof body?.saved === 'boolean'
-  const hasText = typeof body?.text === 'string'
+  const saved = typeof body?.saved === 'boolean' ? body.saved : null
+  const hasSaved = saved !== null
+  const newText = typeof body?.text === 'string' ? body.text.trim() : null
+  const hasText = newText !== null
   const hasSurface = body != null && Object.prototype.hasOwnProperty.call(body, 'surface_at')
   if (!hasOpened && !hasSaved && !hasText && !hasSurface) return badRequest('Rien à modifier.')
 
@@ -177,7 +181,7 @@ export const onRequestPatch = authed(async (ctx, actor) => {
   // The POST rule, held on the edit too (2026-09-30): a note is words OR a memo. An edit
   // that empties a TEXT note left a blank card on the fridge — `COALESCE('', text)` keeps
   // the '' — so it is refused; a memo's caption may go, its media is the note.
-  if (hasText && !body!.text!.trim() && !row.media_key) return badRequest('Note vide.')
+  if (newText === '' && !row.media_key) return badRequest('Note vide.')
 
   const now = nowSec()
   const surfaceAt =
@@ -197,8 +201,8 @@ export const onRequestPatch = authed(async (ctx, actor) => {
       hasOpened ? 1 : 0,
       now,
       hasSaved ? 1 : 0,
-      hasSaved && body!.saved ? now : null,
-      hasText ? body!.text!.trim().slice(0, TEXT_CAP) : null,
+      saved ? now : null,
+      newText?.slice(0, TEXT_CAP) ?? null,
       hasSurface ? 1 : 0,
       surfaceAt,
       now,
@@ -208,7 +212,7 @@ export const onRequestPatch = authed(async (ctx, actor) => {
     .run()
   // Un-keeping a note that already left the fridge: nothing shows it any more, so its
   // media goes the way a retired note's always did.
-  if (hasSaved && !body!.saved && row.dismissed_at != null) {
+  if (saved === false && row.dismissed_at != null) {
     await deleteR2Blob(ctx.env, row.media_key)
     await deleteR2Blob(ctx.env, row.scene_key)
   }

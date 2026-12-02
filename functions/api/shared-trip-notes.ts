@@ -92,7 +92,8 @@ export const onRequestPost = authed(async (ctx, actor) => {
   if (!text && !label && !(kind && mediaKey)) return badRequest('Note vide.')
   // Only a blob this household uploaded (review 2026-11-17, P0 #4 — `_lib/r2.ts`).
   if (mediaKey && !(await ownsMedia(ctx.env, actor.householdId, mediaKey))) return badRequest('Pièce jointe inconnue.')
-  const rawScene = kind === 'drawing' && isValidR2Key(body?.scene_key?.trim()) ? body!.scene_key!.trim() : null
+  const postedScene = body?.scene_key?.trim()
+  const rawScene = kind === 'drawing' && isValidR2Key(postedScene) ? postedScene : null
   const sceneKey = rawScene && (await ownsMedia(ctx.env, actor.householdId, rawScene)) ? rawScene : null
   // Attribution is stamped server-side (never taken from the body): the acting household
   // + its display name at write time. author_label survives the household later leaving.
@@ -168,7 +169,8 @@ export const onRequestPatch = authed(async (ctx, actor) => {
   if (newMediaKey) {
     if (row.media_kind !== 'drawing') return badRequest('Cette note n’est pas un dessin.')
     if (!(await ownsMedia(ctx.env, actor.householdId, newMediaKey))) return badRequest('Pièce jointe inconnue.')
-    const rawScene = isValidR2Key(body?.scene_key?.trim()) ? body!.scene_key!.trim() : null
+    const postedScene = body?.scene_key?.trim()
+    const rawScene = isValidR2Key(postedScene) ? postedScene : null
     const sceneKey = rawScene && (await ownsMedia(ctx.env, actor.householdId, rawScene)) ? rawScene : null
     if (row.media_key && row.media_key !== newMediaKey) await freeTripBlob(ctx.env, row.media_key, row.author_household_id)
     if (row.scene_key && row.scene_key !== sceneKey) await freeTripBlob(ctx.env, row.scene_key, row.author_household_id)
