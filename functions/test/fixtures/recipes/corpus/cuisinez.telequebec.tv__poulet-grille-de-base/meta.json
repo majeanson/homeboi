@@ -1,7 +1,7 @@
 {
   "url": "https://cuisinez.telequebec.tv/recettes/2546/poulet-grille-de-base",
   "capturedAt": "2026-10-27",
-  "reach": "blocked",
+  "reach": "direct",
   "via": "playwright",
-  "notes": "Verified by reading 2026-10-27 (Cuisine futée lives on cuisinez.telequebec.tv). One group (« Marinade pour le poulet ») covering every line adds nothing — flat. CHOICE: notes = « Suggestion gourmande » + « Truc de pro », verbatim (the tips and variations). (worker fetch: 200) REACH → blocked: the weekly contract's datacenter fetch was refused 2026-11-23 (both attempts; a residential fetch still answers) — the bookmark is the door."
+  "notes": "Verified by reading 2026-10-27 (Cuisine futée lives on cuisinez.telequebec.tv). One group (« Marinade pour le poulet ») covering every line adds nothing — flat. CHOICE: notes = « Suggestion gourmande » + « Truc de pro », verbatim (the tips and variations). (worker fetch: 200) REACH → back to direct (2026-12-01): the weekly contract's datacenter fetch was refused only on 2026-11-23 and answered on 2026-11-02/09/16/30 (both attempts on 11-30) — a one-run blip, not a block; the live read still matches."
 }
