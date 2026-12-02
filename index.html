@@ -48,7 +48,7 @@
          /partage/<id> link gets these REPLACED per-share at the edge (worker/index.ts
          injectShareOg) with the recipe/event/routine title + photo. -->
     <meta property="og:title" content="Babillard" />
-    <meta property="og:description" content="Le babillard familial calme pour la maison." />
+    <meta property="og:description" content="Le babillard familial calme pour une tablette murale : le souper, l’agenda, la liste d’épicerie et les routines des enfants." />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Babillard" />
     <meta property="og:locale" content="fr_CA" />
@@ -115,6 +115,20 @@
   </head>
   <body>
     <div id="root"><div class="boot" aria-hidden="true"><i></i>Babillard</div></div>
+    <!-- NO-JS DOOR — a visitor (or a crawler) without scripts otherwise got only the
+         <title>. <noscript> renders ONLY when scripts are off, so it never flashes before
+         the app and does not break the boot splash's wordmark-only rule above. No demo
+         link: the demo is POST /api/demo, driven by JS, so a plain link would dead-end.
+         Literal styles because the token stylesheet never loads here.
+         Guarded by src/lib/noscriptPitch.test.ts. -->
+    <noscript>
+      <div style="max-width: 36rem; margin: 0 auto; padding: 3rem 1.5rem; text-align: center; color: #2b2118; font-family: 'Hanken Grotesk', system-ui, sans-serif; line-height: 1.5">
+        <h1 style="font-family: 'Baloo 2', system-ui, sans-serif">Babillard</h1>
+        <p>Le babillard familial calme, sur une tablette au mur : le souper de ce soir, l’agenda, la liste d’épicerie partagée et les routines des enfants. Sans points, sans notifications.</p>
+        <p lang="en-CA">A calm family board for a wall tablet: tonight's supper, the calendar, the shared grocery list and the kids' routines. No points, no notifications.</p>
+        <p><strong>Babillard a besoin de JavaScript pour s’ouvrir.</strong> <span lang="en-CA">Babillard needs JavaScript to run.</span></p>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
