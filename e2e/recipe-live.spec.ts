@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 // THE RECIPE LIVE CONTRACT (`npm run e2e:recipes`, weekly) — the corpus, against the
@@ -17,6 +18,16 @@ import { join } from 'node:path'
 // A red run is the fact that moved. Re-capture (`node scripts/recipe-corpus.mjs capture
 // <url>`), read the page, then update expected.json — out loud, in a commit that says
 // what changed.
+//
+// A REACH FLIP IS RED ONLY ON THE SECOND RUN IN A ROW. A datacenter fetch gets refused
+// for one run now and then, both attempts included, while the site still answers a
+// Worker the next week: Telequebec on 2026-11-23, IGA on 2026-12-02. One red run per
+// blip meant one commit flipping `reach` and another flipping it back. So CI hands this
+// spec the reach the PREVIOUS run saw (RECIPE_REACH_PREV, restored from the actions
+// cache) and the file to record this run's reach in (RECIPE_REACH_NEXT). A flip the
+// previous run also saw is red. A first sighting is a `::warning::` and a test
+// annotation, and next week's run settles it. With no RECIPE_REACH_PREV (a run by hand),
+// every flip is red, as before. A read that moved is always red.
 
 const WORKER_UA = 'Babillard/0.1 (+household planner)'
 const ROOT = join(import.meta.dirname, '..')
@@ -51,6 +62,19 @@ interface Seam {
 interface Refusal {
   isRefusalPage(html: string): boolean
 }
+type Reach = Entry['meta']['reach']
+
+// The reach each page showed on the previous run, or null when there is no record to
+// lean on (a run by hand, or the first run after the cache expired).
+function previousReach(): Record<string, Reach> | null {
+  const path = process.env.RECIPE_REACH_PREV
+  if (!path) return null
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as Record<string, Reach>
+  } catch {
+    return {} // CI asked for the two-run rule but holds no record yet: every flip is a first sighting
+  }
+}
 
 test('every corpus page: the same reach, the same read', async () => {
   const corpus = await load<Corpus>('functions/test/recipeCorpus.ts')
@@ -59,6 +83,8 @@ test('every corpus page: the same reach, the same read', async () => {
   const entries = corpus.loadCorpus()
   expect(entries.length).toBeGreaterThanOrEqual(12)
   const problems: string[] = []
+  const prev = previousReach()
+  const seen: Record<string, Reach> = {}
   for (const e of entries) {
     let html: string | null = null
     try {
@@ -74,15 +100,22 @@ test('every corpus page: the same reach, the same read', async () => {
     } catch {
       /* refused at the connection — reach is « blocked » */
     }
-    const reach = html === null ? 'blocked' : 'direct'
+    const reach: Reach = html === null ? 'blocked' : 'direct'
+    seen[e.id] = reach
     if (reach !== e.meta.reach) {
-      problems.push(`${e.id}: reach was « ${e.meta.reach} », now « ${reach} »`)
+      const flip = `${e.id}: reach was « ${e.meta.reach} », now « ${reach} »`
+      if (prev === null || prev[e.id] === reach) problems.push(prev === null ? flip : `${flip} (two runs in a row)`)
+      else {
+        console.log(`::warning title=Recipe reach flip (first sighting)::${flip}. Red if the next run sees it too.`)
+        test.info().annotations.push({ type: 'reach flip, first sighting', description: flip })
+      }
       continue
     }
     if (html === null || !e.expected || e.meta.pending) continue
     const diff = corpus.diffExpected(e.expected, corpus.expectedOf(seam.importFromHtml(html, e.meta.url)))
     if (diff.length) problems.push(`${e.id}: the live page reads differently\n  ${diff.join('\n  ')}`)
   }
+  if (process.env.RECIPE_REACH_NEXT) writeFileSync(process.env.RECIPE_REACH_NEXT, JSON.stringify(seen, null, 2))
   console.log(`${entries.length} pages checked, ${problems.length} moved`)
   expect(problems, problems.join('\n')).toEqual([])
 })

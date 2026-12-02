@@ -31,8 +31,28 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
+      # The reach each page showed last run: a reach flip is red only when two runs in a
+      # row see it (e2e/recipe-live.spec.ts says why). The newest saved record wins.
+      - name: Restore the previous run's reach
+        uses: actions/cache/restore@v5
+        with:
+          path: recipe-reach.json
+          key: recipe-reach-${{ github.run_id }}
+          restore-keys: recipe-reach-
+      - name: Keep it as the previous reach
+        shell: bash
+        run: if [ -f recipe-reach.json ]; then mv recipe-reach.json recipe-reach.prev.json; fi
       - run: npm run e2e:recipes 2>&1 | tee recipe-contract.log
         shell: bash
+        env:
+          RECIPE_REACH_PREV: recipe-reach.prev.json
+          RECIPE_REACH_NEXT: recipe-reach.json
+      - name: Save this run's reach
+        if: ${{ !cancelled() && hashFiles('recipe-reach.json') != '' }}
+        uses: actions/cache/save@v5
+        with:
+          path: recipe-reach.json
+          key: recipe-reach-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Upload the run's log
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
