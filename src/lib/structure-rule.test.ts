@@ -84,12 +84,13 @@ describe('a control glyph is an Icon', () => {
 })
 
 // A `!` is a claim the compiler cannot check (solidify 7.3, 2026-11-06). The plan counted 7,
-// oxlint counts 337 in production, 73 of them the `res!` of SearchPage, safe by its own guard.
-// Making the rule an error would rewrite them for little, so the count only falls. Scans
+// oxlint counted 337 in production, 73 of them the `res!` of SearchPage, safe by its own guard.
+// Making the rule an error would rewrite them for little, so the count only falls. Those `res!`
+// are gone (2026-12-04): SearchPage narrows `res` once, 283 → 214. Scans
 // comment-free src; a stray « ! » inside a string only makes the ceiling a little loose.
 // Planted red with one more in format.ts.
 describe('non-null assertions only fall', () => {
-  const NON_NULL_MAX = 283
+  const NON_NULL_MAX = 214
   it('src holds no more than the ceiling', () => {
     const bang = /[\w)\]]!(?=[.[(,;) ])/g
     const n = files.reduce((sum, { text }) => sum + (text.match(bang) ?? []).length, 0)

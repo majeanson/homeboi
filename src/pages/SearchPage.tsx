@@ -391,7 +391,7 @@ export function SearchPage() {
           </Cluster>
         )}
 
-        {!needle ? (
+        {!needle || !res ? (
           <p className="search__hint mono">{t.search.hint}</p>
         ) : total === 0 ? (
           // A cold deep-link (/search?q=… with no warm cache) has its queries in flight —
@@ -410,10 +410,10 @@ export function SearchPage() {
                 `false` and renders nothing. */}
             {[
               {
-                best: res!.recipes.best,
-                node: res!.recipes.items.length > 0 && (
+                best: res.recipes.best,
+                node: res.recipes.items.length > 0 && (
               <Section key="recipes" label={t.search.recipes}>
-                {res!.recipes.items.map((r) => (
+                {res.recipes.items.map((r) => (
                   <Link key={r.id} to={landingFor({ kind: 'recipe', id: r.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true">
                       {recipeImg(r.image) ? <Img src={recipeImg(r.image)!} alt="" /> : pictoFor(r.title, '🍳')}
@@ -430,10 +430,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.people.best,
-                node: res!.people.items.length > 0 && (
+                best: res.people.best,
+                node: res.people.items.length > 0 && (
               <Section key="people" label={t.search.people}>
-                {res!.people.items.map((c) => (
+                {res.people.items.map((c) => (
                   <Link key={c.id} to={landingFor({ kind: 'person', id: c.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true">
                       <Avatar kind={c.photoKey ? 'photo' : null} photo={c.photoKey} colour={CATS.cercle.deep} name={c.firstName} size={34} />
@@ -450,10 +450,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.pets.best,
-                node: res!.pets.items.length > 0 && (
+                best: res.pets.best,
+                node: res.pets.items.length > 0 && (
               <Section key="pets" label={t.search.pets}>
-                {res!.pets.items.map((p) => (
+                {res.pets.items.map((p) => (
                   <Link key={p.id} to={landingFor({ kind: 'pet', id: p.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true">
                       <Avatar kind={p.photoKey ? 'photo' : null} photo={p.photoKey} colour={colourFor('pet', p.colour)} name={p.name} size={34} />
@@ -470,10 +470,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.businesses.best,
-                node: res!.businesses.items.length > 0 && (
+                best: res.businesses.best,
+                node: res.businesses.items.length > 0 && (
               <Section key="businesses" label={t.search.businesses}>
-                {res!.businesses.items.map((b) => (
+                {res.businesses.items.map((b) => (
                   <Link key={b.id} to={landingFor({ kind: 'business', id: b.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true" style={{ color: b.colour ?? BUSINESS_COLOUR }}>
                       <InlineIcon name="storefront-bold" />
@@ -490,10 +490,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.carnets.best,
-                node: res!.carnets.items.length > 0 && (
+                best: res.carnets.best,
+                node: res.carnets.items.length > 0 && (
               <Section key="carnets" label={t.search.carnets}>
-                {res!.carnets.items.map((x) => (
+                {res.carnets.items.map((x) => (
                   <Link key={x.id} to={landingFor({ kind: 'carnet', id: x.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true" style={{ color: x.color ?? undefined }}>
                       <InlineIcon name="book-open-bold" />
@@ -509,10 +509,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.projects.best,
-                node: res!.projects.items.length > 0 && (
+                best: res.projects.best,
+                node: res.projects.items.length > 0 && (
               <Section key="projects" label={t.search.homeProjects}>
-                {res!.projects.items.map((p) => (
+                {res.projects.items.map((p) => (
                   <Link
                     key={p.id}
                     to={landingFor({ kind: 'project', carnetId: p.carnet_id ?? null })}
@@ -532,10 +532,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.care.best,
-                node: res!.care.items.length > 0 && (
+                best: res.care.best,
+                node: res.care.items.length > 0 && (
               <Section key="care" label={t.search.careLog}>
-                {res!.care.items.map((e) => (
+                {res.care.items.map((e) => (
                   <Link key={e.id} to={landingFor({ kind: 'carnetEntry', carnetId: e.carnetId })} className="search__row">
                     <span className="search__pic" aria-hidden="true" style={{ color: CATS.chore.deep }}>
                       <InlineIcon name="receipt-bold" />
@@ -552,10 +552,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.pins.best,
-                node: res!.pins.items.length > 0 && (
+                best: res.pins.best,
+                node: res.pins.items.length > 0 && (
               <Section key="pins" label={t.search.homePins}>
-                {res!.pins.items.map((p) => (
+                {res.pins.items.map((p) => (
                   <Link key={p.id} to={landingFor({ kind: 'carnetEntry', carnetId: p.carnetId })} className="search__row">
                     <span className="search__pic" aria-hidden="true">{PIN_EMOJI[p.kind]}</span>
                     <span className="search__main">
@@ -570,10 +570,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.drawings.best,
-                node: res!.drawings.items.length > 0 && (
+                best: res.drawings.best,
+                node: res.drawings.items.length > 0 && (
               <Section key="drawings" label={t.search.drawings}>
-                {res!.drawings.items.map((d) => (
+                {res.drawings.items.map((d) => (
                   <Link key={d.id} to={landingFor({ kind: 'drawing', id: d.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true">
                       <Img src={imgUrl(d.media_key)} alt="" />
@@ -589,10 +589,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.habits.best,
-                node: res!.habits.items.length > 0 && (
+                best: res.habits.best,
+                node: res.habits.items.length > 0 && (
               <Section key="habits" label={t.search.habits}>
-                {res!.habits.items.map((h) => (
+                {res.habits.items.map((h) => (
                   <Link key={h.id} to={landingFor({ kind: 'habit', id: h.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true">
                       {h.icon ? h.icon : <InlineIcon name="repeat-bold" />}
@@ -608,10 +608,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.mots.best,
-                node: res!.mots.items.length > 0 && (
+                best: res.mots.best,
+                node: res.mots.items.length > 0 && (
               <Section key="mots" label={t.search.mots}>
-                {res!.mots.items.map((m) => (
+                {res.mots.items.map((m) => (
                   <Link key={m.id} to={landingFor({ kind: 'mot', id: m.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true" style={{ color: CATS.routine.deep }}>
                       <InlineIcon name="envelope-bold" />
@@ -627,10 +627,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.meals.best,
-                node: res!.meals.items.length > 0 && (
+                best: res.meals.best,
+                node: res.meals.items.length > 0 && (
               <Section key="meals" label={t.search.meals}>
-                {res!.meals.items.map((m) => (
+                {res.meals.items.map((m) => (
                   <Link key={m.id} to={landingFor({ kind: 'meal', date: m.date })} className="search__row">
                     <span className="search__pic" aria-hidden="true" style={{ color: CATS.meal.deep }}>
                       <InlineIcon name="fork-knife-bold" />
@@ -646,10 +646,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.ideas.best,
-                node: res!.ideas.items.length > 0 && (
+                best: res.ideas.best,
+                node: res.ideas.items.length > 0 && (
               <Section key="ideas" label={t.search.ideas}>
-                {res!.ideas.items.map((i) => (
+                {res.ideas.items.map((i) => (
                   <Link key={i.id} to={landingFor({ kind: 'idea', id: i.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true" style={{ color: CATS.meal.deep }}>
                       <InlineIcon name="cooking-pot-bold" />
@@ -665,10 +665,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.groups.best,
-                node: res!.groups.items.length > 0 && (
+                best: res.groups.best,
+                node: res.groups.items.length > 0 && (
               <Section key="groups" label={t.search.groups}>
-                {res!.groups.items.map((g) => (
+                {res.groups.items.map((g) => (
                   <Link key={g.id} to={landingFor({ kind: 'group', id: g.id, family: g.kind === 'family' })} className="search__row">
                     <span className="search__pic" aria-hidden="true" style={{ color: g.colour ?? CATS.cercle.deep }}>
                       <InlineIcon name="users-three-bold" />
@@ -684,10 +684,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.trips.best,
-                node: res!.trips.items.length > 0 && (
+                best: res.trips.best,
+                node: res.trips.items.length > 0 && (
               <Section key="trips" label={t.search.trips}>
-                {res!.trips.items.map((tr) => (
+                {res.trips.items.map((tr) => (
                   <Link key={tr.id} to={landingFor({ kind: 'trip', id: tr.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true" style={{ color: tr.colour ?? CATS.event.deep }}>
                       <InlineIcon name={VOYAGE_ICON} />
@@ -704,10 +704,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.events.best,
-                node: res!.events.items.length > 0 && (
+                best: res.events.best,
+                node: res.events.items.length > 0 && (
               <Section key="events" label={t.search.events}>
-                {res!.events.items.map((e) => (
+                {res.events.items.map((e) => (
                   <Link key={e.id} to={landingFor({ kind: 'event', at: e.start_at })} className="search__row">
                     <span className="search__pic" aria-hidden="true">
                       <InlineIcon name={e.birthday ? 'cake-bold' : 'calendar-blank-bold'} />
@@ -724,10 +724,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.routines.best,
-                node: res!.routines.items.length > 0 && (
+                best: res.routines.best,
+                node: res.routines.items.length > 0 && (
               <Section key="routines" label={t.search.routines}>
-                {res!.routines.items.map((r) => (
+                {res.routines.items.map((r) => (
                   <Link key={r.id} to={landingFor({ kind: 'routine', id: r.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true" style={{ color: CATS.routine.deep }}>
                       <InlineIcon name="smiley-bold" />
@@ -745,10 +745,10 @@ export function SearchPage() {
 
               {
                 // One word, one section: a to-do and a recurring task are both « Tâches ».
-                best: res?.tasks.best ?? 0,
-                node: (res?.tasks.items.length ?? 0) > 0 && (
+                best: res.tasks.best,
+                node: res.tasks.items.length > 0 && (
               <Section key="tasks" label={t.search.tasks}>
-                {res!.tasks.items.map((c) => (
+                {res.tasks.items.map((c) => (
                   <Link key={c.key} to={landingFor({ kind: 'task', id: c.id, onBoard: c.onBoard })} className="search__row">
                     <span className="search__pic" aria-hidden="true" style={{ color: CATS.chore.deep }}>
                       <InlineIcon name="check-square-bold" />
@@ -764,10 +764,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.listItems.best,
-                node: res!.listItems.items.length > 0 && (
+                best: res.listItems.best,
+                node: res.listItems.items.length > 0 && (
               <Section key="listItems" label={t.search.listItems}>
-                {res!.listItems.items.map((li) => (
+                {res.listItems.items.map((li) => (
                   <Link key={li.id} to={landingFor({ kind: 'listItem', id: li.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true">{pictoFor(li.text, '🛒')}</span>
                     <span className="search__main">
@@ -781,10 +781,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.pantry.best,
-                node: res!.pantry.items.length > 0 && (
+                best: res.pantry.best,
+                node: res.pantry.items.length > 0 && (
               <Section key="pantry" label={t.search.pantry}>
-                {res!.pantry.items.map((it) => (
+                {res.pantry.items.map((it) => (
                   <Link key={(it.reserve ? 'r:' : 'l:') + it.id} to={landingFor({ kind: 'pantry' })} className="search__row">
                     <span className="search__pic" aria-hidden="true" style={{ color: CATS.pantry.deep }}>
                       <InlineIcon name={it.reserve ? 'cloud-snow-bold' : 'carrot-bold'} />
@@ -801,10 +801,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.cars.best,
-                node: res!.cars.items.length > 0 && (
+                best: res.cars.best,
+                node: res.cars.items.length > 0 && (
               <Section key="cars" label={t.search.auto}>
-                {res!.cars.items.map((c) => (
+                {res.cars.items.map((c) => (
                   <Link key={c.id} to={landingFor({ kind: 'car' })} className="search__row">
                     <span className="search__pic" aria-hidden="true" style={{ color: c.color ?? CATS.work.deep }}>
                       <InlineIcon name="car-bold" />
@@ -820,10 +820,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.notes.best,
-                node: res!.notes.items.length > 0 && (
+                best: res.notes.best,
+                node: res.notes.items.length > 0 && (
               <Section key="notes" label={t.search.notes}>
-                {res!.notes.items.map((n) => (
+                {res.notes.items.map((n) => (
                   <Link key={n.id} to={landingFor({ kind: 'note', id: n.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true">
                       <InlineIcon name="file-text-bold" />
@@ -839,10 +839,10 @@ export function SearchPage() {
               },
 
               {
-                best: res!.guide.best,
-                node: res!.guide.items.length > 0 && (
+                best: res.guide.best,
+                node: res.guide.items.length > 0 && (
               <Section key="guide" label={t.search.help}>
-                {res!.guide.items.map((g) => (
+                {res.guide.items.map((g) => (
                   <Link key={g.id} to={g.to} className="search__row">
                     <span className="search__pic" aria-hidden="true">
                       <InlineIcon name={g.icon} />
