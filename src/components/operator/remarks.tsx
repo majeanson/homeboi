@@ -152,7 +152,7 @@ export function RemarksSection({ help }: { help?: HelpMode }) {
                         {/* A machine event never wears a face: author_member_id is NULL on
                             'shipped' by schema, and the label says the deployment did it. */}
                         {e.kind === 'shipped' ? t.remarks.journalMachine : ''} {journalLabel(t, e.kind)}
-                        {e.sha ? ` — ${t.remarks.shippedIn(e.sha.slice(0, 8))}` : ''}
+                        {e.sha ? ` · ${t.remarks.shippedIn(e.sha.slice(0, 8))}` : ''}
                       </p>
                       {e.text && <p>{e.text}</p>}
                     </li>
@@ -172,7 +172,7 @@ export function RemarksSection({ help }: { help?: HelpMode }) {
                     </Chip>
                   </ChipGroup>
                 )}
-                <RowActions onDelete={() => void drop(r)} deleteLabel={`${t.remarks.deleteLabel} — ${r.title}`} />
+                <RowActions onDelete={() => void drop(r)} deleteLabel={`${t.remarks.deleteLabel} · ${r.title}`} />
               </Disclosure>
             </li>
           ))}

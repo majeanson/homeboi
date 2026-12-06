@@ -318,12 +318,12 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Ajouter : écris ou parle', en: 'Adding: type or speak' },
         detail: {
-          fr: 'Le bouton [[icon:plus-bold]] ajoute ce qui convient à la section : écris en mots normaux (« souper spaghetti vendredi ») ou dicte au [[icon:speaker-high-bold]] micro — mains pleines, garde le doigt sur le [[icon:plus-bold]] et le micro part tout seul. Glisse une date et un prénom (« dentiste pour Léa mardi 15h ») et le rendez-vous se crée au bon jour, pour la bonne personne.',
-          en: 'The [[icon:plus-bold]] button adds whatever fits the section: type in plain words (“spaghetti supper Friday”) or dictate with the [[icon:speaker-high-bold]] mic — hands full, hold the [[icon:plus-bold]] and the mic starts by itself. Slip in a date and a name (“dentist for Léa tuesday 3pm”) and the event lands on the right day, for the right person.',
+          fr: 'Le bouton [[icon:plus-bold]] ajoute ce qui convient à la section : écris en mots normaux (« souper spaghetti vendredi ») ou dicte au [[icon:speaker-high-bold]] micro ; mains pleines, garde le doigt sur le [[icon:plus-bold]] et le micro part tout seul. Glisse une date et un prénom (« dentiste pour Léa mardi 15h ») et le rendez-vous se crée au bon jour, pour la bonne personne.',
+          en: 'The [[icon:plus-bold]] button adds whatever fits the section: type in plain words (“spaghetti supper Friday”) or dictate with the [[icon:speaker-high-bold]] mic; hands full, hold the [[icon:plus-bold]] and the mic starts by itself. Slip in a date and a name (“dentist for Léa tuesday 3pm”) and the event lands on the right day, for the right person.',
         },
         why: {
-          fr: 'L’app range la note à la bonne place toute seule — la bonne date, la bonne personne — d’un seul geste.',
-          en: 'The app files the note in the right place by itself — the right date, the right person — in one gesture.',
+          fr: 'L’app range la note à la bonne place toute seule (la bonne date, la bonne personne) d’un seul geste.',
+          en: 'The app files the note in the right place by itself (the right date, the right person) in one gesture.',
         },
       },
       {
@@ -340,23 +340,23 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Des exemples pour explorer', en: 'Sample data to explore' },
         detail: {
-          fr: 'Un nouveau compte part vide, pour ta vraie famille — la famille de démo vit dans « Essayer sans compte », une maisonnée d’essai que « Garder ma maisonnée » rend tienne. « Charger des exemples » (l’accueil du babillard, ou ici) la met chez toi quand même, et « Vider les exemples » n’efface jamais ce que tu ajoutes toi-même.',
-          en: 'A new account starts empty, for your real family — the demo family lives in “Try it without an account”, a trial household that “Keep my household” makes yours. “Load sample data” (the board’s welcome card, or right here) brings it home anyway, and “Clear the examples” never removes anything you add yourself.',
+          fr: 'Un nouveau compte part vide, pour ta vraie famille : la famille de démo vit dans « Essayer sans compte », une maisonnée d’essai que « Garder ma maisonnée » rend tienne. « Charger des exemples » (l’accueil du babillard, ou ici) la met chez toi quand même, et « Vider les exemples » n’efface jamais ce que tu ajoutes toi-même.',
+          en: 'A new account starts empty, for your real family: the demo family lives in “Try it without an account”, a trial household that “Keep my household” makes yours. “Load sample data” (the board’s welcome card, or right here) brings it home anyway, and “Clear the examples” never removes anything you add yourself.',
         },
         why: {
-          fr: 'Les exemples, on les invite — on n’a pas à les pelleter dehors avant de commencer.',
-          en: 'Examples are something you invite in — not something you have to shovel out before you start.',
+          fr: 'Les exemples, on les invite. On n’a pas à les pelleter dehors avant de commencer.',
+          en: 'Examples are something you invite in. Not something you have to shovel out before you start.',
         },
       },
       {
         label: { fr: 'Besoin d’aide : touche l’icône', en: 'Need help: tap the icon' },
         detail: {
-          fr: 'En haut à droite de chaque section, un petit « ? ». Touche-le : touche ensuite n’importe quoi pour que l’app te l’explique sur place, ou prends « Faire le tour » — la visite de CETTE section — ou « Le guide » pour tout savoir.',
-          en: 'Top-right of every section, a small “?”. Tap it: then tap anything to have the app explain it in place, or take “Take the tour” — THIS section’s tour — or “The guide” for the whole reference.',
+          fr: 'En haut à droite de chaque section, un petit « ? ». Touche-le : touche ensuite n’importe quoi pour que l’app te l’explique sur place, ou prends « Faire le tour » (la visite de CETTE section) ou « Le guide » pour tout savoir.',
+          en: 'Top-right of every section, a small “?”. Tap it: then tap anything to have the app explain it in place, or take “Take the tour” (THIS section’s tour) or “The guide” for the whole reference.',
         },
         why: {
-          fr: 'Une seule cible calme au lieu d’un bouton d’aide en plus — et elle disparaît quand tu connais l’app (Réglages ▸ Système ▸ Affichage & veille).',
-          en: 'One calm target instead of an extra help button — and it disappears once you know the app (Settings ▸ System ▸ Display & idle).',
+          fr: 'Une seule cible calme au lieu d’un bouton d’aide en plus, et elle disparaît quand tu connais l’app (Réglages ▸ Système ▸ Affichage & veille).',
+          en: 'One calm target instead of an extra help button, and it disappears once you know the app (Settings ▸ System ▸ Display & idle).',
         },
       },
       {
@@ -422,32 +422,32 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Tout chercher', en: 'Search everything' },
         detail: {
-          fr: 'La loupe 🔍 en haut de chaque onglet cherche partout d’un coup : recettes, personnes, listes, rendez-vous, routines — et ce guide. Les accents sont ignorés.',
-          en: 'The magnifier 🔍 atop every tab searches everything at once: recipes, people, lists, appointments, routines — and this guide. Accents are ignored.',
+          fr: 'La loupe 🔍 en haut de chaque onglet cherche partout d’un coup : recettes, personnes, listes, rendez-vous, routines, et ce guide. Les accents sont ignorés.',
+          en: 'The magnifier 🔍 atop every tab searches everything at once: recipes, people, lists, appointments, routines, and this guide. Accents are ignored.',
         },
         route: '/search',
       },
       {
         label: { fr: 'Demander à l’IA', en: 'Ask the AI' },
         detail: {
-          fr: 'Dans la recherche, pose une vraie question — « qu’est-ce qu’on mange vendredi ? » — puis touche [[icon:sparkle-bold]] « Demander à l’IA ». Elle ne lit que tes propres données.',
-          en: 'In search, ask a real question — “what’s for supper Friday?” — then tap [[icon:sparkle-bold]] “Ask the AI”. It only reads your own data.',
+          fr: 'Dans la recherche, pose une vraie question : « qu’est-ce qu’on mange vendredi ? », puis touche [[icon:sparkle-bold]] « Demander à l’IA ». Elle ne lit que tes propres données.',
+          en: 'In search, ask a real question (“what’s for supper Friday?”) then tap [[icon:sparkle-bold]] “Ask the AI”. It only reads your own data.',
         },
         route: '/search',
       },
       {
         label: { fr: 'Avant de partir', en: 'Before you go' },
         detail: {
-          fr: 'Sa propre carte sur le babillard : tes listes de départ du jour (à cocher, réutilisables d’un geste), le « à apporter » des activités, et la porte vers l’écran de départ complet — météo, horaire, tâches, l’auto. Une liste de départ vit UN jour, puis s’efface d’elle-même.',
-          en: 'Its own board card: today’s leaving checklists (tickable, reusable in one gesture), each activity’s “what to bring”, and the door to the full departure screen — weather, schedule, tasks, the car. A leaving checklist lives ONE day, then clears itself.',
+          fr: 'Sa propre carte sur le babillard : tes listes de départ du jour (à cocher, réutilisables d’un geste), le « à apporter » des activités, et la porte vers l’écran de départ complet ; météo, horaire, tâches, l’auto. Une liste de départ vit UN jour, puis s’efface d’elle-même.',
+          en: 'Its own board card: today’s leaving checklists (tickable, reusable in one gesture), each activity’s “what to bring”, and the door to the full departure screen; weather, schedule, tasks, the car. A leaving checklist lives ONE day, then clears itself.',
         },
         route: '/board/departure',
       },
       {
         label: { fr: 'Changer la vue', en: 'Change the view' },
         detail: {
-          fr: 'Cinq vues : l’Aperçu (la journée), La semaine (sept jours écrits au long), le Mois, L’année et les Tâches. Le visage choisi filtre tout — [[mot:maisonnee|Maisonnée]] montre tout le monde, un visage montre ses affaires à lui, et une ligne sous les commandes dit ce qui est à lui en ce moment (un mot qui attend, son prochain rendez-vous, la routine du moment), rien quand rien n’attend.',
-          en: 'Five views: the Overview (the day), The week (seven days spelled out), the Month, The year and Tasks. The picked face filters everything — Household shows everyone, a face shows just their things, and one line under the controls says what is theirs right now (a message waiting, their next appointment, the routine of the moment), nothing when nothing is pending.',
+          fr: 'Cinq vues : l’Aperçu (la journée), La semaine (sept jours écrits au long), le Mois, L’année et les Tâches. Le visage choisi filtre tout : [[mot:maisonnee|Maisonnée]] montre tout le monde, un visage montre ses affaires à lui, et une ligne sous les commandes dit ce qui est à lui en ce moment (un mot qui attend, son prochain rendez-vous, la routine du moment), rien quand rien n’attend.',
+          en: 'Five views: the Overview (the day), The week (seven days spelled out), the Month, The year and Tasks. The picked face filters everything: Household shows everyone, a face shows just their things, and one line under the controls says what is theirs right now (a message waiting, their next appointment, the routine of the moment), nothing when nothing is pending.',
         },
       },
       {
@@ -461,15 +461,15 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'À préparer pour demain', en: 'Prep for tomorrow' },
         detail: {
-          fr: 'Ce qui est prévu demain remonte dès aujourd’hui, avec un aperçu météo — le temps de sortir l’habit de neige.',
-          en: 'What’s planned tomorrow surfaces today, with a weather outlook — time to dig out the snowsuit.',
+          fr: 'Ce qui est prévu demain remonte dès aujourd’hui, avec un aperçu météo : le temps de sortir l’habit de neige.',
+          en: 'What’s planned tomorrow surfaces today, with a weather outlook. Time to dig out the snowsuit.',
         },
       },
       {
         label: { fr: 'La rentrée', en: 'Back to school' },
         detail: {
-          fr: 'Donne une fois la rentrée, le dernier jour et les relâches. « Demain » sait alors dire 🎒 « École demain » ou 🏖️ « Congé demain » — jamais un jour ordinaire.',
-          en: 'Give the first day, the last day and the breaks once. “Tomorrow” can then say 🎒 “School tomorrow” or 🏖️ “Day off tomorrow” — never on an ordinary day.',
+          fr: 'Donne une fois la rentrée, le dernier jour et les relâches. « Demain » sait alors dire 🎒 « École demain » ou 🏖️ « Congé demain », et rien un jour ordinaire.',
+          en: 'Give the first day, the last day and the breaks once. “Tomorrow” can then say 🎒 “School tomorrow” or 🏖️ “Day off tomorrow”, and nothing on an ordinary day.',
         },
         route: '/settings?tab=board&sub=events&focus=schoolYear',
       },
@@ -522,22 +522,22 @@ export const GUIDE: GuideEntry[] = [
           en: 'The moment a food is almost gone, flag it “running low”: it jumps straight onto the grocery list. It’s just a flag, not an inventory to keep current.',
         },
         why: {
-          fr: 'Pour ne pas l’oublier à la prochaine commande — et parce qu’« un drapeau, pas un inventaire » garde la cuisine calme, sans rien à compter.',
-          en: 'So you don’t forget it next shop — and because “a flag, not an inventory” keeps the kitchen calm, with nothing to count.',
+          fr: 'Pour ne pas l’oublier à la prochaine commande, et parce qu’« un drapeau, pas un inventaire » garde la cuisine calme, sans rien à compter.',
+          en: 'So you don’t forget it next shop, and because “a flag, not an inventory” keeps the kitchen calm, with nothing to count.',
         },
       },
       {
         label: { fr: 'Qu’est-ce qu’on mange ?', en: 'What’s for supper?' },
         detail: {
-          fr: 'Le bouton de suggestion propose une idée, et « Vide-frigo » invente même un souper avec ce qui va se perdre. C’est l’IA — le bouton se cache si elle est coupée.',
-          en: 'The suggest button offers an idea, and “Empty the fridge” even invents a supper from what’s about to spoil. That’s the AI — the button hides when it’s off.',
+          fr: 'Le bouton de suggestion propose une idée, et « Vide-frigo » invente même un souper avec ce qui va se perdre. C’est l’IA : le bouton se cache si elle est coupée.',
+          en: 'The suggest button offers an idea, and “Empty the fridge” even invents a supper from what’s about to spoil. That’s the AI: the button hides when it’s off.',
         },
       },
       {
         label: { fr: 'Recettes', en: 'Recipes' },
         detail: {
-          fr: 'Garde tes recettes, importe-les d’une photo ou d’un lien, et planifie-les comme repas — leurs ingrédients arrivent sur la liste.',
-          en: 'Keep your recipes, import them from a photo or a link, and plan them as meals — their ingredients land on the list.',
+          fr: 'Garde tes recettes, importe-les d’une photo ou d’un lien, et planifie-les comme repas. Leurs ingrédients arrivent sur la liste.',
+          en: 'Keep your recipes, import them from a photo or a link, and plan them as meals. Their ingredients land on the list.',
         },
       },
       {
@@ -558,8 +558,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Lecture à voix haute', en: 'Read aloud' },
         detail: {
-          fr: 'Les recettes et les routines se lisent à voix haute — choisis la voix par langue dans Réglages ▸ Système ▸ Voix & IA, et une recette gardée en anglais se lit en anglais. Le [[icon:speaker-slash-bold]] dans la barre du mode cuisson coupe le son de l’app sur cet appareil.',
-          en: 'Recipes and routines read themselves aloud — pick the voice per language in Settings ▸ System ▸ Voice & AI, and a recipe kept in English reads in English. The [[icon:speaker-slash-bold]] in the cook-mode bar mutes the app on this device.',
+          fr: 'Les recettes et les routines se lisent à voix haute : choisis la voix par langue dans Réglages ▸ Système ▸ Voix & IA, et une recette gardée en anglais se lit en anglais. Le [[icon:speaker-slash-bold]] dans la barre du mode cuisson coupe le son de l’app sur cet appareil.',
+          en: 'Recipes and routines read themselves aloud: pick the voice per language in Settings ▸ System ▸ Voice & AI, and a recipe kept in English reads in English. The [[icon:speaker-slash-bold]] in the cook-mode bar mutes the app on this device.',
         },
       },
       {
@@ -580,8 +580,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'L’historique des repas', en: 'The meal history' },
         detail: {
-          fr: 'Tout ce qui a été planifié depuis le début, du plus récent au plus ancien, mois par mois — « on l’a mangé quand, ce pâté chinois ? », la réponse est là. Touche un plat pour le remettre au menu, la date pour revoir le jour, le crayon pour corriger.',
-          en: 'Everything ever planned, newest first, month by month — “when did we last have shepherd’s pie?”, the answer lives here. Tap a dish to put it back on the menu, the date to look back at the day, the pencil to fix it.',
+          fr: 'Tout ce qui a été planifié depuis le début, du plus récent au plus ancien, mois par mois : « on l’a mangé quand, ce pâté chinois ? », la réponse est là. Touche un plat pour le remettre au menu, la date pour revoir le jour, le crayon pour corriger.',
+          en: 'Everything ever planned, newest first, month by month: “when did we last have shepherd’s pie?”, the answer lives here. Tap a dish to put it back on the menu, the date to look back at the day, the pencil to fix it.',
         },
         route: '/kitchen?tab=history',
       },
@@ -592,12 +592,12 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'La réserve', en: 'The stash' },
         detail: {
-          fr: 'Ce qui dort au congélateur ou au fond du [[mot:garde-manger|garde-manger]], noté par endroit — un rappel, pas un inventaire (aucun chiffre à tenir). Quand tu le sors, retire-le ; s’il achève, le [[icon:shopping-bag-bold]] sur la rangée l’envoie direct à la liste.',
-          en: 'What sleeps in the freezer or at the back of the pantry, noted by spot — a reminder, not an inventory (no counts to keep). When you pull it out, clear it; if it’s running low, the [[icon:shopping-bag-bold]] on the row sends it straight to the list.',
+          fr: 'Ce qui dort au congélateur ou au fond du [[mot:garde-manger|garde-manger]], noté par endroit ; un rappel, pas un inventaire (aucun chiffre à tenir). Quand tu le sors, retire-le ; s’il achève, le [[icon:shopping-bag-bold]] sur la rangée l’envoie direct à la liste.',
+          en: 'What sleeps in the freezer or at the back of the pantry, noted by spot: a reminder, not an inventory (no counts to keep). When you pull it out, clear it; if it’s running low, the [[icon:shopping-bag-bold]] on the row sends it straight to the list.',
         },
         why: {
-          fr: 'La réserve dit ce que tu as déjà ; « il en manque » dit ce qu’il faut racheter — les deux se complètent sans se mélanger.',
-          en: 'The stash says what you already have; “running low” says what to rebuy — the two complement each other without blurring.',
+          fr: 'La réserve dit ce que tu as déjà ; « il en manque » dit ce qu’il faut racheter : les deux se complètent sans se mélanger.',
+          en: 'The stash says what you already have; “running low” says what to rebuy: the two complement each other without blurring.',
         },
         route: '/kitchen?plus=reserve',
       },
@@ -612,24 +612,24 @@ export const GUIDE: GuideEntry[] = [
     settings: '/settings?tab=maison&sub=routines&focus=routines',
     title: { fr: 'Routines', en: 'Routines' },
     what: {
-      fr: 'Des routines en images pour les enfants, lues à voix haute — matin, dodo.',
-      en: 'Picture routines for the kids, read aloud — morning, bedtime.',
+      fr: 'Des routines en images pour les enfants, lues à voix haute : matin, dodo.',
+      en: 'Picture routines for the kids, read aloud: morning, bedtime.',
     },
     points: [
       // ⚠ Registries index into this card — append only.
       {
         label: { fr: 'Le bouton ＋ ici', en: 'The ＋ button here' },
         detail: {
-          fr: 'Le ＋ de la maison ouvre le gestionnaire : créer une routine, ou toucher une routine existante pour la modifier — « Routines » est une tuile de son choix.',
-          en: 'The Maison tab’s ＋ opens the manager: create a routine, or tap an existing one to edit it — “Routines” is one tile in its chooser.',
+          fr: 'Le ＋ de la maison ouvre le gestionnaire : créer une routine, ou toucher une routine existante pour la modifier. « Routines » est une tuile de son choix.',
+          en: 'The Maison tab’s ＋ opens the manager: create a routine, or tap an existing one to edit it. “Routines” is one tile in its chooser.',
         },
         route: '/maison?plus=1',
       },
       {
         label: { fr: 'Une étape à la fois', en: 'One step at a time' },
         detail: {
-          fr: 'Une grande carte « c’est l’heure de… », lue à voix haute, puis « ensuite » — l’enfant touche pour avancer, et la ← défait un doigt trop rapide. Une étape peut porter une minuterie (2 minutes pour les dents) : un anneau se vide, un petit son joue à la fin.',
-          en: 'One big “right now…” card, read aloud, then “next” — the child taps to move on, and ← undoes a finger that went too fast. A step can carry a timer (2 minutes for teeth): a ring drains, a small sound plays at the end.',
+          fr: 'Une grande carte « c’est l’heure de… », lue à voix haute, puis « ensuite » : l’enfant touche pour avancer, et la ← défait un doigt trop rapide. Une étape peut porter une minuterie (2 minutes pour les dents) : un anneau se vide, un petit son joue à la fin.',
+          en: 'One big “right now…” card, read aloud, then “next”: the child taps to move on, and ← undoes a finger that went too fast. A step can carry a timer (2 minutes for teeth): a ring drains, a small sound plays at the end.',
         },
       },
       {
@@ -642,8 +642,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Le truc du compagnon', en: 'Your companion’s trick' },
         detail: {
-          fr: 'L’enfant touche sa créature pendant la routine : elle dit le truc de l’étape — « en haut, en bas… et la langue aussi ! » pour 🪥. Écris le tien sur une carte avec 💡 « Le truc » ; la créature tient compagnie, elle ne note jamais.',
-          en: 'The child taps their creature during a routine: it says the step’s trick — “top teeth, bottom teeth… and your tongue too!” for 🪥. Write your own on a card with 💡 “The trick”; the creature keeps company, it never grades.',
+          fr: 'L’enfant touche sa créature pendant la routine : elle dit le truc de l’étape ; « en haut, en bas… et la langue aussi ! » pour 🪥. Écris le tien sur une carte avec 💡 « Le truc » ; la créature tient compagnie, elle ne note jamais.',
+          en: 'The child taps their creature during a routine: it says the step’s trick; “top teeth, bottom teeth… and your tongue too!” for 🪥. Write your own on a card with 💡 “The trick”; the creature keeps company, it never grades.',
         },
         route: '/settings?tab=maison&sub=routines&focus=routines',
       },
@@ -657,8 +657,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Pas de récompenses', en: 'No rewards' },
         detail: {
-          fr: 'Aucun point, aucune étoile, aucune séquence : la routine se termine, et c’est tout. Si tu éteins le « Mode calme », l’enfant colle un autocollant sur son mur en finissant — une récompense volontaire, jamais un classement.',
-          en: 'No points, no stars, no streaks: the routine ends, and that’s it. If you turn “Calm mode” off, the child places a sticker on their wall at the end — an opt-in reward, never a ranking.',
+          fr: 'Aucun point, aucune étoile, aucune séquence : la routine se termine, et c’est tout. Si tu éteins le « Mode calme », l’enfant colle un autocollant sur son mur en finissant : une récompense volontaire, sans classement.',
+          en: 'No points, no stars, no streaks: the routine ends, and that’s it. If you turn “Calm mode” off, the child places a sticker on their wall at the end: an opt-in reward, with no ranking.',
         },
         route: '/routine/stickers',
       },
@@ -673,8 +673,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Jouer', en: 'Play' },
         detail: {
-          fr: 'Un petit coin de jeux pour les tout-petits : trouve l’objet, la journée en images, le décompte des fêtes. Tout à voix haute, aucun pointage — un espace calme, jamais une récompense.',
-          en: 'A little play corner for toddlers: find-the-object, the day in pictures, the birthday countdown. All read aloud, no scoring — a calm space, never a reward.',
+          fr: 'Un petit coin de jeux pour les tout-petits : trouve l’objet, la journée en images, le décompte des fêtes. Tout à voix haute, sans pointage ni récompense.',
+          en: 'A little play corner for toddlers: find-the-object, the day in pictures, the birthday countdown. All read aloud, with no scoring and no rewards.',
         },
         route: '/jouer',
       },
@@ -713,48 +713,48 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Une personne, une fiche', en: 'One person, one card' },
         detail: {
-          fr: 'Prénom, photo, fête, courriel, téléphone, adresse, notes — touche une fiche pour la voir, avec « Appeler » et « Écrire ». Range les gens dans des groupes nommés (Famille Tremblay, Collègues…) d’un toucher ; une fiche s’exporte ou s’importe (vCard).',
-          en: 'First name, photo, birthday, email, phone, address, notes — tap a card to see it, with “Call” and “Write”. Drop people into named groups (Tremblay family, Coworkers…) with a tap; a card exports or imports (vCard).',
+          fr: 'Prénom, photo, fête, courriel, téléphone, adresse, notes : touche une fiche pour la voir, avec « Appeler » et « Écrire ». Range les gens dans des groupes nommés (Famille Tremblay, Collègues…) d’un toucher ; une fiche s’exporte ou s’importe (vCard).',
+          en: 'First name, photo, birthday, email, phone, address, notes: tap a card to see it, with “Call” and “Write”. Drop people into named groups (Tremblay family, Coworkers…) with a tap; a card exports or imports (vCard).',
         },
         route: '/settings?tab=maison&sub=members&focus=cercleGroups',
       },
       {
         label: { fr: 'Des liens entre les gens', en: 'Links between people' },
         detail: {
-          fr: 'Dis « X est le parent de Y » : le lien inverse s’ajoute tout seul, et les familles se regroupent d’elles-mêmes. Les grands-parents, oncles et cousins se déduisent — relie le minimum, l’appli fait le reste.',
-          en: 'Say “X is Y’s parent”: the reverse link is added for you, and families group themselves. Grandparents, uncles and cousins are inferred — link the minimum, the app does the rest.',
+          fr: 'Dis « X est le parent de Y » : le lien inverse s’ajoute tout seul, et les familles se regroupent d’elles-mêmes. Les grands-parents, oncles et cousins se déduisent : relie le minimum, l’appli fait le reste.',
+          en: 'Say “X is Y’s parent”: the reverse link is added for you, and families group themselves. Grandparents, uncles and cousins are inferred: link the minimum, the app does the rest.',
         },
         route: '/maison?connect=1',
       },
       {
         label: { fr: 'Bâtir ou relier des familles', en: 'Build or connect families' },
         detail: {
-          fr: 'Nomme la famille, glisse chaque visage dans sa rangée (Grands-parents, Parents, Enfants) : les liens se créent tout seuls. Pour relier deux familles, choisis une personne de chaque côté et dis comment elles sont liées — ce seul lien rattache la belle-famille au complet.',
-          en: 'Name the family, drag each face into its row (Grandparents, Parents, Kids): the links create themselves. To connect two families, pick one person on each side and say how they’re related — that one link attaches the whole in-law side.',
+          fr: 'Nomme la famille, glisse chaque visage dans sa rangée (Grands-parents, Parents, Enfants) : les liens se créent tout seuls. Pour relier deux familles, choisis une personne de chaque côté et dis comment elles sont liées : ce seul lien rattache la belle-famille au complet.',
+          en: 'Name the family, drag each face into its row (Grandparents, Parents, Kids): the links create themselves. To connect two families, pick one person on each side and say how they’re related: that one link attaches the whole in-law side.',
         },
         route: '/cercle/family/new',
       },
       {
         label: { fr: 'Liste, Liens, Arbre, Notre monde', en: 'List, Links, Tree, Our world' },
         detail: {
-          fr: 'Liste (le répertoire par famille), Liens (touche un visage, ses liens s’affichent autour), Arbre (les générations) ; la rangée de visages relit tout du point de vue de la personne choisie. « Notre monde » fait de chaque famille une île, reliée aux autres — tout se dit à voix haute.',
-          en: 'List (the directory by family), Links (tap a face, their ties fan out), Tree (the generations); the face row rereads everything from the picked person’s side. “Our world” makes an island of each family, joined to the others — all of it read aloud.',
+          fr: 'Liste (le répertoire par famille), Liens (touche un visage, ses liens s’affichent autour), Arbre (les générations) ; la rangée de visages relit tout du point de vue de la personne choisie. « Notre monde » fait de chaque famille une île, reliée aux autres : tout se dit à voix haute.',
+          en: 'List (the directory by family), Links (tap a face, their ties fan out), Tree (the generations); the face row rereads everything from the picked person’s side. “Our world” makes an island of each family, joined to the others: all of it read aloud.',
         },
         route: '/cercle/monde',
       },
       {
         label: { fr: 'Fêtes et bilan de l’année', en: 'Birthdays and the year’s recap' },
         detail: {
-          fr: 'Les anniversaires apparaissent tout seuls sur le babillard et le calendrier (🎂 le jour même), avec tes 🎁 idées-cadeaux sur la fiche — jamais de notification. « Cette année » relit ce que la maison a vécu, mois par mois : des noms et des dates, jamais des comptes.',
-          en: 'Birthdays show up on their own on the board and the calendar (🎂 on the day), with your 🎁 gift ideas on the card — never a notification. “This year” rereads what the home lived through, month by month: names and dates, never counts.',
+          fr: 'Les anniversaires apparaissent tout seuls sur le babillard et le calendrier (🎂 le jour même), avec tes 🎁 idées-cadeaux sur la fiche, et sans notification. « Cette année » relit ce que la maison a vécu, mois par mois : des noms et des dates, pas de comptes.',
+          en: 'Birthdays show up on their own on the board and the calendar (🎂 on the day), with your 🎁 gift ideas on the card, and no notification. “This year” rereads what the home lived through, month by month: names and dates, no counts.',
         },
         route: '/settings?tab=maison&sub=annee',
       },
       {
         label: { fr: 'Commerces : tes services', en: 'Business: your services' },
         detail: {
-          fr: 'Ton carnet de commerces — vétérinaire, dentiste, plombier, garderie. Touche pour appeler, écrire ou ouvrir l’itinéraire ; un rendez-vous peut s’y relier.',
-          en: 'Your directory of businesses — vet, dentist, plumber, daycare. Tap to call, write or open directions; an appointment can link to one.',
+          fr: 'Ton carnet de commerces : vétérinaire, dentiste, plombier, garderie. Touche pour appeler, écrire ou ouvrir l’itinéraire ; un rendez-vous peut s’y relier.',
+          en: 'Your directory of businesses: vet, dentist, plumber, daycare. Tap to call, write or open directions; an appointment can link to one.',
         },
       },
     ],
@@ -784,8 +784,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Cocher en place', en: 'Check in place' },
         detail: {
-          fr: 'Coche un article et il se marque fait, sans bouger — simple à lire en magasin.',
-          en: 'Check an item and it marks done, in place — easy to read in the store.',
+          fr: 'Coche un article et il se marque fait, sans bouger. Simple à lire en magasin.',
+          en: 'Check an item and it marks done, in place. Easy to read in the store.',
         },
       },
       {
@@ -798,8 +798,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Ajout rapide', en: 'Quick add' },
         detail: {
-          fr: 'Re-remplis la semaine en quelques touches à partir de ce que tu achètes souvent. « Toujours » garde tes essentiels (lait, pain…) à un tap — sans jamais s’ajouter tout seul.',
-          en: 'Restock the week in a few taps from what you buy often. “Always” keeps your staples (milk, bread…) one tap away — without ever adding on its own.',
+          fr: 'Re-remplis la semaine en quelques touches à partir de ce que tu achètes souvent. « Toujours » garde tes essentiels (lait, pain…) à un tap, sans jamais s’ajouter tout seul.',
+          en: 'Restock the week in a few taps from what you buy often. “Always” keeps your staples (milk, bread…) one tap away, without ever adding on its own.',
         },
         route: '/liste/quick',
       },
@@ -845,8 +845,8 @@ export const GUIDE: GuideEntry[] = [
         // notes card's « Simple ou avancé » (point 6); same wording on purpose.
         label: { fr: 'Simple ou avancé', en: 'Simple or advanced' },
         detail: {
-          fr: 'Par défaut la liste MAGASINE : une rangée, c’est une image, un nom et un crochet — garde le doigt sur une rangée pour la modifier, touche l’image pour la circulaire. Le petit ⚙ passe en Avancé, où le ✏️ et la 🗑 reviennent sur chaque rangée (la porte à la souris) — c’est par appareil.',
-          en: 'By default the list SHOPS: a row is a picture, a name and a check — press and hold a row to edit it, tap the picture for the flyer. The small ⚙ switches to Advanced, where the ✏️ and 🗑 come back on every row (the door for a mouse) — it’s per device.',
+          fr: 'Par défaut la liste MAGASINE : une rangée, c’est une image, un nom et un crochet ; garde le doigt sur une rangée pour la modifier, touche l’image pour la circulaire. Le petit ⚙ passe en Avancé, où le ✏️ et la 🗑 reviennent sur chaque rangée (la porte à la souris) : c’est par appareil.',
+          en: 'By default the list SHOPS: a row is a picture, a name and a check; press and hold a row to edit it, tap the picture for the flyer. The small ⚙ switches to Advanced, where the ✏️ and 🗑 come back on every row (the door for a mouse): it’s per device.',
         },
         route: '/liste',
       },
@@ -857,12 +857,12 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Suivi fantôme (achats)', en: 'Ghost tracking (purchases)' },
         detail: {
-          fr: 'Suis un article à la main (acheter n’inscrit jamais rien tout seul) et il remonte dans l’Ajout rapide ⚡ quand sa date de rachat approche, marqué « bientôt » ou « dû » — un toucher le remet sur la liste. Réglages ▸ La liste ▸ Historique & suivi choisit quoi suivre et à quelle fréquence.',
-          en: 'Track an item by hand (buying never enrolls anything on its own) and it floats back up in Quick add ⚡ as its renewal date nears, marked “soon” or “due” — one tap puts it back on the list. Settings ▸ The list ▸ History & tracking picks what to track and how often.',
+          fr: 'Suis un article à la main (acheter n’inscrit jamais rien tout seul) et il remonte dans l’Ajout rapide ⚡ quand sa date de rachat approche, marqué « bientôt » ou « dû » : un toucher le remet sur la liste. Réglages ▸ La liste ▸ Historique & suivi choisit quoi suivre et à quelle fréquence.',
+          en: 'Track an item by hand (buying never enrolls anything on its own) and it floats back up in Quick add ⚡ as its renewal date nears, marked “soon” or “due”: one tap puts it back on the list. Settings ▸ The list ▸ History & tracking picks what to track and how often.',
         },
         why: {
-          fr: 'Pour ne plus oublier le lait juste parce que tu n’y as pas pensé en faisant la liste — sans notification ni badge : ça ne sort qu’ici.',
-          en: 'So you stop forgetting the milk just because it slipped your mind at list time — no notification, no badge: it only surfaces here.',
+          fr: 'Pour ne plus oublier le lait juste parce que tu n’y as pas pensé en faisant la liste, sans notification ni badge : ça ne sort qu’ici.',
+          en: 'So you stop forgetting the milk just because it slipped your mind at list time: no notification, no badge: it only surfaces here.',
         },
         route: '/settings?tab=liste&sub=history&focus=ghost',
       },
@@ -873,8 +873,8 @@ export const GUIDE: GuideEntry[] = [
           en: 'Different from the ghost: pin an item [[icon:push-pin-bold]] “Always” in Settings ▸ The list ▸ Shopping and it stays at the top of Quick add permanently. The ghost predicts a date; “Always” doesn’t guess.',
         },
         why: {
-          fr: 'Un tap à chaque épicerie pour les indispensables — et jamais d’ajout automatique : la liste se vide et reste vide.',
-          en: 'One tap each grocery run for the must-haves — and never auto-added: the list empties and stays empty.',
+          fr: 'Un tap à chaque épicerie pour les indispensables, et jamais d’ajout automatique : la liste se vide et reste vide.',
+          en: 'One tap each grocery run for the must-haves, and never auto-added: the list empties and stays empty.',
         },
         route: '/settings?tab=liste&sub=shop&focus=shop',
       },
@@ -897,23 +897,23 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Le bouton ＋ ici', en: 'The ＋ button here' },
         detail: {
-          fr: 'Le ＋ ouvre une note vierge tout de suite, comme dans l’app Notes — écris, ça s’enregistre en fermant. Reste appuyé sur le ＋ pour dicter une note à voix haute à la place.',
-          en: 'The ＋ opens a blank note right away, like the Notes app — type, it saves on close. Hold the ＋ instead to dictate a note out loud.',
+          fr: 'Le ＋ ouvre une note vierge tout de suite, comme dans l’app Notes : écris, ça s’enregistre en fermant. Reste appuyé sur le ＋ pour dicter une note à voix haute à la place.',
+          en: 'The ＋ opens a blank note right away, like the Notes app: type, it saves on close. Hold the ＋ instead to dictate a note out loud.',
         },
         route: '/notes?add=1',
       },
       {
         label: { fr: 'Pour toi ou la Maisonnée', en: 'For you or the Household' },
         detail: {
-          fr: 'Le petit visage en haut décide qui voit quoi : un visage montre ses notes à lui, Maisonnée montre celles pour tout le monde — et une nouvelle note prend la portée du visage choisi.',
-          en: 'The small face up top decides who sees what: a face shows just their notes, Household shows the ones for everyone — and a new note takes on the picked face’s scope.',
+          fr: 'Le petit visage en haut décide qui voit quoi : un visage montre ses notes à lui, Maisonnée montre celles pour tout le monde, et une nouvelle note prend la portée du visage choisi.',
+          en: 'The small face up top decides who sees what: a face shows just their notes, Household shows the ones for everyone, and a new note takes on the picked face’s scope.',
         },
       },
       {
         label: { fr: 'La note riche', en: 'The rich note' },
         detail: {
-          fr: 'Touche une note pour l’ouvrir : listes à cocher, gras, citations, une photo ou un dessin — pas juste une ligne de texte. Les premiers mots deviennent le titre, en gras, comme dans l’app Notes.',
-          en: 'Tap a note to open it: checklists, bold, quotes, a photo or a drawing — not just a line of text. The first words become the title, bolded, like the Notes app.',
+          fr: 'Touche une note pour l’ouvrir : listes à cocher, gras, citations, une photo ou un dessin ; pas juste une ligne de texte. Les premiers mots deviennent le titre, en gras, comme dans l’app Notes.',
+          en: 'Tap a note to open it: checklists, bold, quotes, a photo or a drawing; not just a line of text. The first words become the title, bolded, like the Notes app.',
         },
       },
       {
@@ -926,8 +926,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Chercher', en: 'Search' },
         detail: {
-          fr: 'La recherche fouille le titre, le corps ET l’auteur — retrouve vite « la recommandation de plombier de mamie ».',
-          en: 'Search digs through the title, the body AND the author — quickly finds “grandma’s plumber recommendation”.',
+          fr: 'La recherche fouille le titre, le corps ET l’auteur. Retrouve vite « la recommandation de plombier de mamie ».',
+          en: 'Search digs through the title, the body AND the author. Quickly finds “grandma’s plumber recommendation”.',
         },
       },
       {
@@ -943,8 +943,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Les virements', en: 'Transfers' },
         detail: {
-          fr: 'Décris une fois ce que vous vous partagez — l’hypothèque, le loyer — avec la part de chacun. Après, un virement se prépare tout seul : coche les dates couvertes, copie le message pour ta banque, et colle le numéro de référence au retour.',
-          en: 'Describe once what you split — the mortgage, the rent — with each person’s share. After that a transfer fills itself in: tick the dates it covers, copy the message for your bank, and paste the reference number back in when you return.',
+          fr: 'Décris une fois ce que vous vous partagez (l’hypothèque, le loyer) avec la part de chacun. Après, un virement se prépare tout seul : coche les dates couvertes, copie le message pour ta banque, et colle le numéro de référence au retour.',
+          en: 'Describe once what you split (the mortgage, the rent) with each person’s share. After that a transfer fills itself in: tick the dates it covers, copy the message for your bank, and paste the reference number back in when you return.',
         },
         route: '/notes?section=virements',
       },
@@ -961,20 +961,20 @@ export const GUIDE: GuideEntry[] = [
           en: 'Give it a name, the full amount, a date it falls due, how often it comes back, then each person’s share. Leave a share blank if someone does not pay that one.',
         },
         why: {
-          fr: 'Exemple : « Hypothèque », 812,82 $ aux 2 semaines, 556,41 $ d’un bord et 256,41 $ de l’autre. Ce n’est pas juste pour une hypothèque — le loyer, la garderie, un prêt auto, les soins d’un parent séparés entre frères et sœurs : même forme, et l’écran propose ces modèles-là directement. Tu peux en avoir plusieurs : « Ajouter une entente » reste au bas des cartes, et un seul virement peut couvrir les dates des deux. Le pli « Note » garde ce qui ne rentre pas dans un montant — de quel compte ça part, jusqu’à quand — et ça se lit ensuite sur la carte.',
-          en: 'Example: “Mortgage”, $812.82 every 2 weeks, $556.41 from one and $256.41 from the other. It is not just for a mortgage — rent, daycare, a car loan, a parent’s care split between siblings: same shape, and the screen offers those as templates. You can keep more than one: “Add an agreement” stays at the foot of the cards, and a single transfer can cover dates from both. The “Note” fold holds whatever an amount cannot say — which account it leaves from, until when — and it reads back on the card.',
+          fr: 'Exemple : « Hypothèque », 812,82 $ aux 2 semaines, 556,41 $ d’un bord et 256,41 $ de l’autre. Ce n’est pas juste pour une hypothèque : le loyer, la garderie, un prêt auto, les soins d’un parent séparés entre frères et sœurs : même forme, et l’écran propose ces modèles-là directement. Tu peux en avoir plusieurs : « Ajouter une entente » reste au bas des cartes, et un seul virement peut couvrir les dates des deux. Le pli « Note » garde ce qui ne rentre pas dans un montant : de quel compte ça part, jusqu’à quand, et ça se lit ensuite sur la carte.',
+          en: 'Example: “Mortgage”, $812.82 every 2 weeks, $556.41 from one and $256.41 from the other. It is not just for a mortgage: rent, daycare, a car loan, a parent’s care split between siblings: same shape, and the screen offers those as templates. You can keep more than one: “Add an agreement” stays at the foot of the cards, and a single transfer can cover dates from both. The “Note” fold holds whatever an amount cannot say: which account it leaves from, until when, and it reads back on the card.',
         },
         route: '/virement/plan/new',
       },
       {
         label: { fr: 'Noter un virement', en: 'Recording a transfer' },
         detail: {
-          fr: 'Ce que tu dois encore payer arrive déjà coché, et un ✓ veut dire « déjà envoyé ». Nomme ce qui s’ajoute — « Renflouement », « Frais de maman » — puis copie le message pour ta banque.',
-          en: 'What you still owe arrives already ticked, and a ✓ means “already sent”. Name whatever rides along — “Top-up”, “Mum’s fee” — then copy the message for your bank.',
+          fr: 'Ce que tu dois encore payer arrive déjà coché, et un ✓ veut dire « déjà envoyé ». Nomme ce qui s’ajoute (« Renflouement », « Frais de maman ») puis copie le message pour ta banque.',
+          en: 'What you still owe arrives already ticked, and a ✓ means “already sent”. Name whatever rides along (“Top-up”, “Mum’s fee”) then copy the message for your bank.',
         },
         why: {
-          fr: 'Un montant nommé une fois te sera reproposé au virement suivant, avec ce que tu avais envoyé la dernière fois : un tap, jamais pré-rempli. Rien à déclarer nulle part — il existe parce que tu l’as envoyé. Et le numéro de référence que tu colles au retour relie la note au relevé, la preuve des deux bords.',
-          en: 'An amount you name once comes back on the next transfer, carrying what you sent last time: one tap, never pre-filled. Nothing to declare anywhere — it exists because you sent it. And the reference number you paste in on your way back ties the note to the statement, the proof on both sides.',
+          fr: 'Un montant nommé une fois te sera reproposé au virement suivant, avec ce que tu avais envoyé la dernière fois : un tap, et rien n’est rempli à ta place. Rien à déclarer nulle part : il existe parce que tu l’as envoyé. Et le numéro de référence que tu colles au retour relie la note au relevé, la preuve des deux bords.',
+          en: 'An amount you name once comes back on the next transfer, carrying what you sent last time: one tap, and nothing is filled in for you. Nothing to declare anywhere: it exists because you sent it. And the reference number you paste in on your way back ties the note to the statement, the proof on both sides.',
         },
         route: '/virement/new',
       },
@@ -985,15 +985,15 @@ export const GUIDE: GuideEntry[] = [
           en: 'Only fill this in if one person paid more than the other up front: the gap, the day you counted it, and when the arrangement ends. “The math” folds away at the foot of the card, with a small line of the gap heading down to zero.',
         },
         why: {
-          fr: 'Exemple : elle a mis 72 000 $ de plus, il envoie 300 $ de plus par paiement. Le chiffre ne compte que les virements NOTÉS — s’il en manque, le rattrapage a l’air moins avancé qu’il l’est vraiment.',
-          en: 'Example: she put in $72,000 more, he sends $300 extra per payment. The figure counts only the transfers you RECORDED — if some are missing, the catch-up looks less far along than it really is.',
+          fr: 'Exemple : elle a mis 72 000 $ de plus, il envoie 300 $ de plus par paiement. Le chiffre ne compte que les virements NOTÉS : s’il en manque, le rattrapage a l’air moins avancé qu’il l’est vraiment.',
+          en: 'Example: she put in $72,000 more, he sends $300 extra per payment. The figure counts only the transfers you RECORDED: if some are missing, the catch-up looks less far along than it really is.',
         },
       },
       {
         label: { fr: 'Le sommaire de l’année', en: 'The year in one block' },
         detail: {
-          fr: 'Au bas de l’historique, replié : tout ce qui est parti dans l’année, par entente et par personne, avec le total. Un bouton le copie en texte ordinaire — ça se colle dans un courriel ou un message.',
-          en: 'At the foot of the history, folded away: everything sent that year, by agreement and by person, with the total. One button copies it as plain text — it pastes into an email or a message.',
+          fr: 'Au bas de l’historique, replié : tout ce qui est parti dans l’année, par entente et par personne, avec le total. Un bouton le copie en texte ordinaire : ça se colle dans un courriel ou un message.',
+          en: 'At the foot of the history, folded away: everything sent that year, by agreement and by person, with the total. One button copies it as plain text: it pastes into an email or a message.',
         },
         why: {
           fr: 'C’est la question du renouvellement d’hypothèque, des impôts, et de la conversation de janvier sur « est-ce que l’arrangement marche ».',
@@ -1027,15 +1027,15 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Cinq sections', en: 'Five sections' },
         detail: {
-          fr: 'Routines (les cartes-images des enfants), Famille (ta parenté), Social (les amis et leurs familles à eux), Commerces (tes commerces) et Carnets (maison, auto…) — voir [[card:routines|Routines]], [[card:cercle|Le cercle]] et [[card:carnets|Les carnets]] pour le détail de chacun.',
-          en: 'Routines (the kids’ picture cards), Family (your kin), Social (friends and their own families), Business (your businesses) and Carnets (home, car…) — see [[card:routines|Routines]], [[card:cercle|The circle]] and [[card:carnets|The carnets]] for each one’s detail.',
+          fr: 'Routines (les cartes-images des enfants), Famille (ta parenté), Social (les amis et leurs familles à eux), Commerces (tes commerces) et Carnets (maison, auto…) : voir [[card:routines|Routines]], [[card:cercle|Le cercle]] et [[card:carnets|Les carnets]] pour le détail de chacun.',
+          en: 'Routines (the kids’ picture cards), Family (your kin), Social (friends and their own families), Business (your businesses) and Carnets (home, car…). See [[card:routines|Routines]], [[card:cercle|The circle]] and [[card:carnets|The carnets]] for each one’s detail.',
         },
       },
       {
         label: { fr: 'Les réglages de la maison', en: 'The home’s settings' },
         detail: {
-          fr: 'Toutes les sous-sections se règlent au même endroit — tâches, membres, l’auto, les horaires.',
-          en: 'Every sub-section is set up in one place — tasks, members, the car, the schedules.',
+          fr: 'Toutes les sous-sections se règlent au même endroit : tâches, membres, l’auto, les horaires.',
+          en: 'Every sub-section is set up in one place: tasks, members, the car, the schedules.',
         },
         route: '/settings?tab=maison',
       },
@@ -1056,16 +1056,16 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Maisonnée', en: 'Household' },
         detail: {
-          fr: 'Ajoute les membres, leur couleur et leur photo — c’est ce qui peuple les visages partout dans l’app.',
-          en: 'Add the members, their colour and photo — it’s what populates the faces everywhere in the app.',
+          fr: 'Ajoute les membres, leur couleur et leur photo. C’est ce qui peuple les visages partout dans l’app.',
+          en: 'Add the members, their colour and photo. It’s what populates the faces everywhere in the app.',
         },
         route: '/settings?tab=maison&sub=members&focus=members',
       },
       {
         label: { fr: 'Appareils', en: 'Devices' },
         detail: {
-          fr: 'Approuve une tablette qui demande à se jumeler, et retire-la quand tu veux — sans lui confier ton mot de passe.',
-          en: 'Approve a tablet asking to pair, and remove it whenever you like — without trusting it with your password.',
+          fr: 'Approuve une tablette qui demande à se jumeler, et retire-la quand tu veux, sans lui confier ton mot de passe.',
+          en: 'Approve a tablet asking to pair, and remove it whenever you like, without trusting it with your password.',
         },
         route: '/settings?tab=settings&sub=tablets&focus=devices',
       },
@@ -1080,8 +1080,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Réservé au parent', en: 'Parent-only' },
         detail: {
-          fr: 'La vue enfant et les invités ne peuvent pas ouvrir Réglages — exprès.',
-          en: 'The kid view and guests can’t open Settings — on purpose.',
+          fr: 'La vue enfant et les invités ne peuvent pas ouvrir Réglages, exprès.',
+          en: 'The kid view and guests can’t open Settings, on purpose.',
         },
       },
       {
@@ -1094,8 +1094,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Le micro, autorisé une fois', en: 'The mic, allowed once' },
         detail: {
-          fr: 'Le navigateur demande le micro la première fois — accepte et c’est retenu. Sur iPhone/iPad, un refus se corrige dans Réglages → Safari → Microphone.',
-          en: 'The browser asks for the mic the first time — allow it and it’s remembered. On iPhone/iPad, a decline is fixed in Settings → Safari → Microphone.',
+          fr: 'Le navigateur demande le micro la première fois : accepte et c’est retenu. Sur iPhone/iPad, un refus se corrige dans Réglages → Safari → Microphone.',
+          en: 'The browser asks for the mic the first time: allow it and it’s remembered. On iPhone/iPad, a decline is fixed in Settings → Safari → Microphone.',
         },
       },
     ],
@@ -1109,8 +1109,8 @@ export const GUIDE: GuideEntry[] = [
     title: { fr: 'L’intelligence (l’IA)', en: 'The AI' },
     settings: '/settings?tab=settings&sub=ai&focus=ai',
     what: {
-      fr: 'L’IA aide quand tu le demandes, jamais dans ton dos. Tout marche sans elle.',
-      en: 'AI helps when you ask, never behind your back. Everything works without it.',
+      fr: 'L’IA aide seulement quand tu le demandes. Tout marche sans elle.',
+      en: 'AI helps only when you ask. Everything works without it.',
     },
     points: [
       {
@@ -1123,29 +1123,29 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Ce qu’elle envoie', en: 'What it sends' },
         detail: {
-          fr: 'Seulement ce qu’il faut pour la tâche, et seulement quand TU touches le bouton — puis c’est oublié. Rien ne sert à entraîner des modèles ni à faire de la pub ; évite quand même d’y écrire un mot de passe.',
-          en: 'Only what the task needs, and only when YOU tap the button — then it’s dropped. Nothing trains models or feeds ads; still, don’t type a password into it.',
+          fr: 'Seulement ce qu’il faut pour la tâche, et seulement quand TU touches le bouton, puis c’est oublié. Rien ne sert à entraîner des modèles ni à faire de la pub ; évite quand même d’y écrire un mot de passe.',
+          en: 'Only what the task needs, and only when YOU tap the button, then it’s dropped. Nothing trains models or feeds ads; still, don’t type a password into it.',
         },
       },
       {
         label: { fr: 'Ça peut se tromper', en: 'It can be wrong' },
         detail: {
-          fr: 'L’IA devine — elle peut mal classer une note ou mal lire une date. Rien n’est perdu : tu corriges en un geste, et tu gardes le dernier mot.',
-          en: 'AI guesses — it can misfile a note or misread a date. Nothing is lost: you fix it in one tap, and you keep the last word.',
+          fr: 'L’IA devine : elle peut mal classer une note ou mal lire une date. Rien n’est perdu : tu corriges en un geste, et tu gardes le dernier mot.',
+          en: 'AI guesses: it can misfile a note or misread a date. Nothing is lost: you fix it in one tap, and you keep the last word.',
         },
       },
       {
         label: { fr: 'Tu peux l’éteindre', en: 'You can turn it off' },
         detail: {
-          fr: 'Un interrupteur coupe l’IA pour toute la maisonnée. Coupée, l’app reste entière : les fonctions IA se cachent, rien ne casse — et jamais de boucle ni de notification de toute façon.',
-          en: 'One switch turns AI off for the whole household. Off, the app stays complete: AI features hide, nothing breaks — and never a loop or a notification anyway.',
+          fr: 'Un interrupteur coupe l’IA pour toute la maisonnée. Coupée, l’app reste entière : les fonctions IA se cachent, rien ne casse, et jamais de boucle ni de notification de toute façon.',
+          en: 'One switch turns AI off for the whole household. Off, the app stays complete: AI features hide, nothing breaks, and never a loop or a notification anyway.',
         },
       },
       {
         label: { fr: 'Quand une fonction IA bloque', en: 'When an AI feature is stuck' },
         detail: {
-          fr: 'Un petit journal d’entretien note ce qui a brisé et quand — tu vois la vraie cause au lieu de deviner.',
-          en: 'A small maintenance log records what broke and when — you see the real cause instead of guessing.',
+          fr: 'Un petit journal d’entretien note ce qui a brisé et quand. Tu vois la vraie cause au lieu de deviner.',
+          en: 'A small maintenance log records what broke and when. You see the real cause instead of guessing.',
         },
         route: '/settings?focus=aiLog',
       },
@@ -1189,15 +1189,15 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Parler ou écrire, sans IA', en: 'Speak or type, no AI needed' },
         detail: {
-          fr: 'La reconnaissance vocale se fait sur l’appareil — rien n’est envoyé ailleurs — et « souper spaghetti jeudi » devient un repas, le bon jour. Sans [[card:ai|IA]], tu choisis toi-même le type dans une petite liste : rien n’est perdu.',
-          en: 'Speech recognition happens on the device — nothing is sent anywhere — and “spaghetti supper Thursday” becomes a meal, on the right day. Without [[card:ai|AI]], you pick the type yourself from a short list: nothing is lost.',
+          fr: 'La reconnaissance vocale se fait sur l’appareil (rien n’est envoyé ailleurs) et « souper spaghetti jeudi » devient un repas, le bon jour. Sans [[card:ai|IA]], tu choisis toi-même le type dans une petite liste : rien n’est perdu.',
+          en: 'Speech recognition happens on the device (nothing is sent anywhere) and “spaghetti supper Thursday” becomes a meal, on the right day. Without [[card:ai|AI]], you pick the type yourself from a short list: nothing is lost.',
         },
       },
       {
         label: { fr: 'Joindre un mémo, une photo', en: 'Attach a memo, a photo' },
         detail: {
-          fr: 'Le trombone 📎 joint un mémo vocal, un dessin ou une photo à ta note, sans effacer ce que tu as écrit. Sous une photo, « Ajouter aux photos » l’ajoute au cadre de la maison et « Enregistrer sur l’appareil » te la redonne — deux copies indépendantes, effacer la note n’efface rien d’autre.',
-          en: 'The 📎 clips a voice memo, a drawing or a photo onto your note, without erasing what you wrote. Under a photo, “Add to the photos” adds it to the household frame and “Save to my device” hands it back to you — two independent copies, clearing the note erases nothing else.',
+          fr: 'Le trombone 📎 joint un mémo vocal, un dessin ou une photo à ta note, sans effacer ce que tu as écrit. Sous une photo, « Ajouter aux photos » l’ajoute au cadre de la maison et « Enregistrer sur l’appareil » te la redonne : deux copies indépendantes, effacer la note n’efface rien d’autre.',
+          en: 'The 📎 clips a voice memo, a drawing or a photo onto your note, without erasing what you wrote. Under a photo, “Add to the photos” adds it to the household frame and “Save to my device” hands it back to you: two independent copies, clearing the note erases nothing else.',
         },
       },
       {
@@ -1210,15 +1210,15 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Demande à la maison', en: 'Ask the household' },
         detail: {
-          fr: 'Pose une question à voix haute — « c’est quand le rendez-vous chez le dentiste ? » — et la maison répond à voix haute. Sur demande seulement : rien n’écoute en arrière-plan.',
-          en: 'Ask a question out loud — “when’s the dentist appointment?” — and the house answers out loud. On demand only: nothing listens in the background.',
+          fr: 'Pose une question à voix haute : « c’est quand le rendez-vous chez le dentiste ? », et la maison répond à voix haute. Sur demande seulement : rien n’écoute en arrière-plan.',
+          en: 'Ask a question out loud (“when’s the dentist appointment?”) and the house answers out loud. On demand only: nothing listens in the background.',
         },
       },
       {
         label: { fr: '« À régler »', en: '“To sort”' },
         detail: {
-          fr: 'Une petite carte du babillard signale ce qui mérite ton attention — une sortie sans conducteur, un souper vide — et la liste complète vit dans Réglages ▸ Le babillard ▸ Agenda & semaine. Elle se vide quand c’est réglé ; « Plus tard » fait taire une chose jusqu’à demain, sur tous les appareils.',
-          en: 'A small board card flags what deserves your attention — a ride with no driver, an empty supper — and the full list lives in Settings ▸ The board ▸ Agenda & week. It empties as you sort it; “Later” quiets one thing until tomorrow, on every device.',
+          fr: 'Une petite carte du babillard signale ce qui mérite ton attention (une sortie sans conducteur, un souper vide) et la liste complète vit dans Réglages ▸ Le babillard ▸ Agenda & semaine. Elle se vide quand c’est réglé ; « Plus tard » fait taire une chose jusqu’à demain, sur tous les appareils.',
+          en: 'A small board card flags what deserves your attention (a ride with no driver, an empty supper) and the full list lives in Settings ▸ The board ▸ Agenda & week. It empties as you sort it; “Later” quiets one thing until tomorrow, on every device.',
         },
         route: '/settings?tab=board&sub=events&focus=thisWeek',
       },
@@ -1248,8 +1248,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Il attend, sans presser', en: 'It waits, no pressure' },
         detail: {
-          fr: 'Un mot adressé ne se montre qu’à sa personne — un point sur son visage, jamais un compte — et s’ouvre d’une tape ; dit à voix haute, il s’écrit tout seul. Sous les papiers, « Ce que j’ai laissé » dit s’il a été vu, et déplace un « Plus tard ».',
-          en: 'An addressed message shows only to its person — a dot on their face, never a count — and opens with one tap; spoken aloud, it writes itself down. Under the papers, “What I left” says whether it was seen, and moves a “Later”.',
+          fr: 'Un mot adressé ne se montre qu’à sa personne (un point sur son visage, pas de nombre) et s’ouvre d’une tape ; dit à voix haute, il s’écrit tout seul. Sous les papiers, « Ce que j’ai laissé » dit s’il a été vu, et déplace un « Plus tard ».',
+          en: 'An addressed message shows only to its person (a dot on their face, no number) and opens with one tap; spoken aloud, it writes itself down. Under the papers, “What I left” says whether it was seen, and moves a “Later”.',
         },
       },
       {
@@ -1284,19 +1284,19 @@ export const GUIDE: GuideEntry[] = [
     settings: '/settings?tab=settings&sub=display&focus=habits',
     title: { fr: 'Mes habitudes', en: 'My habits' },
     what: {
-      fr: 'Les petits rythmes qu’on tient — marcher, boire de l’eau — cochés d’un toucher.',
-      en: 'The little rhythms you keep — walking, drinking water — checked with one tap.',
+      fr: 'Les petits rythmes qu’on tient (marcher, boire de l’eau) cochés d’un toucher.',
+      en: 'The little rhythms you keep (walking, drinking water) checked with one tap.',
     },
     points: [
       {
         label: { fr: 'Le défi du jour', en: 'Today’s challenge' },
         detail: {
-          fr: 'Un petit défi qui dure toute la journée — « porte du jaune », « salue une nouvelle personne » — pigé le matin (jusqu’à trois fois) ou écrit par toi. Chacun le coche quand il l’a tenu, et les visages qui l’ont relevé s’allument sur le babillard.',
-          en: 'A little challenge that lasts all day — “wear something yellow”, “greet someone new” — drawn in the morning (up to three times) or written by you. Each person checks it off once they’ve done it, and the faces who took it on light up on the board.',
+          fr: 'Un petit défi qui dure toute la journée (« porte du jaune », « salue une nouvelle personne ») pigé le matin (jusqu’à trois fois) ou écrit par toi. Chacun le coche quand il l’a tenu, et les visages qui l’ont relevé s’allument sur le babillard.',
+          en: 'A little challenge that lasts all day (“wear something yellow”, “greet someone new”) drawn in the morning (up to three times) or written by you. Each person checks it off once they’ve done it, and the faces who took it on light up on the board.',
         },
         why: {
-          fr: 'Une invitation, jamais un devoir : rien n’est compté, rien n’est classé, et un jour sans défi reste un jour tout à fait normal.',
-          en: 'An invitation, never a duty: nothing is counted, nothing is ranked, and a day with no challenge is a perfectly normal day.',
+          fr: 'C’est une invitation : rien n’est compté, rien n’est classé, et un jour sans défi reste un jour tout à fait normal.',
+          en: 'It’s an invitation: nothing is counted, nothing is ranked, and a day with no challenge is a perfectly normal day.',
         },
       },
       {
@@ -1309,15 +1309,15 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Le rythme que tu veux', en: 'Whatever rhythm you want' },
         detail: {
-          fr: 'Chaque jour, certains jours de la semaine, un jour sur trois — ou sans jour fixe, « 2 fois par semaine », et l’[[mot:habitude|habitude]] attend que la semaine soit remplie. À l’intérieur d’une journée aussi : « 3 fois par jour », ou « aux 4 heures » entre 8 h et 20 h, et les rappels suivent tout seuls.',
-          en: 'Every day, certain weekdays, every third day — or with no fixed day, “2 times a week”, and the habit waits until the week is filled. Inside a single day too: “3 times a day”, or “every 4 hours” between 8am and 8pm, and the reminders follow on their own.',
+          fr: 'Chaque jour, certains jours de la semaine, un jour sur trois, ou sans jour fixe, « 2 fois par semaine », et l’[[mot:habitude|habitude]] attend que la semaine soit remplie. À l’intérieur d’une journée aussi : « 3 fois par jour », ou « aux 4 heures » entre 8 h et 20 h, et les rappels suivent tout seuls.',
+          en: 'Every day, certain weekdays, every third day, or with no fixed day, “2 times a week”, and the habit waits until the week is filled. Inside a single day too: “3 times a day”, or “every 4 hours” between 8am and 8pm, and the reminders follow on their own.',
         },
       },
       {
         label: { fr: 'Ça s’ouvre tout seul', en: 'It opens by itself' },
         detail: {
-          fr: 'Le matin, à la première ouverture, si quelque chose t’attend — et aux heures que tu choisis, sur l’écran allumé. Jamais de notification poussée : rien ne sonne dans ta poche.',
-          en: 'In the morning, on the first opening, if something is waiting — and at the times you choose, on the screen that’s on. Never a push notification: nothing buzzes in your pocket.',
+          fr: 'Le matin, à la première ouverture, si quelque chose t’attend, et aux heures que tu choisis, sur l’écran allumé. Jamais de notification poussée : rien ne sonne dans ta poche.',
+          en: 'In the morning, on the first opening, if something is waiting, and at the times you choose, on the screen that’s on. Never a push notification: nothing buzzes in your pocket.',
         },
         why: {
           fr: 'Un babillard qui rappelle, pas un téléphone qui harcèle. Tout se désactive dans Réglages ▸ Système ▸ Affichage & veille.',
@@ -1327,8 +1327,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Ni série, ni pointage', en: 'No streaks, no scoring' },
         detail: {
-          fr: 'On voit la semaine et le mois — combien de jours, tout simplement — jamais de « série en cours », jamais de points, jamais un membre comparé à un autre. Un écart, c’est noté, jamais reproché.',
-          en: 'You see the week and the month — how many days, plainly — never a “current streak”, never points, never one member compared to another. A slip is noted, never scolded.',
+          fr: 'On voit la semaine et le mois : combien de jours, tout simplement, sans « série en cours », sans points, sans membre comparé à un autre. Un écart est noté, c’est tout.',
+          en: 'You see the week and the month: how many days, plainly, with no “current streak”, no points, no member compared to another. A slip is noted, that’s all.',
         },
         why: {
           fr: 'Une habitude tenue par culpabilité ne tient pas. Le babillard note ce qui s’est passé, un point c’est tout.',
@@ -1338,15 +1338,15 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'À toi ou à tous', en: 'Yours or everyone’s' },
         detail: {
-          fr: 'Une habitude appartient à un visage ou à toute la maisonnée. Les tiennes ne s’affichent qu’une fois ton visage choisi — le babillard nomme alors ce qui te reste (« 0 sur 2 verres »), et jamais les habitudes de quelqu’un d’autre.',
-          en: 'A habit belongs to one face or to the whole household. Yours only show once your face is picked — the board then names what’s left (“0 of 2 glasses”), and never anyone else’s habits.',
+          fr: 'Une habitude appartient à un visage ou à toute la maisonnée. Les tiennes ne s’affichent qu’une fois ton visage choisi : le babillard nomme alors ce qui te reste (« 0 sur 2 verres »), et jamais les habitudes de quelqu’un d’autre.',
+          en: 'A habit belongs to one face or to the whole household. Yours only show once your face is picked: the board then names what’s left (“0 of 2 glasses”), and never anyone else’s habits.',
         },
       },
       {
         label: { fr: 'Modifier une habitude', en: 'Edit a habit' },
         detail: {
-          fr: 'Touche l’habitude sur la carte du babillard : sa petite fiche s’ouvre, avec « Modifier ». Ou passe par le ＋ ▸ Mes habitudes — toutes les habitudes y sont listées, même celles qui ne reviennent pas aujourd’hui et celles en pause.',
-          en: 'Tap the habit on the board card: its little sheet opens, with “Edit”. Or go through ＋ ▸ My habits — every habit is listed there, including ones not due today and paused ones.',
+          fr: 'Touche l’habitude sur la carte du babillard : sa petite fiche s’ouvre, avec « Modifier ». Ou passe par le ＋ ▸ Mes habitudes : toutes les habitudes y sont listées, même celles qui ne reviennent pas aujourd’hui et celles en pause.',
+          en: 'Tap the habit on the board card: its little sheet opens, with “Edit”. Or go through ＋ ▸ My habits: every habit is listed there, including ones not due today and paused ones.',
         },
       },
     ],
@@ -1367,7 +1367,7 @@ export const GUIDE: GuideEntry[] = [
           fr: 'Cochée, une tâche reste barrée jusqu’à la fin du jour, puis s’efface ; celle qui revient passe à sa prochaine date. Une liste de départ se prépare une fois et se réutilise d’un tap, sur la carte « [[card:board|Avant de partir]] ».',
           en: 'Ticked, a task stays struck through until the day ends, then clears; one that comes back moves to its next date. A leaving checklist is set up once and reused in one tap, on the “[[card:board|Before you go]]” card.',
         },
-        why: { fr: 'Une chose vite faite et une liste qu’on garde, ce n’est pas pareil — chacune a sa carte.', en: 'A quick one-off and a list you keep aren’t the same — each has its own card.' },
+        why: { fr: 'Une chose vite faite et une liste qu’on garde, ce n’est pas pareil. Chacune a sa carte.', en: 'A quick one-off and a list you keep aren’t the same. Each has its own card.' },
       },
       {
         label: { fr: 'Un jour, ou une date', en: 'Someday, or a date' },
@@ -1380,8 +1380,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Listes de départ', en: 'Departure lists' },
         detail: {
-          fr: 'Prépare des modèles réutilisables dans Réglages ▸ Maison ▸ Routines & listes (« Avant de partir », « Chez grand-papa ») : d’un geste, tout le modèle s’ajoute en cochables pour la journée, et s’efface de lui-même le lendemain. Ils vivent sur leur propre carte « [[card:board|Avant de partir]] » — coche ici, c’est coché partout.',
-          en: 'Prep reusable templates in Settings ▸ Home ▸ Routines & lists (“Before leaving”, “At grandpa’s”): one tap drops the whole list in as check-offs for the day, and it clears itself the next day. They live on their own “[[card:board|Before you go]]” card — tick it there, it’s ticked everywhere.',
+          fr: 'Prépare des modèles réutilisables dans Réglages ▸ Maison ▸ Routines & listes (« Avant de partir », « Chez grand-papa ») : d’un geste, tout le modèle s’ajoute en cochables pour la journée, et s’efface de lui-même le lendemain. Ils vivent sur leur propre carte « [[card:board|Avant de partir]] » ; coche ici, c’est coché partout.',
+          en: 'Prep reusable templates in Settings ▸ Home ▸ Routines & lists (“Before leaving”, “At grandpa’s”): one tap drops the whole list in as check-offs for the day, and it clears itself the next day. They live on their own “[[card:board|Before you go]]” card; tick it there, it’s ticked everywhere.',
         },
         why: { fr: 'On y pense une fois, pas chaque fois qu’on court.', en: 'You think it through once, not every time you’re rushing out.' },
       },
@@ -1434,8 +1434,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Bagages par personne', en: 'Packing per person' },
         detail: {
-          fr: 'Une liste partagée plus une liste par membre : coche en faisant la valise, et l’item s’en va. Pas de pointage, pas de « 3 sur 10 » — juste une liste qui se vide.',
-          en: 'A shared list plus one per member: check items off as you pack and they’re gone. No tally, no “3 of 10” — just a list that empties.',
+          fr: 'Une liste partagée plus une liste par membre : coche en faisant la valise, et l’item s’en va. Pas de pointage, pas de « 3 sur 10 » : juste une liste qui se vide.',
+          en: 'A shared list plus one per member: check items off as you pack and they’re gone. No tally, no “3 of 10”: just a list that empties.',
         },
       },
       {
@@ -1457,12 +1457,12 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Après : l’album du voyage', en: 'After: the trip album' },
         detail: {
-          fr: 'Un voyage terminé se rouvre en album, pas en outil : les photos, le jour par jour tel qu’il s’est passé, les notes, et qui y était — le même carnet, relu en souvenir. Il se retrouve aussi dans « La maison cette année » ; « Modifier » ramène l’éditeur.',
-          en: 'A finished trip reopens as an album, not a tool: the photos, the day-by-day as it happened, the notes, and who was there — the same notebook, reread as a keepsake. It also shows in “The home this year”; “Edit” brings the editor back.',
+          fr: 'Un voyage terminé se rouvre en album, pas en outil : les photos, le jour par jour tel qu’il s’est passé, les notes, et qui y était ; le même carnet, relu en souvenir. Il se retrouve aussi dans « La maison cette année » ; « Modifier » ramène l’éditeur.',
+          en: 'A finished trip reopens as an album, not a tool: the photos, the day-by-day as it happened, the notes, and who was there; the same notebook, reread as a keepsake. It also shows in “The home this year”; “Edit” brings the editor back.',
         },
         why: {
-          fr: 'Rouvrir un vieux voyage devrait ressembler à ouvrir un album — pas à retomber dans la liste de bagages.',
-          en: 'Reopening an old trip should feel like opening an album — not falling back into the packing list.',
+          fr: 'Rouvrir un vieux voyage devrait ressembler à ouvrir un album. Pas à retomber dans la liste de bagages.',
+          en: 'Reopening an old trip should feel like opening an album. Not falling back into the packing list.',
         },
       },
     ],
@@ -1474,8 +1474,8 @@ export const GUIDE: GuideEntry[] = [
     route: '/maison?section=carnets',
     title: { fr: 'Les carnets', en: 'The carnets' },
     what: {
-      fr: 'Un carnet d’entretien pour chaque chose — la maison, l’auto, le chauffe-eau.',
-      en: 'A maintenance booklet for each thing — the house, the car, the water heater.',
+      fr: 'Un carnet d’entretien pour chaque chose : la maison, l’auto, le chauffe-eau.',
+      en: 'A maintenance booklet for each thing: the house, the car, the water heater.',
     },
     points: [
       {
@@ -1489,10 +1489,10 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'L’historique', en: 'The history' },
         detail: {
-          fr: 'Chaque entretien ou installation s’ajoute à l’historique avec la date, le coût, l’installateur (un business du [[mot:cercle|cercle]]) et la facture ou le manuel joint — photo ou PDF, touche-le pour le lire. Un nouveau chauffe-eau devient une entrée « Installation » avec sa facture, gardée pour toujours.',
-          en: 'Each service or install adds to the history with the date, the cost, the installer (a cercle business) and the invoice or manual attached — photo or PDF, tap it to read. A new water heater becomes one “Install” entry with its invoice, kept forever.',
+          fr: 'Chaque entretien ou installation s’ajoute à l’historique avec la date, le coût, l’installateur (un business du [[mot:cercle|cercle]]) et la facture ou le manuel joint ; photo ou PDF, touche-le pour le lire. Un nouveau chauffe-eau devient une entrée « Installation » avec sa facture, gardée pour toujours.',
+          en: 'Each service or install adds to the history with the date, the cost, the installer (a cercle business) and the invoice or manual attached: photo or PDF, tap it to read. A new water heater becomes one “Install” entry with its invoice, kept forever.',
         },
-        why: { fr: 'Quand tu rappelles le plombier, tu sais déjà tout — et tu retrouves la facture en un geste.', en: 'When you call the plumber back, you already know everything — and the invoice is one tap away.' },
+        why: { fr: 'Quand tu rappelles le plombier, tu sais déjà tout, et tu retrouves la facture en un geste.', en: 'When you call the plumber back, you already know everything, and the invoice is one tap away.' },
       },
       {
         label: { fr: 'À long terme', en: 'Long term' },
@@ -1504,29 +1504,29 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Les garanties', en: 'Warranties' },
         detail: {
-          fr: 'Note « garantie jusqu’au… » dans l’identité d’une chose : Babillard te fait un signe quelques mois avant qu’elle se termine — le temps de t’en servir ou de la prolonger. Rien à programmer, c’est déduit tout seul.',
-          en: 'Note a “warranty until…” on a thing’s identity: Babillard nudges you a few months before it lapses — time to use it or extend it. Nothing to schedule; it’s worked out for you.',
+          fr: 'Note « garantie jusqu’au… » dans l’identité d’une chose : Babillard te fait un signe quelques mois avant qu’elle se termine ; le temps de t’en servir ou de la prolonger. Rien à programmer, c’est déduit tout seul.',
+          en: 'Note a “warranty until…” on a thing’s identity: Babillard nudges you a few months before it lapses; time to use it or extend it. Nothing to schedule; it’s worked out for you.',
         },
       },
       {
         label: { fr: 'Cette saison', en: 'This season' },
         detail: {
-          fr: 'L’entretien qui revient se regroupe par saison : une carte « Cet hiver / Ce printemps… » sur le babillard montre ce qui s’en vient avant que la saison tourne — calfeutrer les fenêtres, vider les gouttières, changer le filtre.',
-          en: 'Recurring upkeep groups by season: a “This winter / This spring…” card on the board shows what’s coming before the season turns — caulk the windows, clear the gutters, change the filter.',
+          fr: 'L’entretien qui revient se regroupe par saison : une carte « Cet hiver / Ce printemps… » sur le babillard montre ce qui s’en vient avant que la saison tourne. Calfeutrer les fenêtres, vider les gouttières, changer le filtre.',
+          en: 'Recurring upkeep groups by season: a “This winter / This spring…” card on the board shows what’s coming before the season turns. Caulk the windows, clear the gutters, change the filter.',
         },
       },
       {
         label: { fr: 'En cas de pépin', en: 'In a pinch' },
         detail: {
-          fr: 'Une maison garde aussi son « plan de secours » — la valve d’eau, le panneau électrique, la clé de rechange — et ses repères « comment ça marche » (le lave-vaisselle, le thermostat). Tout ça s’affiche tout seul, en lecture seule, dans le lien gardien(ne).',
-          en: 'A house also keeps its “in a pinch” map — the water shutoff, the breaker panel, the spare key — and its “how things work” notes (the dishwasher, the thermostat). All of it shows up, read-only, in the babysitter link.',
+          fr: 'Une maison garde aussi son « plan de secours » (la valve d’eau, le panneau électrique, la clé de rechange) et ses repères « comment ça marche » (le lave-vaisselle, le thermostat). Tout ça s’affiche tout seul, en lecture seule, dans le lien gardien(ne).',
+          en: 'A house also keeps its “in a pinch” map (the water shutoff, the breaker panel, the spare key) and its “how things work” notes (the dishwasher, the thermostat). All of it shows up, read-only, in the babysitter link.',
         },
       },
       {
         label: { fr: 'Calme', en: 'Calm' },
         detail: {
-          fr: 'Aucun pointage, aucun inventaire — le coût est une facture notée, pas un solde. La carte du babillard se montre seulement quand une chose approche de sa fin de vie ; sinon elle reste invisible.',
-          en: 'No score, no inventory — a cost is a noted invoice, not a balance. The board card only appears when something nears end of life; otherwise it stays out of the way.',
+          fr: 'Aucun pointage, aucun inventaire : le coût est une facture notée, pas un solde. La carte du babillard se montre seulement quand une chose approche de sa fin de vie ; sinon elle reste invisible.',
+          en: 'No score, no inventory: a cost is a noted invoice, not a balance. The board card only appears when something nears end of life; otherwise it stays out of the way.',
         },
       },
     ],
@@ -1560,26 +1560,26 @@ export const GUIDE: GuideEntry[] = [
           en: 'The screensaver background blends your family photos and the kids’ kept drawings, and the mix follows the hour: drawings by day, calmer photos in the evening. Turn each on or off (Photos / Drawings) in Idle mode.',
         },
         why: {
-          fr: 'La tablette au repos devient un cadre vivant des souvenirs de la maisonnée — les vraies photos et l’art des petits, ensemble.',
-          en: 'The resting tablet becomes a living frame of the household’s memories — real photos and the little ones’ art, together.',
+          fr: 'La tablette au repos devient un cadre vivant des souvenirs de la maisonnée : les vraies photos et l’art des petits, ensemble.',
+          en: 'The resting tablet becomes a living frame of the household’s memories: real photos and the little ones’ art, together.',
         },
       },
       {
         label: { fr: 'Le souffle de l’heure', en: 'The hourly breath' },
         detail: {
-          fr: 'Au sommet de l’heure, l’horloge de veille respire une fois — un lent battement de 2 secondes, sans son, sans pastille : le battement de cœur de la maison. Ça se coupe dans Mode veille, et ça respecte « réduire les animations ».',
-          en: 'At the top of the hour, the idle clock breathes once — one slow 2-second beat, no sound, no badge: the house’s heartbeat. Turn it off in Idle mode; it honours “reduce motion”.',
+          fr: 'Au sommet de l’heure, l’horloge de veille respire une fois : un lent battement de 2 secondes, sans son, sans pastille : le battement de cœur de la maison. Ça se coupe dans Mode veille, et ça respecte « réduire les animations ».',
+          en: 'At the top of the hour, the idle clock breathes once: one slow 2-second beat, no sound, no badge: the house’s heartbeat. Turn it off in Idle mode; it honours “reduce motion”.',
         },
         why: {
-          fr: 'Une présence douce qui marque le temps sans jamais réclamer ton attention — le contraire d’une notification.',
-          en: 'A soft presence that marks time without ever demanding attention — the opposite of a notification.',
+          fr: 'Une présence douce qui marque le temps sans jamais réclamer ton attention : le contraire d’une notification.',
+          en: 'A soft presence that marks time without ever demanding attention: the opposite of a notification.',
         },
       },
       {
         label: { fr: 'Prendre soin de l’écran', en: 'Caring for the panel' },
         detail: {
-          fr: 'L’horloge de veille se déplace d’elle-même de quelques pixels chaque minute (invisible à l’œil) pour qu’une tablette allumée en permanence ne « marque » pas son écran, et le voile s’assombrit la nuit. De ton côté : baisse la luminosité de la tablette vers 30–50 % et, si elle l’offre, programme une plage nuit — l’écran durera des années.',
-          en: 'The idle clock shifts itself a few pixels every minute (invisible to the eye) so an always-on tablet never burns its screen, and the veil deepens at night. On your side: set the tablet’s brightness around 30–50% and, if it offers one, schedule a night window — the panel will last for years.',
+          fr: 'L’horloge de veille se déplace d’elle-même de quelques pixels chaque minute (invisible à l’œil) pour qu’une tablette allumée en permanence ne « marque » pas son écran, et le voile s’assombrit la nuit. De ton côté : baisse la luminosité de la tablette vers 30–50 % et, si elle l’offre, programme une plage nuit ; l’écran durera des années.',
+          en: 'The idle clock shifts itself a few pixels every minute (invisible to the eye) so an always-on tablet never burns its screen, and the veil deepens at night. On your side: set the tablet’s brightness around 30–50% and, if it offers one, schedule a night window; the panel will last for years.',
         },
         why: {
           fr: 'Un meuble ne devrait pas se cicatriser.',
@@ -1631,43 +1631,43 @@ export const GUIDE: GuideEntry[] = [
         // box's details slot now. Kept IN PLACE — points are addressed by index.
         label: { fr: '« Boîte aux lettres » : sa fiche', en: '“Postbox”: their details' },
         detail: {
-          fr: 'Dans la même boîte, un proche peut remplir lui-même sa fiche et celle de sa maisonnée — et un lien qui vise une personne s’ouvre directement sur SA fiche. Rien n’entre tout de suite : tu révises, tu coches qui ajouter, et « Compléter les familles » déduit le reste.',
-          en: 'In the same box, a relative can fill in their own details and their household’s — and a link aimed at one person opens straight on THEIR details. Nothing lands right away: you review, tick who to add, and “Complete the families” infers the rest.',
+          fr: 'Dans la même boîte, un proche peut remplir lui-même sa fiche et celle de sa maisonnée, et un lien qui vise une personne s’ouvre directement sur SA fiche. Rien n’entre tout de suite : tu révises, tu coches qui ajouter, et « Compléter les familles » déduit le reste.',
+          en: 'In the same box, a relative can fill in their own details and their household’s, and a link aimed at one person opens straight on THEIR details. Nothing lands right away: you review, tick who to add, and “Complete the families” infers the rest.',
         },
       },
       {
         label: { fr: '« Boîte aux lettres » : un mot', en: '“Postbox”: a note' },
         detail: {
-          fr: 'Mamie laisse un mot, une voix, un dessin ou une photo — sans compte, depuis son téléphone. Tu acceptes, et il se pose sur le babillard comme une note de frigo, signé de son nom.',
-          en: 'Grandma leaves a note, a voice message, a drawing or a photo — no account, from her phone. You accept it, and it lands on the board like a fridge note, signed with her name.',
+          fr: 'Mamie laisse un mot, une voix, un dessin ou une photo : sans compte, depuis son téléphone. Tu acceptes, et il se pose sur le babillard comme une note de frigo, signé de son nom.',
+          en: 'Grandma leaves a note, a voice message, a drawing or a photo: no account, from her phone. You accept it, and it lands on the board like a fridge note, signed with her name.',
         },
       },
       {
         label: { fr: 'Lecture seule et minuté', en: 'Read-only and time-boxed' },
         detail: {
-          fr: 'Un lien ne peut rien modifier et expire de lui-même. Il ne voit que sa propre vue — jamais le reste de la maison, la barrière est côté serveur.',
-          en: 'A link can change nothing and expires on its own. It only sees its own view — never the rest of the house; the boundary is on the server.',
+          fr: 'Un lien ne peut rien modifier et expire de lui-même. Il ne voit que sa propre vue : jamais le reste de la maison, la barrière est côté serveur.',
+          en: 'A link can change nothing and expires on its own. It only sees its own view: never the rest of the house; the boundary is on the server.',
         },
       },
       {
         label: { fr: 'Un lien durable et nommé', en: 'A durable, named link' },
         detail: {
-          fr: '« Durable — jusqu’à révocation » : un accès qui ne s’éteint pas tout seul, pour Mamie ou la gardienne régulière. Nomme-le ; « Révoquer » est la seule façon de le fermer.',
-          en: '“Durable — until revoked”: access that never turns itself off, for Grandma or the regular sitter. Name it; “Revoke” is the only way to close it.',
+          fr: '« Durable : jusqu’à révocation » : un accès qui ne s’éteint pas tout seul, pour Mamie ou la gardienne régulière. Nomme-le ; « Révoquer » est la seule façon de le fermer.',
+          en: '“Durable: until revoked”: access that never turns itself off, for Grandma or the regular sitter. Name it; “Revoke” is the only way to close it.',
         },
       },
       {
         label: { fr: 'Les trous de la carte', en: 'The card’s gaps' },
         detail: {
-          fr: 'En choisissant « Gardienne », un petit avis liste ce qui manque (urgences, routines, wifi) — touche un élément pour aller le compléter avant d’envoyer.',
-          en: 'When you pick “Sitter”, a small notice lists what’s missing (emergencies, routines, wifi) — tap an item to go complete it before sending.',
+          fr: 'En choisissant « Gardienne », un petit avis liste ce qui manque (urgences, routines, wifi). Touche un élément pour aller le compléter avant d’envoyer.',
+          en: 'When you pick “Sitter”, a small notice lists what’s missing (emergencies, routines, wifi). Tap an item to go complete it before sending.',
         },
       },
       {
         label: { fr: 'Partager une recette', en: 'Share a recipe' },
         detail: {
-          fr: '« Partager » crée un vrai lien — une belle page que n’importe qui ouvre, même sans Babillard, et qu’un ami qui l’a ajoute à son compte d’un bouton. C’est une copie qui expire d’elle-même ; retire-la quand tu veux dans Réglages ▸ Système ▸ Appareils & accès.',
-          en: '“Share” makes a real link — a nice page anyone opens, even without Babillard, and that a friend who has it adds to their account with one button. It’s a copy that expires on its own; remove it anytime in Settings ▸ System ▸ Devices & access.',
+          fr: '« Partager » crée un vrai lien : une belle page que n’importe qui ouvre, même sans Babillard, et qu’un ami qui l’a ajoute à son compte d’un bouton. C’est une copie qui expire d’elle-même ; retire-la quand tu veux dans Réglages ▸ Système ▸ Appareils & accès.',
+          en: '“Share” makes a real link: a nice page anyone opens, even without Babillard, and that a friend who has it adds to their account with one button. It’s a copy that expires on its own; remove it anytime in Settings ▸ System ▸ Devices & access.',
         },
       },
       // Appended: the retired 'share-target' card (sharing INTO Babillard — alias base 8).
@@ -1695,15 +1695,15 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'La vue « Simple »', en: 'The “Simple” view' },
         detail: {
-          fr: 'Tout devient plus gros et le babillard se résume à quatre grandes zones — parfait pour un grand-parent ou une visite. Se choisit dans Réglages ▸ Système ▸ Affichage & veille.',
-          en: 'Everything gets bigger and the board becomes four large zones — perfect for a grandparent or a visitor. Pick it in Settings ▸ System ▸ Display & idle.',
+          fr: 'Tout devient plus gros et le babillard se résume à quatre grandes zones : parfait pour un grand-parent ou une visite. Se choisit dans Réglages ▸ Système ▸ Affichage & veille.',
+          en: 'Everything gets bigger and the board becomes four large zones: perfect for a grandparent or a visitor. Pick it in Settings ▸ System ▸ Display & idle.',
         },
       },
       {
         label: { fr: 'Toucher pour entendre', en: 'Touch to hear' },
         detail: {
-          fr: 'En vue Enfant ou Simple, garde le doigt une demi-seconde sur une ligne pour l’entendre à voix haute — sans rien déclencher.',
-          en: 'In the Kid or Simple view, hold a finger half a second on a line to hear it read aloud — without triggering anything.',
+          fr: 'En vue Enfant ou Simple, garde le doigt une demi-seconde sur une ligne pour l’entendre à voix haute, sans rien déclencher.',
+          en: 'In the Kid or Simple view, hold a finger half a second on a line to hear it read aloud, without triggering anything.',
         },
       },
       {
@@ -1716,16 +1716,16 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Une porte à sens unique', en: 'A one-way door' },
         detail: {
-          fr: 'En vue enfant, aucun bouton pour revenir — exprès. Pour ressortir : garde le doigt ~3 s dans le coin haut-gauche, puis réponds à la petite addition.',
-          en: 'In kid view there’s no button back — on purpose. To get out: hold ~3 s in the top-left corner, then answer the little sum.',
+          fr: 'En vue enfant, aucun bouton pour revenir, exprès. Pour ressortir : garde le doigt ~3 s dans le coin haut-gauche, puis réponds à la petite addition.',
+          en: 'In kid view there’s no button back, on purpose. To get out: hold ~3 s in the top-left corner, then answer the little sum.',
         },
       },
       // Appended: the retired 'surface' card (device role — alias base 4).
       {
         label: { fr: 'Tablette ou téléphone', en: 'Tablet or phone' },
         detail: {
-          fr: 'Chaque appareil a un rôle, choisi une fois : la tablette au mur montre le grand babillard, le téléphone une barre d’onglets sous le pouce. C’est de la présentation — la sécurité, c’est la connexion et le jumelage.',
-          en: 'Each device has a role, chosen once: the wall tablet shows the big board, the phone a thumb-reach tab bar. It’s presentation — security is the login and the pairing.',
+          fr: 'Chaque appareil a un rôle, choisi une fois : la tablette au mur montre le grand babillard, le téléphone une barre d’onglets sous le pouce. C’est de la présentation : la sécurité, c’est la connexion et le jumelage.',
+          en: 'Each device has a role, chosen once: the wall tablet shows the big board, the phone a thumb-reach tab bar. It’s presentation: security is the login and the pairing.',
         },
       },
     ],
@@ -1745,22 +1745,22 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Les listes se vident', en: 'Lists empty out' },
         detail: {
-          fr: 'La liste du jour se termine et reste vide — rien à entretenir pour le plaisir d’entretenir.',
-          en: 'The day’s list finishes and stays empty — nothing to maintain for the sake of maintaining.',
+          fr: 'La liste du jour se termine et reste vide. Rien à entretenir pour le plaisir d’entretenir.',
+          en: 'The day’s list finishes and stays empty. Nothing to maintain for the sake of maintaining.',
         },
       },
       {
         label: { fr: 'Mode calme (option)', en: 'Calm mode (toggle)' },
         detail: {
-          fr: 'Le seul réglage, et il décide une seule chose : l’autocollant à la fin d’une routine d’enfant — allumé (par défaut), la routine se termine sans récompense ; éteint, l’enfant colle un autocollant sur son mur. Le reste du calme ne se touche pas.',
-          en: 'The one toggle, and it decides one thing: the sticker at the end of a kid routine — on (the default), the routine ends reward-free; off, the child places a sticker on their wall. The rest of the calm can’t be touched.',
+          fr: 'Le seul réglage, et il décide une seule chose : l’autocollant à la fin d’une routine d’enfant ; allumé (par défaut), la routine se termine sans récompense ; éteint, l’enfant colle un autocollant sur son mur. Le reste du calme ne se touche pas.',
+          en: 'The one toggle, and it decides one thing: the sticker at the end of a kid routine; on (the default), the routine ends reward-free; off, the child places a sticker on their wall. The rest of the calm can’t be touched.',
         },
       },
       {
         label: { fr: 'Garanti, pas négociable', en: 'Guaranteed, not negotiable' },
         detail: {
-          fr: 'L’absence de points, de notifications et d’inventaire est verrouillée dans le code — impossible à réactiver par accident.',
-          en: 'The absence of points, notifications and inventory is locked in code — impossible to switch back on by accident.',
+          fr: 'L’absence de points, de notifications et d’inventaire est verrouillée dans le code. Impossible à réactiver par accident.',
+          en: 'The absence of points, notifications and inventory is locked in code. Impossible to switch back on by accident.',
         },
       },
       {
@@ -1796,8 +1796,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Attaché à un article', en: 'Attached to an item' },
         detail: {
-          fr: 'Le rabais voyage avec l’article de liste et s’affiche sur tous tes appareils — le même « fromage » porte un rabais différent d’une semaine à l’autre.',
-          en: 'The deal rides on the list item and shows on all your devices — the same “cheese” carries a different deal week to week.',
+          fr: 'Le rabais voyage avec l’article de liste et s’affiche sur tous tes appareils : le même « fromage » porte un rabais différent d’une semaine à l’autre.',
+          en: 'The deal rides on the list item and shows on all your devices: the same “cheese” carries a different deal week to week.',
         },
       },
       {
@@ -1827,35 +1827,35 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Trouver l’article sur la page', en: 'Find the item on the page' },
         detail: {
-          fr: 'Le rabais indique sa page et sa position (haut/bas, gauche/droite) — vite retrouvé dans la circulaire papier.',
-          en: 'A deal shows its page and position (top/bottom, left/right) — quickly found in the paper flyer.',
+          fr: 'Le rabais indique sa page et sa position (haut/bas, gauche/droite). Vite retrouvé dans la circulaire papier.',
+          en: 'A deal shows its page and position (top/bottom, left/right). Quickly found in the paper flyer.',
         },
       },
       // Appended: the retired 'cashier' card (alias base 5).
       {
         label: { fr: 'Le mode caissier', en: 'Cashier mode' },
         detail: {
-          fr: 'À la caisse, tes rabais en grille : touche celui que la caissière scanne — dans n’importe quel ordre. Un article montré se grise avec un ✓.',
-          en: 'At the till, your deals in a grid: tap the one being scanned — in any order. A shown item dims with a ✓.',
+          fr: 'À la caisse, tes rabais en grille : touche celui que la caissière scanne ; dans n’importe quel ordre. Un article montré se grise avec un ✓.',
+          en: 'At the till, your deals in a grid: tap the one being scanned, in any order. A shown item dims with a ✓.',
         },
         route: '/liste/cashier',
       },
       {
         label: { fr: 'Preuve de prix', en: 'Price proof' },
         detail: {
-          fr: 'La fiche montre l’image de circulaire, le magasin, le prix et les dates — de quoi réclamer l’ajustement, preuve à l’appui.',
-          en: 'The card shows the flyer image, the store, the price and the dates — enough to claim the price-match, proof in hand.',
+          fr: 'La fiche montre l’image de circulaire, le magasin, le prix et les dates : de quoi réclamer l’ajustement, preuve à l’appui.',
+          en: 'The card shows the flyer image, the store, the price and the dates: enough to claim the price-match, proof in hand.',
         },
       },
       {
         label: { fr: 'Ta liste dans Flipp', en: 'Your list in Flipp' },
         detail: {
-          fr: 'Babillard garde ta liste ; Flipp la montre à la caisse. Une mise en place (la langue de ton app Flipp + un signet), puis trois taps par épicerie — « Ma liste → Flipp » ▸ le signet sur flipp.com ▸ « Remplacer ma liste Flipp » — les étapes sont dans Réglages ▸ La liste ▸ Magasinage.',
-          en: 'Babillard keeps your list; Flipp shows it at the till. A one-time setup (your Flipp app’s language + a bookmark), then three taps per trip — “My list → Flipp” ▸ the bookmark on flipp.com ▸ “Replace my Flipp list” — the steps are in Settings ▸ The list ▸ Shopping.',
+          fr: 'Babillard garde ta liste ; Flipp la montre à la caisse. Une mise en place (la langue de ton app Flipp + un signet), puis trois taps par épicerie (« Ma liste → Flipp » ▸ le signet sur flipp.com ▸ « Remplacer ma liste Flipp ») les étapes sont dans Réglages ▸ La liste ▸ Magasinage.',
+          en: 'Babillard keeps your list; Flipp shows it at the till. A one-time setup (your Flipp app’s language + a bookmark), then three taps per trip: “My list → Flipp” ▸ the bookmark on flipp.com ▸ “Replace my Flipp list”; the steps are in Settings ▸ The list ▸ Shopping.',
         },
         why: {
-          fr: 'Flipp ne laisse rien remplir sa liste de l’extérieur — sauf un signet qui tourne sur flipp.com. Les rabais choisis arrivent avec leur photo, par magasin ; le reste de la liste en articles ; rien de ce qui est coché.',
-          en: 'Flipp lets nothing fill its list from outside — except a bookmark that runs on flipp.com. Chosen deals arrive with their photo, by store; the rest of the list as items; nothing already checked.',
+          fr: 'Flipp ne laisse rien remplir sa liste de l’extérieur, sauf un signet qui tourne sur flipp.com. Les rabais choisis arrivent avec leur photo, par magasin ; le reste de la liste en articles ; rien de ce qui est coché.',
+          en: 'Flipp lets nothing fill its list from outside, except a bookmark that runs on flipp.com. Chosen deals arrive with their photo, by store; the rest of the list as items; nothing already checked.',
         },
       },
     ],
@@ -1876,16 +1876,16 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Importer facilement', en: 'Easy import' },
         detail: {
-          fr: 'D’une photo (l’appareil lit le texte lui-même), d’un lien collé ou partagé vers Babillard, ou à la main — sans tout retaper. Pour un site qui refuse, le signet « Envoyer à Babillard » (Réglages ▸ La cuisine) l’envoie depuis ton navigateur.',
-          en: 'From a photo (the device reads the text itself), a link pasted or shared to Babillard, or by hand — without retyping it all. For a site that refuses, the “Send to Babillard” bookmark (Settings ▸ Kitchen) sends it from your browser.',
+          fr: 'D’une photo (l’appareil lit le texte lui-même), d’un lien collé ou partagé vers Babillard, ou à la main, sans tout retaper. Pour un site qui refuse, le signet « Envoyer à Babillard » (Réglages ▸ La cuisine) l’envoie depuis ton navigateur.',
+          en: 'From a photo (the device reads the text itself), a link pasted or shared to Babillard, or by hand, without retyping it all. For a site that refuses, the “Send to Babillard” bookmark (Settings ▸ Kitchen) sends it from your browser.',
         },
         route: '/kitchen/recipe/new',
       },
       {
         label: { fr: 'Mode cuisson', en: 'Cook mode' },
         detail: {
-          fr: 'Plein écran, gros texte, une étape à la fois lue à voix haute ; « cuire 25 min » fait apparaître une minuterie et l’écran reste allumé. S’il te manque un ingrédient, touche le [[icon:carrot-bold]] à côté — il part dans « Ce qui s’achève » sans quitter la page — et une recette peut devenir une [[card:routines|routine pour enfant]].',
-          en: 'Full screen, big text, one step at a time read aloud; “cook 25 min” brings up a timer and the screen stays awake. Out of an ingredient, tap the [[icon:carrot-bold]] beside it — it joins “Running low” without leaving the page — and a recipe can become a [[card:routines|kid routine]].',
+          fr: 'Plein écran, gros texte, une étape à la fois lue à voix haute ; « cuire 25 min » fait apparaître une minuterie et l’écran reste allumé. S’il te manque un ingrédient, touche le [[icon:carrot-bold]] à côté (il part dans « Ce qui s’achève » sans quitter la page) et une recette peut devenir une [[card:routines|routine pour enfant]].',
+          en: 'Full screen, big text, one step at a time read aloud; “cook 25 min” brings up a timer and the screen stays awake. Out of an ingredient, tap the [[icon:carrot-bold]] beside it (it joins “Running low” without leaving the page) and a recipe can become a [[card:routines|kid routine]].',
         },
       },
       {
@@ -1898,16 +1898,16 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Mesures en couleurs', en: 'Colour-coded measures' },
         detail: {
-          fr: 'Les quantités sont des pastilles colorées ; touche-les pour les entendre, et « 2 c. à soupe » se dessine en 2 ronds qu’un enfant compte. Donne à chaque cuillère et tasse la couleur de tes vrais ustensiles — l’écran montre celle que tu attrapes.',
-          en: 'Amounts are colour-coded pills; tap to hear them, and “2 tbsp” draws as 2 circles a child can count. Give each spoon and cup the colour of your real tools — the screen shows the one you grab.',
+          fr: 'Les quantités sont des pastilles colorées ; touche-les pour les entendre, et « 2 c. à soupe » se dessine en 2 ronds qu’un enfant compte. Donne à chaque cuillère et tasse la couleur de tes vrais ustensiles : l’écran montre celle que tu attrapes.',
+          en: 'Amounts are colour-coded pills; tap to hear them, and “2 tbsp” draws as 2 circles a child can count. Give each spoon and cup the colour of your real tools: the screen shows the one you grab.',
         },
         route: '/settings?tab=kitchen&sub=apparence&focus=measureColors',
       },
       {
         label: { fr: 'Doubler ou couper', en: 'Scale up or down' },
         detail: {
-          fr: '×½ / ×1 / ×2 / ×3 ajustent les quantités partout — pour 2 ou pour 12, sans calcul mental.',
-          en: '×½ / ×1 / ×2 / ×3 adjust the amounts everywhere — for 2 or for 12, no mental math.',
+          fr: '×½ / ×1 / ×2 / ×3 ajustent les quantités partout. Pour 2 ou pour 12, sans calcul mental.',
+          en: '×½ / ×1 / ×2 / ×3 adjust the amounts everywhere. For 2 or for 12, no mental math.',
         },
       },
       {
@@ -1929,8 +1929,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Les coups de cœur ❤', en: 'Favorites ❤' },
         detail: {
-          fr: 'Mets un ❤ sur les recettes que tu aimes : on voit QUI aime un plat (les frimousses), jamais un nombre. Les suggestions penchent vers les plats aimés.',
-          en: 'Put a ❤ on recipes you love: you see WHO loves a dish (the little faces), never a number. Suggestions lean toward the loved dishes.',
+          fr: 'Mets un ❤ sur les recettes que tu aimes : on voit QUI aime un plat (les frimousses), pas un nombre. Les suggestions penchent vers les plats aimés.',
+          en: 'Put a ❤ on recipes you love: you see WHO loves a dish (the little faces), not a number. Suggestions lean toward the loved dishes.',
         },
       },
     ],
@@ -1943,26 +1943,26 @@ export const GUIDE: GuideEntry[] = [
     settings: '/settings?tab=board&sub=layout',
     title: { fr: 'Ton babillard, tes cartes', en: 'Your board, your cards' },
     what: {
-      fr: 'Le babillard, ce sont des cartes : déplace-les, agrandis-les, retire-les — par appareil.',
-      en: 'The board is cards: move them, resize them, remove them — per device.',
+      fr: 'Le babillard, ce sont des cartes : déplace-les, agrandis-les, retire-les, par appareil.',
+      en: 'The board is cards: move them, resize them, remove them, per device.',
     },
     points: [
       {
         label: { fr: 'Tiens une carte pour réorganiser', en: 'Hold a card to rearrange' },
         detail: {
-          fr: 'Un appui long ouvre le mode édition : glisse une carte (même du bandeau à la grille), ✕ pour la retirer de cet écran, le chiffre pour changer sa largeur. « Terminé » garde tout, « Annuler les changements » remet la disposition comme avant — et Réglages ▸ Le babillard ▸ Disposition du babillard fait la même chose en boutons.',
-          en: 'A long press opens edit mode: drag a card (even from the band to the grid), ✕ removes it from this screen, the number changes its width. “Done” keeps everything, “Undo the changes” puts the layout back — and Settings ▸ The board ▸ Board layout does the same with buttons.',
+          fr: 'Un appui long ouvre le mode édition : glisse une carte (même du bandeau à la grille), ✕ pour la retirer de cet écran, le chiffre pour changer sa largeur. « Terminé » garde tout, « Annuler les changements » remet la disposition comme avant, et Réglages ▸ Le babillard ▸ Disposition du babillard fait la même chose en boutons.',
+          en: 'A long press opens edit mode: drag a card (even from the band to the grid), ✕ removes it from this screen, the number changes its width. “Done” keeps everything, “Undo the changes” puts the layout back, and Settings ▸ The board ▸ Board layout does the same with buttons.',
         },
         why: {
-          fr: 'Chaque foyer regarde son babillard autrement — la disposition appartient à l’écran, pas au compte.',
-          en: 'Every household reads its board differently — the layout belongs to the screen, not the account.',
+          fr: 'Chaque foyer regarde son babillard autrement : la disposition appartient à l’écran, pas au compte.',
+          en: 'Every household reads its board differently: the layout belongs to the screen, not the account.',
         },
       },
       {
         label: { fr: 'Les petites cartes qui grandissent', en: 'Small cards that grow' },
         detail: {
-          fr: 'Une demi-carte devient une vraie petite tuile — icône, titre, un indice discret. Touche-la : elle grandit sur place, puis se replie par son en-tête.',
-          en: 'A half card becomes a genuine small tile — icon, title, one quiet hint. Tap it: it grows in place, then folds back from its header.',
+          fr: 'Une demi-carte devient une vraie petite tuile : icône, titre, un indice discret. Touche-la : elle grandit sur place, puis se replie par son en-tête.',
+          en: 'A half card becomes a genuine small tile: icon, title, one quiet hint. Tap it: it grows in place, then folds back from its header.',
         },
       },
       // Appended: the empty-card tri-state (condensed from the old board card).
@@ -1991,8 +1991,8 @@ export const GUIDE: GuideEntry[] = [
     settings: '/settings?tab=maison&sub=members&focus=members',
     title: { fr: 'La maisonnée', en: 'The household' },
     what: {
-      fr: 'Qui fait partie de la famille — les visages et les couleurs de toute l’app.',
-      en: 'Who’s in the family — the faces and colours across the whole app.',
+      fr: 'Qui fait partie de la famille : les visages et les couleurs de toute l’app.',
+      en: 'Who’s in the family: the faces and colours across the whole app.',
     },
     points: [
       // ⚠ GUIDE_CARD_ALIAS ('account' → base 5) — append only.
@@ -2025,8 +2025,8 @@ export const GUIDE: GuideEntry[] = [
           en: 'Tap [[icon:camera-bold]] to take/pick a photo (resized small); the [[icon:x-bold]] removes it.',
         },
         why: {
-          fr: 'C’est ce visage qu’on reconnaît et qu’on touche sur le babillard — une photo rend la personne repérable sans lire.',
-          en: 'This is the face people recognize and tap on the board — a photo makes the person spottable without reading.',
+          fr: 'C’est ce visage qu’on reconnaît et qu’on touche sur le babillard : une photo rend la personne repérable sans lire.',
+          en: 'This is the face people recognize and tap on the board: a photo makes the person spottable without reading.',
         },
       },
       {
@@ -2055,15 +2055,15 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Compte & connexion', en: 'Account & sign-in' },
         detail: {
-          fr: 'L’opérateur (le parent) crée la maisonnée et s’y connecte — une maisonnée par courriel. La tablette, elle, n’a pas de compte : elle se jumelle.',
-          en: 'The operator (the parent) creates the household and signs in — one household per email. The tablet has no account: it pairs instead.',
+          fr: 'L’opérateur (le parent) crée la maisonnée et s’y connecte : une maisonnée par courriel. La tablette, elle, n’a pas de compte : elle se jumelle.',
+          en: 'The operator (the parent) creates the household and signs in: one household per email. The tablet has no account: it pairs instead.',
         },
       },
       {
         label: { fr: 'Mot de passe & code', en: 'Password & code' },
         detail: {
-          fr: 'Au moins 8 caractères — c’est tout ce qui sépare tes données du web. Un déploiement protégé demande aussi un code d’invitation.',
-          en: 'At least 8 characters — it’s all that stands between your data and the web. A gated deployment also asks for an invite code.',
+          fr: 'Au moins 8 caractères : c’est tout ce qui sépare tes données du web. Un déploiement protégé demande aussi un code d’invitation.',
+          en: 'At least 8 characters: it’s all that stands between your data and the web. A gated deployment also asks for an invite code.',
         },
       },
     ],
@@ -2075,8 +2075,8 @@ export const GUIDE: GuideEntry[] = [
     settings: '/settings?tab=board&sub=events&focus=events',
     title: { fr: 'Agenda & auto', en: 'Agenda & car' },
     what: {
-      fr: 'Les rendez-vous de la famille — ce que le babillard montre dans « Aujourd’hui ».',
-      en: 'The family’s appointments — what the board shows under “Today”.',
+      fr: 'Les rendez-vous de la famille. Ce que le babillard montre dans « Aujourd’hui ».',
+      en: 'The family’s appointments: what the board shows under “Today”.',
     },
     points: [
       // ⚠ GUIDE_CARD_ALIAS ('activities' → base 5) — append only.
@@ -2087,20 +2087,20 @@ export const GUIDE: GuideEntry[] = [
           en: 'The same form as the ＋ button. Title, date/time (or all-day), and whose it is.',
         },
         why: {
-          fr: 'Tout ce que tu entres ici remonte sur le babillard à la bonne date — c’est ce qui fait que le mur connaît la journée.',
-          en: 'Everything you enter here surfaces on the board on the right date — it’s what lets the wall know the day.',
+          fr: 'Tout ce que tu entres ici remonte sur le babillard à la bonne date. C’est ce qui fait que le mur connaît la journée.',
+          en: 'Everything you enter here surfaces on the board on the right date. It’s what lets the wall know the day.',
         },
         route: '/event/new',
       },
       {
         label: { fr: 'Assigner à une personne', en: 'Assign to a person' },
         detail: {
-          fr: 'Relie l’événement à un membre (sa couleur apparaît à côté sur le babillard) OU à quelqu’un du cercle — « Mamie visite », « dîner chez les Roy ». Choisir un contact remplace le membre : un seul « qui » par événement.',
-          en: 'Link the event to a member (their colour shows beside it on the board) OR to someone from the circle — “Mamie visits”, “dinner at the Roys’”. Picking a contact replaces the member: one “who” per event.',
+          fr: 'Relie l’événement à un membre (sa couleur apparaît à côté sur le babillard) OU à quelqu’un du cercle : « Mamie visite », « dîner chez les Roy ». Choisir un contact remplace le membre : un seul « qui » par événement.',
+          en: 'Link the event to a member (their colour shows beside it on the board) OR to someone from the circle: “Mamie visits”, “dinner at the Roys’”. Picking a contact replaces the member: one “who” per event.',
         },
         why: {
-          fr: 'Pour voir d’un coup à qui appartient chaque rendez-vous, sans lire les noms — même quand ce n’est pas quelqu’un de la maisonnée.',
-          en: 'So you can see at a glance whose appointment each one is, without reading names — even when it isn’t someone in the household.',
+          fr: 'Pour voir d’un coup à qui appartient chaque rendez-vous, sans lire les noms, même quand ce n’est pas quelqu’un de la maisonnée.',
+          en: 'So you can see at a glance whose appointment each one is, without reading names, even when it isn’t someone in the household.',
         },
       },
       {
@@ -2121,8 +2121,8 @@ export const GUIDE: GuideEntry[] = [
           en: 'Name and colour the car the household shares; an appointment that ticks “Takes the car” attaches to it. See [[card:auto|The car]] for the full detail.',
         },
         why: {
-          fr: 'Un seul endroit pour savoir qui a l’auto et quand elle est libre — fini les cinq fils de textos.',
-          en: 'One place to know who has the car and when it’s free — no more five text threads.',
+          fr: 'Un seul endroit pour savoir qui a l’auto et quand elle est libre. Fini les cinq fils de textos.',
+          en: 'One place to know who has the car and when it’s free. No more five text threads.',
         },
       },
       {
@@ -2137,8 +2137,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Les activités qui reviennent', en: 'Recurring activities' },
         detail: {
-          fr: 'Le soccer du mardi, le piano du jeudi : crée « Activité » une fois — l’enfant, la récurrence, qui conduit, quoi apporter — et elle revient toute seule sur le babillard.',
-          en: 'Tuesday soccer, Thursday piano: create an “Activity” once — the child, the recurrence, who drives, what to bring — and it comes back on its own on the board.',
+          fr: 'Le soccer du mardi, le piano du jeudi : crée « Activité » une fois (l’enfant, la récurrence, qui conduit, quoi apporter) et elle revient toute seule sur le babillard.',
+          en: 'Tuesday soccer, Thursday piano: create an “Activity” once (the child, the recurrence, who drives, what to bring) and it comes back on its own on the board.',
         },
         route: '/event/new?activity=1',
       },
@@ -2146,12 +2146,12 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'La note du rendez-vous', en: 'The appointment’s note' },
         detail: {
-          fr: 'Sous « Note », écris ce qu’il faut savoir : « apporter la carte d’assurance maladie », « 3e étage, bureau 12 », « demander pour le renouvellement ». Elle suit le rendez-vous — elle apparaît sous son titre dans la journée et dans sa fiche, et elle le suit s’il change de date.',
-          en: 'Under “Note”, write what you need to know: “bring the health card”, “3rd floor, office 12”, “ask about the renewal”. It belongs to the appointment — it shows under its title on the day page and in its card, and it follows it if the date moves.',
+          fr: 'Sous « Note », écris ce qu’il faut savoir : « apporter la carte d’assurance maladie », « 3e étage, bureau 12 », « demander pour le renouvellement ». Elle suit le rendez-vous : elle apparaît sous son titre dans la journée et dans sa fiche, et elle le suit s’il change de date.',
+          en: 'Under “Note”, write what you need to know: “bring the health card”, “3rd floor, office 12”, “ask about the renewal”. It belongs to the appointment: it shows under its title on the day page and in its card, and it follows it if the date moves.',
         },
         why: {
-          fr: 'Avant, ça finissait dans le titre (que le babillard affiche au complet) ou dans la note de la journée — qui appartient au jour, pas au rendez-vous, et qui reste derrière quand il se déplace.',
-          en: 'It used to end up in the title (which the board prints in full) or in the day’s own note — which belongs to the day, not to the appointment, and stays behind when it moves.',
+          fr: 'Avant, ça finissait dans le titre (que le babillard affiche au complet) ou dans la note de la journée. Qui appartient au jour, pas au rendez-vous, et qui reste derrière quand il se déplace.',
+          en: 'It used to end up in the title (which the board prints in full) or in the day’s own note: which belongs to the day, not to the appointment, and stays behind when it moves.',
         },
       },
     ],
@@ -2183,8 +2183,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Donner un horaire', en: 'Give it a schedule' },
         detail: {
-          fr: 'Le bouton « Céduler » ouvre la récurrence — tous les N jours/semaines/mois/années, et pour « semaine » le choix des jours (D L M M J V S) — plus une date de départ.',
-          en: 'The “Schedule” button opens the recurrence — every N days/weeks/months/years, and for “weekly” a choice of days (S M T W T F S) — plus a start date.',
+          fr: 'Le bouton « Céduler » ouvre la récurrence : tous les N jours/semaines/mois/années, et pour « semaine » le choix des jours (D L M M J V S) ; plus une date de départ.',
+          en: 'The “Schedule” button opens the recurrence, every N days/weeks/months/years, and for “weekly” a choice of days (S M T W T F S), plus a start date.',
         },
         why: {
           fr: 'Pour que la tâche revienne et tourne toute seule, sans la recréer chaque fois.',
@@ -2198,19 +2198,19 @@ export const GUIDE: GuideEntry[] = [
           en: 'Set the recurrence back to “Never” and the task becomes one-off again.',
         },
         why: {
-          fr: 'Pour une tâche qui n’arrive qu’une fois — elle quitte le babillard une fois faite.',
-          en: 'For a task that happens only once — it leaves the board once it’s done.',
+          fr: 'Pour une tâche qui n’arrive qu’une fois. Elle quitte le babillard une fois faite.',
+          en: 'For a task that happens only once. It leaves the board once it’s done.',
         },
       },
       {
         label: { fr: 'Le journal des tâches', en: 'The task ledger' },
         detail: {
-          fr: 'Dans la vue Tâches, « Par personne », un coup d’œil « qui a fait quoi cette semaine » : les noms et les visages, le jour où c’est arrivé. C’est tout — aucun nombre, aucun classement, aucun « meilleur ».',
-          en: 'In the Tasks view, “By person”, a “who did what this week” glance: the names and faces, the day it happened. That’s all — no counts, no ranking, no “top helper”.',
+          fr: 'Dans la vue Tâches, « Par personne », un coup d’œil « qui a fait quoi cette semaine » : les noms et les visages, le jour où c’est arrivé. C’est tout : aucun nombre, aucun classement, aucun « meilleur ».',
+          en: 'In the Tasks view, “By person”, a “who did what this week” glance: the names and faces, the day it happened. That’s all: no counts, no ranking, no “top helper”.',
         },
         why: {
-          fr: 'Pour voir que la maison a roulé sans en faire un concours — fidèle au calme, jamais un tableau de pointage.',
-          en: 'To see the house got run without turning it into a contest — true to calm, never a scoreboard.',
+          fr: 'Pour voir que la maison a roulé sans en faire un concours ni un tableau de pointage.',
+          en: 'To see the house got run without turning it into a contest or a scoreboard.',
         },
       },
       {
@@ -2228,15 +2228,15 @@ export const GUIDE: GuideEntry[] = [
           en: 'The chip cycles: anytime → [[icon:sun-horizon-bold]] morning → [[icon:sun-bold]] afternoon → [[icon:moon-stars-bold]] evening.',
         },
         why: {
-          fr: 'Ça ordonne les routines pour l’enfant — la bonne au bon moment de la journée.',
-          en: 'It orders the routines for the child — the right one at the right time of day.',
+          fr: 'Ça ordonne les routines pour l’enfant : la bonne au bon moment de la journée.',
+          en: 'It orders the routines for the child: the right one at the right time of day.',
         },
       },
       {
         label: { fr: 'Où l’enfant la voit', en: 'Where the child sees it' },
         detail: {
-          fr: 'Dans l’onglet Routines, en vue enfant — lue à voix haute, une carte à la fois.',
-          en: 'In the Routines tab, in kid view — read aloud, one card at a time.',
+          fr: 'Dans l’onglet Routines, en vue enfant : lue à voix haute, une carte à la fois.',
+          en: 'In the Routines tab, in kid view. Read aloud, one card at a time.',
         },
       },
       {
@@ -2257,12 +2257,12 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Trouver quoi faire', en: 'Find something to do' },
         detail: {
-          fr: 'Chaque tâche peut dire son effort, cinq points de « Tout simple » à « Gros effort », à un toucher dans le formulaire. Dans la vue Tâches, « Trouver quoi faire » demande combien tu as et jusqu’où tu regardes, et la liste se resserre — une tâche sans effort apparaît toujours.',
-          en: 'Each task can say its effort, five dots from “Very simple” to “Big effort”, one tap away in the form. In the Tasks view, “Find something to do” asks how much you have and how far ahead you look, and the list narrows — a task with no effort always shows.',
+          fr: 'Chaque tâche peut dire son effort, cinq points de « Tout simple » à « Gros effort », à un toucher dans le formulaire. Dans la vue Tâches, « Trouver quoi faire » demande combien tu as et jusqu’où tu regardes, et la liste se resserre : une tâche dont l’effort n’est pas indiqué apparaît toujours.',
+          en: 'Each task can say its effort, five dots from “Very simple” to “Big effort”, one tap away in the form. In the Tasks view, “Find something to do” asks how much you have and how far ahead you look, and the list narrows: a task with no effort always shows.',
         },
         why: {
-          fr: 'Pour « j’ai dix minutes » comme pour « qu’est-ce qu’on prévoit cette année ? » — sans compte, sans total : la liste qui se resserre est la réponse.',
-          en: 'For “I have ten minutes” as much as “what should we plan this year?” — no count, no total: the narrowed list is the answer.',
+          fr: 'Pour « j’ai dix minutes » comme pour « qu’est-ce qu’on prévoit cette année ? ». Sans compte, sans total : la liste qui se resserre est la réponse.',
+          en: 'For “I have ten minutes” as much as “what should we plan this year?”: no count, no total: the narrowed list is the answer.',
         },
         route: '/board?view=taches',
       },
@@ -2326,8 +2326,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Suivre un article (fantôme)', en: 'Track an item (ghost)' },
         detail: {
-          fr: 'Le suivi d’achats opt-in : les achats fréquents apparaissent en suggestions ＋ « le suivre ? ». Un tap, jamais automatique — le suivi reste ton choix (voir [[card:ghost|Suivi fantôme]]).',
-          en: 'Opt-in purchase tracking: frequent buys show as ＋ “track it?” suggestions. One tap, never automatic — tracking stays your choice (see [[card:ghost|Ghost tracking]]).',
+          fr: 'Le suivi d’achats opt-in : les achats fréquents apparaissent en suggestions ＋ « le suivre ? ». Un tap, et seulement si tu le veux : le suivi reste ton choix (voir [[card:ghost|Suivi fantôme]]).',
+          en: 'Opt-in purchase tracking: frequent buys show as ＋ “track it?” suggestions. One tap, and only if you want it: tracking stays your choice (see [[card:ghost|Ghost tracking]]).',
         },
       },
       {
@@ -2368,8 +2368,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Pastilles proposées', en: 'Suggested pills' },
         detail: {
-          fr: 'Ajoute ou enlève les étiquettes offertes quand tu crées une recette (Végé, Rapide…), et glisse le ⠿ pour les réordonner — cet ordre décide aussi de l’ordre des collections. La fourchette dit à quels repas une étiquette appartient : « Souper » remonte alors ses recettes quand tu planifies un souper.',
-          en: 'Add or remove the tags offered when you create a recipe (Veggie, Quick…), and drag the ⠿ to reorder them — that order also sets the order of your collections. The fork says which meals a tag belongs to: “Supper” then lifts its recipes when you plan a supper.',
+          fr: 'Ajoute ou enlève les étiquettes offertes quand tu crées une recette (Végé, Rapide…), et glisse le ⠿ pour les réordonner : cet ordre décide aussi de l’ordre des collections. La fourchette dit à quels repas une étiquette appartient : « Souper » remonte alors ses recettes quand tu planifies un souper.',
+          en: 'Add or remove the tags offered when you create a recipe (Veggie, Quick…), and drag the ⠿ to reorder them: that order also sets the order of your collections. The fork says which meals a tag belongs to: “Supper” then lifts its recipes when you plan a supper.',
         },
         why: {
           fr: 'Pour étiqueter vite, à partir de ton propre vocabulaire, et garder les mêmes mots d’une recette à l’autre.',
@@ -2390,8 +2390,8 @@ export const GUIDE: GuideEntry[] = [
           en: 'Tap a dot to give a meal (breakfast, lunch, snack, supper, dessert) its colour. “Default colour” puts it back as it was.',
         },
         why: {
-          fr: 'La couleur suit le repas PARTOUT — babillard, calendrier du mois, cuisine — alors un coup d’œil dit « ça, c’est le souper ».',
-          en: 'The colour follows the meal EVERYWHERE — board, month calendar, kitchen — so a glance says “that’s supper”.',
+          fr: 'La couleur suit le repas PARTOUT : babillard, calendrier du mois, cuisine. Alors un coup d’œil dit « ça, c’est le souper ».',
+          en: 'The colour follows the meal EVERYWHERE (board, month calendar, kitchen) so a glance says “that’s supper”.',
         },
       },
       {
@@ -2401,8 +2401,8 @@ export const GUIDE: GuideEntry[] = [
           en: 'The Shown/Hidden button drops a meal from the board and the kitchen glance (e.g. keep only supper). A hidden meal can still be planned via a day’s “Gérer”.',
         },
         why: {
-          fr: 'Pour un babillard calme qui ne montre que ce qui compte pour toi — par défaut, tous les repas sont affichés. Couleurs et choix sont partagés par tous les appareils.',
-          en: 'For a calm board that shows only what matters to you — by default every meal is shown. Colours and choices are shared across every device.',
+          fr: 'Pour un babillard calme qui ne montre que ce qui compte pour toi : par défaut, tous les repas sont affichés. Couleurs et choix sont partagés par tous les appareils.',
+          en: 'For a calm board that shows only what matters to you, by default every meal is shown. Colours and choices are shared across every device.',
         },
       },
       {
@@ -2442,8 +2442,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Approuver un code', en: 'Approve a code' },
         detail: {
-          fr: 'La tablette affiche un code à 6 chiffres ; entre-le ici, nomme-la, et touche Jumeler. Elle garde un jeton révocable — jamais ton mot de passe.',
-          en: 'The tablet shows a 6-digit code; enter it here, name it, and tap Pair. It keeps a revocable token — never your password.',
+          fr: 'La tablette affiche un code à 6 chiffres ; entre-le ici, nomme-la, et touche Jumeler. Elle garde un jeton révocable, pas ton mot de passe.',
+          en: 'The tablet shows a 6-digit code; enter it here, name it, and tap Pair. It keeps a token you can revoke, not your password.',
         },
       },
       {
@@ -2460,15 +2460,15 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Choisir le genre de lien', en: 'Pick the link kind' },
         detail: {
-          fr: 'Crée un lien temporaire en lecture seule — Démo, Gardienne, Accueil ou Famille — plus la « Boîte aux lettres », où un proche laisse un mot ou remplit sa fiche. Voir [[card:share-access|Partager un accès]] pour le détail des genres.',
-          en: 'Mint a temporary read-only link — Demo, Sitter, Welcome or Family — plus the “Postbox”, where a relative leaves a note or fills in their details. See [[card:share-access|Share access]] for the detail of the kinds.',
+          fr: 'Crée un lien temporaire en lecture seule : Démo, Gardienne, Accueil ou Famille ; plus la « Boîte aux lettres », où un proche laisse un mot ou remplit sa fiche. Voir [[card:share-access|Partager un accès]] pour le détail des genres.',
+          en: 'Mint a temporary read-only link (Demo, Sitter, Welcome or Family) plus the “Postbox”, where a relative leaves a note or fills in their details. See [[card:share-access|Share access]] for the detail of the kinds.',
         },
       },
       {
         label: { fr: 'Chaque genre, sa vue', en: 'Each kind, its view' },
         detail: {
-          fr: 'Démo (tout le babillard), Gardienne (journée + routines + à savoir + le plan de secours « en cas de pépin » + wifi), Accueil (wifi + poubelles + règles), Famille (dates des enfants + anniversaires + photos) ou Boîte aux lettres (un proche laisse un mot ou remplit sa fiche) — chacun avec sa durée.',
-          en: 'Demo (the whole board), Sitter (day + routines + things-to-know + the house’s “in a pinch” map + wifi), Welcome (wifi + bin day + rules), Family (kids’ dates + birthdays + photos) or Postbox (a relative leaves a note or fills in their details) — each with its own duration.',
+          fr: 'Démo (tout le babillard), Gardienne (journée + routines + à savoir + le plan de secours « en cas de pépin » + wifi), Accueil (wifi + poubelles + règles), Famille (dates des enfants + anniversaires + photos) ou Boîte aux lettres (un proche laisse un mot ou remplit sa fiche). Chacun avec sa durée.',
+          en: 'Demo (the whole board), Sitter (day + routines + things-to-know + the house’s “in a pinch” map + wifi), Welcome (wifi + bin day + rules), Family (kids’ dates + birthdays + photos) or Postbox (a relative leaves a note or fills in their details). Each with its own duration.',
         },
         why: {
           fr: 'Un lien par besoin : le visiteur ne voit que ce qui le concerne.',
@@ -2482,8 +2482,8 @@ export const GUIDE: GuideEntry[] = [
           en: 'No add/edit/delete buttons, and the link expires on its own after the chosen window.',
         },
         why: {
-          fr: 'On confie l’info utile sans confier les commandes — rien à révoquer à la main.',
-          en: 'You hand over the useful info, not the controls — nothing to revoke by hand.',
+          fr: 'On confie l’info utile sans confier les commandes. Rien à révoquer à la main.',
+          en: 'You hand over the useful info, not the controls. Nothing to revoke by hand.',
         },
       },
       {
@@ -2540,12 +2540,12 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Signaler ce qui cloche', en: 'Report what is off' },
         detail: {
-          fr: 'Réglages ▸ Système ▸ Appareils & accès ▸ « Les remarques » — un bogue, un souhait, une amélioration, avec une capture d’écran si ça aide. Quand ça plante, l’écran d’erreur offre « Signaler » et remplit déjà le message.',
-          en: 'Settings ▸ System ▸ Devices & access ▸ “Remarks” — a bug, a wish, a polish, with a screenshot if it helps. When something crashes, the error screen offers “Report” with the message already filled in.',
+          fr: 'Réglages ▸ Système ▸ Appareils & accès ▸ « Les remarques » : un bogue, un souhait, une amélioration, avec une capture d’écran si ça aide. Quand ça plante, l’écran d’erreur offre « Signaler » et remplit déjà le message.',
+          en: 'Settings ▸ System ▸ Devices & access ▸ “Remarks”: a bug, a wish, a polish, with a screenshot if it helps. When something crashes, the error screen offers “Report” with the message already filled in.',
         },
         why: {
-          fr: 'La page et la version partent avec, alors « ça marche chez moi » est déjà répondu. Quand un correctif est déployé, la remarque passe à « expédiée » — et c’est TOI qui dis si c’est vraiment réglé.',
-          en: 'The page and the build travel along, so “works on my machine” is already answered. When a fix ships, the remark turns “shipped” — and YOU say whether it is really fixed.',
+          fr: 'La page et la version partent avec, alors « ça marche chez moi » est déjà répondu. Quand un correctif est déployé, la remarque passe à « expédiée », et c’est TOI qui dis si c’est vraiment réglé.',
+          en: 'The page and the build travel along, so “works on my machine” is already answered. When a fix ships, the remark turns “shipped”, and YOU say whether it is really fixed.',
         },
       },
     ],
@@ -2564,8 +2564,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Des visages, pas des pointages', en: 'Faces, not scores' },
         detail: {
-          fr: 'On voit QUI a donné un coup de main, jamais un classement ni un décompte.',
-          en: 'You see WHO pitched in, never a ranking or a count.',
+          fr: 'On voit QUI a donné un coup de main, sans classement ni décompte.',
+          en: 'You see WHO pitched in, with no ranking and no count.',
         },
         why: {
           fr: 'Observer ce qu’on a fait ensemble, sans en faire une compétition (NFR-CALM).',
@@ -2579,8 +2579,8 @@ export const GUIDE: GuideEntry[] = [
           en: 'Tap the button when you feel like it.',
         },
         why: {
-          fr: 'Rien ne se génère tout seul, rien ne te relance — un bilan, pas un fil sans fin.',
-          en: 'Nothing generates on its own, nothing nags you — a recap, not an endless feed.',
+          fr: 'Rien ne se génère tout seul, rien ne te relance : un bilan, pas un fil sans fin.',
+          en: 'Nothing generates on its own, nothing nags you: a recap, not an endless feed.',
         },
       },
       {
@@ -2597,8 +2597,8 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Allumer / éteindre l’IA', en: 'Turn AI on / off' },
         detail: {
-          fr: 'L’interrupteur marche/arrêt de l’IA pour toute la maisonnée. Coupé, l’IA ne tourne plus nulle part et toutes les fonctions IA se cachent — tout le reste continue de marcher.',
-          en: 'The household-wide AI on/off switch. Off, AI stops running everywhere and every AI feature hides — everything else keeps working.',
+          fr: 'L’interrupteur marche/arrêt de l’IA pour toute la maisonnée. Coupé, l’IA ne tourne plus nulle part et toutes les fonctions IA se cachent : tout le reste continue de marcher.',
+          en: 'The household-wide AI on/off switch. Off, AI stops running everywhere and every AI feature hides: everything else keeps working.',
         },
         why: {
           fr: 'Pour garder le contrôle : rien ne part vers un modèle si tu n’y tiens pas.',
@@ -2612,8 +2612,8 @@ export const GUIDE: GuideEntry[] = [
           en: 'Speed up or force a kiosk’s drift back to “Household” to watch it work.',
         },
         why: {
-          fr: 'Le vrai délai est de 3 minutes — impossible à vérifier sans un raccourci.',
-          en: 'The real delay is 3 minutes — impossible to check without a shortcut.',
+          fr: 'Le vrai délai est de 3 minutes. Impossible à vérifier sans un raccourci.',
+          en: 'The real delay is 3 minutes. Impossible to check without a shortcut.',
         },
       },
       {
@@ -2634,8 +2634,8 @@ export const GUIDE: GuideEntry[] = [
           en: 'Tap “Clear” once you’ve read it, and it’s empty.',
         },
         why: {
-          fr: 'Aucun compteur à surveiller — c’est un carnet d’entretien, pas un tableau de bord.',
-          en: 'No counter to watch — it’s a maintenance log, not a dashboard.',
+          fr: 'Aucun compteur à surveiller : c’est un carnet d’entretien, pas un tableau de bord.',
+          en: 'No counter to watch: it’s a maintenance log, not a dashboard.',
         },
       },
     ],
@@ -2658,8 +2658,8 @@ export const GUIDE: GuideEntry[] = [
           en: 'Toggle between [[icon:sun-bold]] day and [[icon:moon-stars-bold]] night. With “Ambient theming” on, the theme follows the time on its own and switches to night in the evening.',
         },
         why: {
-          fr: 'Pour la lisibilité selon l’heure — doux le soir, net en plein jour. Sur un mur allumé tout le jour, l’ambiance s’en occupe sans que personne y touche.',
-          en: 'For readability by time of day — gentle at night, crisp in daylight. On a wall lit all day, ambient theming handles it with nobody touching a thing.',
+          fr: 'Pour la lisibilité selon l’heure : doux le soir, net en plein jour. Sur un mur allumé tout le jour, l’ambiance s’en occupe sans que personne y touche.',
+          en: 'For readability by time of day: gentle at night, crisp in daylight. On a wall lit all day, ambient theming handles it with nobody touching a thing.',
         },
       },
       {
@@ -2669,8 +2669,8 @@ export const GUIDE: GuideEntry[] = [
           en: 'French or English.',
         },
         why: {
-          fr: 'Le réglage suit cet appareil — chacun le sien, sans imposer sa langue aux autres.',
-          en: 'The setting follows this device — each its own, without forcing a language on the others.',
+          fr: 'Le réglage suit cet appareil : chacun le sien, sans imposer sa langue aux autres.',
+          en: 'The setting follows this device: each its own, without forcing a language on the others.',
         },
       },
       {
@@ -2687,19 +2687,19 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Récents', en: 'Recent' },
         detail: {
-          fr: '« Voir les récents » [[icon:clock-bold]] ouvre un retour calme sur tes dernières actions de la session — quoi, et il y a combien de temps. Celles encore récentes gardent un « Annuler ».',
-          en: '“View recent” [[icon:clock-bold]] opens a calm look back at your latest actions this session — what, and how long ago. The ones still recent keep an “Undo”.',
+          fr: '« Voir les récents » [[icon:clock-bold]] ouvre un retour calme sur tes dernières actions de la session ; quoi, et il y a combien de temps. Celles encore récentes gardent un « Annuler ».',
+          en: '“View recent” [[icon:clock-bold]] opens a calm look back at your latest actions this session; what, and how long ago. The ones still recent keep an “Undo”.',
         },
         why: {
-          fr: 'Le bandeau « Annuler » disparaît vite ; ceci te laisse rattraper une action manquée. Rien n’est gardé après le rechargement — un aide-mémoire, pas un journal.',
-          en: 'The “Undo” toast fades fast; this lets you catch one you missed. Nothing is kept after a reload — a memory aid, not an audit log.',
+          fr: 'Le bandeau « Annuler » disparaît vite ; ceci te laisse rattraper une action manquée. Rien n’est gardé après le rechargement : un aide-mémoire, pas un journal.',
+          en: 'The “Undo” toast fades fast; this lets you catch one you missed. Nothing is kept after a reload: a memory aid, not an audit log.',
         },
       },
       {
         label: { fr: 'Accessibilité', en: 'Accessibility' },
         detail: {
-          fr: 'Renforce le [[icon:sparkle-bold]] contraste et grossis le [[icon:magnifying-glass-bold]] texte pour mieux voir — de loin du mur ou de plus près.',
-          en: 'Boost the [[icon:sparkle-bold]] contrast and enlarge the [[icon:magnifying-glass-bold]] text to see better — from across the room or up close.',
+          fr: 'Renforce le [[icon:sparkle-bold]] contraste et grossis le [[icon:magnifying-glass-bold]] texte pour mieux voir. De loin du mur ou de plus près.',
+          en: 'Boost the [[icon:sparkle-bold]] contrast and enlarge the [[icon:magnifying-glass-bold]] text to see better, from across the room or up close.',
         },
         why: {
           fr: 'Au-delà de la vue enfant : pour une vision basse ou un mur regardé de loin, sans changer les données. Le réglage suit cet appareil.',
@@ -2713,19 +2713,19 @@ export const GUIDE: GuideEntry[] = [
           en: 'At rest the kiosk shows a clock, the date, your photos and “up next”: the next meal, event and the routine of the moment. Pick the delay and what appears; touch the screen to wake.',
         },
         why: {
-          fr: 'Un mur calme et joli quand personne ne s’en sert — et l’option de revenir à « Maisonnée » pour ne pas rester bloqué sur un visage.',
-          en: 'A calm, pretty wall when nobody’s using it — plus the option to return to “Household” so it never stays stuck on one face.',
+          fr: 'Un mur calme et joli quand personne ne s’en sert, et l’option de revenir à « Maisonnée » pour ne pas rester bloqué sur un visage.',
+          en: 'A calm, pretty wall when nobody’s using it. Plus the option to return to “Household” so it never stays stuck on one face.',
         },
       },
       {
         label: { fr: 'Disposition du babillard', en: 'Board layout' },
         detail: {
-          fr: 'Choisis quelles cartes du babillard afficher (Aujourd’hui, L’auto, À faire, À venir, Dessins…) et glisse-les dans l’ordre voulu. Propre à CET appareil — la tablette murale et ton téléphone gardent chacun leur disposition.',
-          en: 'Choose which board cards show (Today, The car, Tasks, Coming up, Drawings…) and drag them into the order you want. Specific to THIS device — the wall tablet and your phone keep their own layout.',
+          fr: 'Choisis quelles cartes du babillard afficher (Aujourd’hui, L’auto, À faire, À venir, Dessins…) et glisse-les dans l’ordre voulu. Propre à CET appareil : la tablette murale et ton téléphone gardent chacun leur disposition.',
+          en: 'Choose which board cards show (Today, The car, Tasks, Coming up, Drawings…) and drag them into the order you want. Specific to THIS device: the wall tablet and your phone keep their own layout.',
         },
         why: {
-          fr: 'Pour que le babillard montre ce qui compte pour TOI sur CET écran — la tablette glanceable, ton téléphone plus court.',
-          en: 'So the board shows what matters to YOU on THIS screen — the tablet glanceable, your phone shorter.',
+          fr: 'Pour que le babillard montre ce qui compte pour TOI sur CET écran : la tablette glanceable, ton téléphone plus court.',
+          en: 'So the board shows what matters to YOU on THIS screen: the tablet glanceable, your phone shorter.',
         },
       },
       {
@@ -2746,8 +2746,8 @@ export const GUIDE: GuideEntry[] = [
           en: 'Upload one or several photos at once: they drift gently across the board and the screensaver, and a photo clipped to a note can land here too (“Add to the photos”). The [[icon:x-bold]] on a thumbnail removes it, and without photo storage wired these controls hide themselves.',
         },
         why: {
-          fr: 'Elles sont redimensionnées petites avant l’envoi, pour charger vite et rester gratuites — et le total est plafonné.',
-          en: 'They’re resized small before upload, to load fast and stay free — and the total is capped.',
+          fr: 'Elles sont redimensionnées petites avant l’envoi, pour charger vite et rester gratuites, et le total est plafonné.',
+          en: 'They’re resized small before upload, to load fast and stay free, and the total is capped.',
         },
       },
       {
@@ -2793,20 +2793,20 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Les horaires, une fois', en: 'Schedules, once' },
         detail: {
-          fr: 'Dans Réglages ▸ Maison ▸ L’auto & horaires, entre les heures de chacun (travail, garderie) et coche « prend l’auto » au besoin — c’est ce qui dit à L’auto quand la voiture n’est pas là. Choisis la répétition : chaque semaine, ou aux 2 (3, 4) semaines pour un quart en alternance.',
-          en: 'In Settings ▸ Home ▸ The car & schedules, enter everyone’s hours (work, daycare) and tick “takes the car” where it applies — that’s what tells The car when the vehicle is away. Pick the repeat: every week, or every 2 (3, 4) weeks for an alternating shift.',
+          fr: 'Dans Réglages ▸ Maison ▸ L’auto & horaires, entre les heures de chacun (travail, garderie) et coche « prend l’auto » au besoin : c’est ce qui dit à L’auto quand la voiture n’est pas là. Choisis la répétition : chaque semaine, ou aux 2 (3, 4) semaines pour un quart en alternance.',
+          en: 'In Settings ▸ Home ▸ The car & schedules, enter everyone’s hours (work, daycare) and tick “takes the car” where it applies: that’s what tells The car when the vehicle is away. Pick the repeat: every week, or every 2 (3, 4) weeks for an alternating shift.',
         },
         why: {
-          fr: 'Réglé une fois, ça façonne chaque journée tout seul — tu n’y reviens que pour une semaine différente.',
-          en: 'Set once, it shapes every day on its own — you only return for an off week.',
+          fr: 'Réglé une fois, ça façonne chaque journée tout seul. Tu n’y reviens que pour une semaine différente.',
+          en: 'Set once, it shapes every day on its own. You only return for an off week.',
         },
         route: '/settings?tab=maison&sub=cars&focus=schedule',
       },
       {
         label: { fr: 'Visible partout', en: 'Visible everywhere' },
         detail: {
-          fr: 'Les horaires apparaissent là où c’est utile : la carte L’auto du babillard (toujours là quand tu utilises l’auto, même un jour libre), les journées de chacun sur le babillard, et le calendrier — chaque case porte une petite horloge. En lecture seule ailleurs : touche-la et ça ouvre la vue de la semaine pour l’ajuster.',
-          en: 'Schedules show where they help: the board’s The-car card (always there once you use the car, even on a free day), everyone’s board lanes, and the calendar — each cell carries a small clock. Read-only elsewhere: tap one and it opens the week view to adjust it.',
+          fr: 'Les horaires apparaissent là où c’est utile : la carte L’auto du babillard (toujours là quand tu utilises l’auto, même un jour libre), les journées de chacun sur le babillard, et le calendrier ; chaque case porte une petite horloge. En lecture seule ailleurs : touche-la et ça ouvre la vue de la semaine pour l’ajuster.',
+          en: 'Schedules show where they help: the board’s The-car card (always there once you use the car, even on a free day), everyone’s board lanes, and the calendar; each cell carries a small clock. Read-only elsewhere: tap one and it opens the week view to adjust it.',
         },
       },
       {
@@ -2819,15 +2819,15 @@ export const GUIDE: GuideEntry[] = [
       {
         label: { fr: 'Qui reconduit', en: 'Who drives' },
         detail: {
-          fr: 'Coche « Prend l’auto » et le rendez-vous occupe votre voiture : c’est la personne choisie dans « Pour qui ? » qui conduit. Si quelqu’un d’autre vous reconduit, ne coche rien et nomme-le dans « Avec » — l’auto reste libre.',
-          en: 'Tick “Takes the car” and the appointment occupies your vehicle: whoever is picked in “Who for?” drives. If someone else is driving you, leave it unticked and name them in “With” — the car stays free.',
+          fr: 'Coche « Prend l’auto » et le rendez-vous occupe votre voiture : c’est la personne choisie dans « Pour qui ? » qui conduit. Si quelqu’un d’autre vous reconduit, ne coche rien et nomme-le dans « Avec », l’auto reste libre.',
+          en: 'Tick “Takes the car” and the appointment occupies your vehicle: whoever is picked in “Who for?” drives. If someone else is driving you, leave it unticked and name them in “With”: the car stays free.',
         },
       },
       {
         label: { fr: 'Quand ça se chevauche', en: 'When it clashes' },
         detail: {
-          fr: 'Si un rendez-vous qui prend l’auto tombe pendant qu’elle est déjà prise (au travail, par exemple), une petite note ⚠ le signale — sur la carte ET dans « À régler ». Ajoute « Jusqu’à » au rendez-vous et l’avertissement devient exact plutôt qu’estimé.',
-          en: 'If an appointment that takes the car lands while it’s already taken (at work, say), a small ⚠ note flags it — on the card AND in “To sort out”. Add “Until” to the appointment and the warning becomes exact instead of estimated.',
+          fr: 'Si un rendez-vous qui prend l’auto tombe pendant qu’elle est déjà prise (au travail, par exemple), une petite note ⚠ le signale : sur la carte ET dans « À régler ». Ajoute « Jusqu’à » au rendez-vous et l’avertissement devient exact plutôt qu’estimé.',
+          en: 'If an appointment that takes the car lands while it’s already taken (at work, say), a small ⚠ note flags it: on the card AND in “To sort out”. Add “Until” to the appointment and the warning becomes exact instead of estimated.',
         },
         why: {
           fr: 'C’est le piège du foyer à une auto : L’auto le voit pour toi au lieu de te laisser le découvrir à 17 h.',

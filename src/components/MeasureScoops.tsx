@@ -62,7 +62,7 @@ export function MeasureScoops({ measure, size = 'sm', what }: { measure: Measure
         e.stopPropagation()
         speak(spokenMeasure(measure, lang))
       }}
-      aria-label={what ? `${t.recipes.hearMeasure(measure.text)} — ${what}` : t.recipes.hearMeasure(measure.text)}
+      aria-label={what ? `${t.recipes.hearMeasure(measure.text)} · ${what}` : t.recipes.hearMeasure(measure.text)}
       title={measure.text}
     >
       {circles}

@@ -53,16 +53,16 @@ export function shareOgMeta(
   let title: string
   let description: string
   if (kind === 'recipe') {
-    title = `${name} — une recette partagée sur Babillard`
-    description = 'Ouvre la recette (photo, ingrédients, étapes) — ou ajoute-la à ton livre avec Babillard.'
+    title = `${name} · une recette partagée sur Babillard`
+    description = 'Ouvre la recette (photo, ingrédients, étapes), ou ajoute-la à ton livre avec Babillard.'
   } else if (kind === 'event') {
-    title = `${name} — un rendez-vous partagé`
-    description = 'Un rendez-vous partagé sur Babillard — ajoute-le à ton agenda.'
+    title = `${name} · un rendez-vous partagé`
+    description = 'Un rendez-vous partagé sur Babillard. Ajoute-le à ton agenda.'
   } else if (kind === 'routine') {
-    title = `${name} — une routine illustrée`
+    title = `${name} · une routine illustrée`
     description = 'Une routine en images, partagée sur Babillard.'
   } else {
-    title = `${name} — partagé sur Babillard`
+    title = `${name} · partagé sur Babillard`
     description = 'Partagé avec Babillard, le babillard familial calme pour la maison.'
   }
   const image = imageFor(kind, payload, origin)

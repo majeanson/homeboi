@@ -37,11 +37,11 @@ export class ErrorBoundary extends Component<Props, State> {
     return (
       <div className="errboundary" role="alert">
         <div className="errboundary__card surface">
-          <p className="errboundary__title">Oups — un pépin</p>
+          <p className="errboundary__title">Oups, un pépin</p>
           <p className="errboundary__msg mono">
             Quelque chose a planté à l’affichage. Tes données sont intactes ; on recharge et ça repart.
             <br />
-            <span className="errboundary__en">Something broke while rendering. Your data is safe — reload to continue.</span>
+            <span className="errboundary__en">Something broke while rendering. Your data is safe. Reload to continue.</span>
           </p>
           <div className="errboundary__actions">
             <button type="button" className="btn btn--primary mono" onClick={() => window.location.reload()}>

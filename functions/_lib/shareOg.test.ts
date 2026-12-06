@@ -6,7 +6,7 @@ const ORIGIN = 'https://babillard.test'
 describe('shareOgMeta', () => {
   it('builds recipe copy + resolves an R2-key image to an absolute /api/img url', () => {
     const meta = shareOgMeta('recipe', 'Soupe', JSON.stringify({ title: 'Soupe', image: 'sh_abc' }), ORIGIN, 'id1')
-    expect(meta?.title).toBe('Soupe — une recette partagée sur Babillard')
+    expect(meta?.title).toBe('Soupe · une recette partagée sur Babillard')
     expect(meta?.image).toBe('https://babillard.test/api/img/sh_abc')
   })
 
@@ -23,21 +23,21 @@ describe('shareOgMeta', () => {
   })
 
   it('falls back the name from the label, then the payload title/name', () => {
-    expect(shareOgMeta('event', 'BBQ', '{}', ORIGIN, 'id')?.title).toBe('BBQ — un rendez-vous partagé')
-    expect(shareOgMeta('routine', '', JSON.stringify({ name: 'Bain' }), ORIGIN, 'id')?.title).toBe('Bain — une routine illustrée')
-    expect(shareOgMeta('recipe', '', '{}', ORIGIN, 'id')?.title).toBe('Babillard — une recette partagée sur Babillard')
+    expect(shareOgMeta('event', 'BBQ', '{}', ORIGIN, 'id')?.title).toBe('BBQ · un rendez-vous partagé')
+    expect(shareOgMeta('routine', '', JSON.stringify({ name: 'Bain' }), ORIGIN, 'id')?.title).toBe('Bain · une routine illustrée')
+    expect(shareOgMeta('recipe', '', '{}', ORIGIN, 'id')?.title).toBe('Babillard · une recette partagée sur Babillard')
   })
 
   it('family gets a title-only card (no image); an unknown kind → null', () => {
     const fam = shareOgMeta('family', 'Les Tremblay', '{}', ORIGIN, 'id')
-    expect(fam?.title).toBe('Les Tremblay — partagé sur Babillard')
+    expect(fam?.title).toBe('Les Tremblay · partagé sur Babillard')
     expect(fam?.image).toBeUndefined()
     expect(shareOgMeta('trip', 'x', '{}', ORIGIN, 'id')).toBeNull()
   })
 
   it('tolerates a corrupt payload (bare title from the label)', () => {
     const meta = shareOgMeta('recipe', 'Tarte', 'not json', ORIGIN, 'id')
-    expect(meta?.title).toBe('Tarte — une recette partagée sur Babillard')
+    expect(meta?.title).toBe('Tarte · une recette partagée sur Babillard')
     expect(meta?.image).toBeUndefined()
   })
 })

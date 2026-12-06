@@ -676,7 +676,7 @@ export function CookMode({
                               className={'cook__ing-low' + (flagged.has(ingredientName(ing).trim()) ? ' is-done' : '')}
                               onClick={() => toggleLow(ing)}
                               aria-pressed={flagged.has(ingredientName(ing).trim())}
-                              aria-label={`${t.recipes.flagLow} — ${ingredientName(ing)}`}
+                              aria-label={`${t.recipes.flagLow} · ${ingredientName(ing)}`}
                               title={t.recipes.flagLow}
                             >
                               <Icon name={flagged.has(ingredientName(ing).trim()) ? 'check-bold' : 'carrot-bold'} size={15} />

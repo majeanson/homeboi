@@ -87,8 +87,8 @@ function addSheetSteps(id: string, extra: TourStep[] = []): TourStep[] {
       icon: 'plus-bold',
       title: { fr: 'Le bouton ＋', en: 'The ＋ button' },
       body: {
-        fr: 'Tout s’ajoute par ce bouton — il offre ce qui a du sens pour la section où tu es. « Suivant » l’ouvre pour te montrer.',
-        en: 'Everything is added through this button — it offers what makes sense for the section you’re in. “Next” opens it to show you.',
+        fr: 'Tout s’ajoute par ce bouton. Il offre ce qui a du sens pour la section où tu es. « Suivant » l’ouvre pour te montrer.',
+        en: 'Everything is added through this button. It offers what makes sense for the section you’re in. “Next” opens it to show you.',
       },
     },
     ...extra,
@@ -120,8 +120,8 @@ const BASE_TOURS: Tour[] = [
         },
         title: { fr: 'Bienvenue sur Babillard', en: 'Welcome to Babillard' },
         body: {
-          fr: 'Babillard, c’est toute la maisonnée d’un coup d’œil : l’agenda, le souper, les listes, les tâches et les routines des enfants. Pas de points, pas de notifications. Un tour rapide en 30 secondes, ou la visite complète des six sections — au choix, et tu peux arrêter n’importe quand.',
-          en: 'Babillard is your whole household at a glance: the agenda, supper, lists, tasks and the kids’ routines. No points, no notifications. A quick 30-second tour, or the full walk through all six sections — your call, and you can stop anytime.',
+          fr: 'Babillard, c’est toute la maisonnée d’un coup d’œil : l’agenda, le souper, les listes, les tâches et les routines des enfants. Pas de points, pas de notifications. Un tour rapide en 30 secondes, ou la visite complète des six sections : au choix, et tu peux arrêter n’importe quand.',
+          en: 'Babillard is your whole household at a glance: the agenda, supper, lists, tasks and the kids’ routines. No points, no notifications. A quick 30-second tour, or the full walk through all six sections: your call, and you can stop anytime.',
         },
       },
       {
@@ -140,8 +140,8 @@ const BASE_TOURS: Tour[] = [
         card: 'board',
         title: { fr: 'Qui regarde ?', en: 'Who’s looking?' },
         body: {
-          fr: 'Touche un visage pour voir l’écran de cette personne — Maisonnée, c’est tout le monde. Ce que tu ajoutes est signé du visage choisi.',
-          en: 'Tap a face to see that person’s screen — Household is everyone. What you add is signed by the picked face.',
+          fr: 'Touche un visage pour voir l’écran de cette personne : Maisonnée, c’est tout le monde. Ce que tu ajoutes est signé du visage choisi.',
+          en: 'Tap a face to see that person’s screen, Household is everyone. What you add is signed by the picked face.',
         },
       },
       {
@@ -273,8 +273,8 @@ const BASE_TOURS: Tour[] = [
           card: 'kitchen',
           title: { fr: 'Les actions de la semaine', en: 'The week’s actions' },
           body: {
-            fr: '« Magasiner » compare le plan de la semaine au garde-manger et ajoute ce qui manque à la liste. « Idées » ouvre le tiroir d’idées de repas — ⭐ favoris, 🧊 à écouler, 🤖 l’IA.',
-            en: '“Shop” compares the week’s plan to the pantry and adds what’s missing to the list. “Ideas” opens the meal-ideas drawer — ⭐ favorites, 🧊 use-it-up, 🤖 AI.',
+            fr: '« Magasiner » compare le plan de la semaine au garde-manger et ajoute ce qui manque à la liste. « Idées » ouvre le tiroir d’idées de repas : ⭐ favoris, 🧊 à écouler, 🤖 l’IA.',
+            en: '“Shop” compares the week’s plan to the pantry and adds what’s missing to the list. “Ideas” opens the meal-ideas drawer: ⭐ favorites, 🧊 use-it-up, 🤖 AI.',
           },
         },
       ]),
@@ -345,8 +345,8 @@ const BASE_TOURS: Tour[] = [
         icon: 'plus-bold',
         title: { fr: 'Le bouton ＋', en: 'The ＋ button' },
         body: {
-          fr: 'Le ＋ de Maison ouvre un choix de tuiles — « Routines » est la première. « Suivant » l’ouvre pour te montrer.',
-          en: 'Maison’s ＋ opens a choice of tiles — “Routines” leads them. “Next” opens it to show you.',
+          fr: 'Le ＋ de Maison ouvre un choix de tuiles : « Routines » est la première. « Suivant » l’ouvre pour te montrer.',
+          en: 'Maison’s ＋ opens a choice of tiles: “Routines” leads them. “Next” opens it to show you.',
         },
       },
       {
@@ -375,8 +375,8 @@ const BASE_TOURS: Tour[] = [
         icon: 'users-three-bold',
         title: { fr: 'Trois façons de voir', en: 'Three ways to see' },
         body: {
-          fr: 'La liste des gens, leurs liens, ou l’arbre des familles — bascule entre les trois ici.',
-          en: 'The people list, their links, or the family tree — switch between the three here.',
+          fr: 'La liste des gens, leurs liens, ou l’arbre des familles. Bascule entre les trois ici.',
+          en: 'The people list, their links, or the family tree. Switch between the three here.',
         },
       },
       {
@@ -450,8 +450,8 @@ const BASE_TOURS: Tour[] = [
         card: 'settings',
         title: { fr: 'Comprendre ou régler', en: 'Understand or set' },
         body: {
-          fr: '« Comprendre » explique cette section en mots ; « Régler » ouvre ses réglages. Deux faces de la même pastille — tu n’as jamais à choisir entre lire et faire.',
-          en: '“Understand” explains this section in words; “Set” opens its settings. Two faces of the same pill — you never choose between reading and doing.',
+          fr: '« Comprendre » explique cette section en mots ; « Régler » ouvre ses réglages. Deux faces de la même pastille. Tu n’as jamais à choisir entre lire et faire.',
+          en: '“Understand” explains this section in words; “Set” opens its settings. Two faces of the same pill. You never choose between reading and doing.',
         },
       },
     ],

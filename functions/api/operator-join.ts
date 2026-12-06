@@ -43,7 +43,7 @@ async function checkInvite(env: Env, token: string | null): Promise<Checked | Re
   // these are server-generated ids, not user secrets, and the value is already proven
   // authentic by the HMAC above — a timing-safe compare here would be theatre.
   if (!row.invite_nonce || row.invite_nonce !== payload.nonce) {
-    return forbidden('Ce lien d’invitation a été réinitialisé — demande-s’en un nouveau.')
+    return forbidden('Ce lien d’invitation a été réinitialisé. Demande-s’en un nouveau.')
   }
   if (row.status && row.status !== 'active') return forbidden('Cette maisonnée n’accepte pas de nouveaux accès.')
   return { householdId: row.id, name: row.name, nonce: row.invite_nonce }
@@ -91,7 +91,7 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
     // Already in THIS household: the link was used twice, or two people share an
     // inbox. Not an error worth a scary message — just say it is already done.
     if (existing.household_id === checked.householdId) {
-      return conflict('Ce courriel a déjà accès à cette maisonnée — connecte-toi.', 'already-member')
+      return conflict('Ce courriel a déjà accès à cette maisonnée. Connecte-toi.', 'already-member')
     }
     // Already an operator SOMEWHERE ELSE. Refuse rather than move them: `operators`
     // is keyed on email, so "joining" would rewrite their household_id and orphan
@@ -124,10 +124,10 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   } catch {
     // operators.email is the PRIMARY KEY, so two racing redemptions of the same link
     // with the same address cannot both land — the loser arrives here.
-    return conflict('Ce courriel a déjà accès à cette maisonnée — connecte-toi.', 'already-member')
+    return conflict('Ce courriel a déjà accès à cette maisonnée. Connecte-toi.', 'already-member')
   }
   // The turnover did not land: someone redeemed this link a moment ago.
-  if (joined === 0) return forbidden('Ce lien d’invitation a déjà servi — demande-s’en un nouveau.')
+  if (joined === 0) return forbidden('Ce lien d’invitation a déjà servi. Demande-s’en un nouveau.')
 
   // NOTHING IS SEEDED. This household already has a real family, and dropping fake
   // kids into it would be the exact confusion this whole feature exists to remove.

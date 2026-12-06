@@ -107,7 +107,7 @@ export function BoardLayoutSection({ help }: { help?: HelpMode }) {
         type="button"
         className={`btn btn--sm${mode !== 'never' ? ' btn--primary' : ''} board-layout__toggle`}
         onClick={() => setMode(id, MODE_CYCLE[(MODE_CYCLE.indexOf(mode) + 1) % MODE_CYCLE.length]!)}
-        aria-label={`${o18n.boardLayoutMode(t.boardCard[id])} — ${label}`}
+        aria-label={`${o18n.boardLayoutMode(t.boardCard[id])} · ${label}`}
       >
         <InlineIcon name={MODE_ICON[mode]} size={15} /> {label}
       </button>
@@ -122,7 +122,7 @@ export function BoardLayoutSection({ help }: { help?: HelpMode }) {
         type="button"
         className="btn btn--ghost btn--sm board-layout__size"
         onClick={() => bumpSize(id)}
-        aria-label={`${o18n.boardLayoutSize(t.boardCard[id])} — ${label}`}
+        aria-label={`${o18n.boardLayoutSize(t.boardCard[id])} · ${label}`}
       >
         <InlineIcon name="square-bold" size={15} /> {size === 'full' ? t.board.editSizeFull : size}
       </button>

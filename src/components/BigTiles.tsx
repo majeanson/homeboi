@@ -138,7 +138,7 @@ export function BigTiles({ tiles, empty }: { tiles: Tile[]; empty?: string }) {
             style={{ '--tile-tint': tint } as CSSProperties}
             onClick={() => tap(tile)}
             aria-pressed={tile.onTap ? !!tile.done : undefined}
-            aria-label={armed ? `${tile.label} — ${tile.confirmHint ?? t.kid.tapAgain}` : tile.label}
+            aria-label={armed ? `${tile.label} · ${tile.confirmHint ?? t.kid.tapAgain}` : tile.label}
           >
             {tile.color && (
               <span className="bigtile__dot" aria-hidden="true" style={{ background: tile.color }} />

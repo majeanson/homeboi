@@ -299,7 +299,7 @@ export function CashierMode({
               <span className="bigcard__ended">
                 <InlineIcon name="warning-bold" size={18} />{' '}
                 {t.shop.dealEnded}
-                {d.validTo && <> — {dealValidity(d.validFrom, d.validTo, lang, { rangeTo: t.shop.dateRangeTo, until: t.shop.until })}</>}
+                {d.validTo && <> · {dealValidity(d.validFrom, d.validTo, lang, { rangeTo: t.shop.dateRangeTo, until: t.shop.until })}</>}
               </span>
             )}
             {!ended && (d.validFrom || d.validTo) && (

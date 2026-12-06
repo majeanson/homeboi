@@ -108,7 +108,7 @@ export function DragPill({
           // Focusable only when a keyboard door is actually wired — an unwired grip
           // stays drag-only exactly as before, rather than a dead Tab stop.
           tabIndex={onMove ? 0 : undefined}
-          aria-label={`${o18n.dragHint} — ${label}`}
+          aria-label={`${o18n.dragHint} · ${label}`}
           title={o18n.dragHint}
           onPointerDown={(e) => dnd.start(id, label, e)}
           onKeyDown={

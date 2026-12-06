@@ -31,8 +31,8 @@ const TIPS: Record<string, Bi> = {
     en: 'Top teeth, bottom teeth… and your tongue too! Gentle little circles.',
   },
   '🛁': {
-    fr: 'Teste l’eau avec ton coude avant d’entrer — le coude, c’est le meilleur juge.',
-    en: 'Test the water with your elbow before you get in — elbows are the best judges.',
+    fr: 'Teste l’eau avec ton coude avant d’entrer : le coude, c’est le meilleur juge.',
+    en: 'Test the water with your elbow before you get in. Elbows are the best judges.',
   },
   '🚿': {
     fr: 'Rince jusqu’à ce qu’il n’y ait plus de mousse dans tes cheveux.',
@@ -43,8 +43,8 @@ const TIPS: Record<string, Bi> = {
     en: 'Scrub your hands for as long as it takes to sing "Happy Birthday" twice.',
   },
   '🧴': {
-    fr: 'Sèche-toi partout — même entre les orteils, c’est là que ça chatouille !',
-    en: 'Dry everywhere — even between your toes, that’s the ticklish part!',
+    fr: 'Sèche-toi partout : même entre les orteils, c’est là que ça chatouille !',
+    en: 'Dry everywhere: even between your toes, that’s the ticklish part!',
   },
   '🚽': {
     fr: 'On tire la chasse, puis on lave ses mains. Toujours dans cet ordre.',
@@ -56,8 +56,8 @@ const TIPS: Record<string, Bi> = {
   },
   // ── getting dressed ───────────────────────────────────────────────────────
   '👕': {
-    fr: 'L’étiquette va derrière, dans ton cou — touche-la pour vérifier.',
-    en: 'The tag goes at the back, on your neck — touch it to check.',
+    fr: 'L’étiquette va derrière, dans ton cou. Touche-la pour vérifier.',
+    en: 'The tag goes at the back, on your neck. Touch it to check.',
   },
   '👚': {
     fr: 'Les boutons, un à la fois, en partant du bas.',
@@ -76,8 +76,8 @@ const TIPS: Record<string, Bi> = {
     en: 'Coat flat, hood towards you, arms in… and flip it over your head!',
   },
   '🧤': {
-    fr: 'Le pouce a sa propre maison — trouve-la en premier.',
-    en: 'Your thumb has its own little house — find that one first.',
+    fr: 'Le pouce a sa propre maison. Trouve-la en premier.',
+    en: 'Your thumb has its own little house. Find that one first.',
   },
   // ── meals ─────────────────────────────────────────────────────────────────
   '🥞': {
@@ -85,16 +85,16 @@ const TIPS: Record<string, Bi> = {
     en: 'Sit down before your first bite, and take your time.',
   },
   '🥣': {
-    fr: 'Le bol reste sur la table — c’est la cuillère qui voyage.',
-    en: 'The bowl stays on the table — it’s the spoon that travels.',
+    fr: 'Le bol reste sur la table. C’est la cuillère qui voyage.',
+    en: 'The bowl stays on the table. It’s the spoon that travels.',
   },
   '🍽️': {
     fr: 'Ton assiette va au comptoir quand tu as fini.',
     en: 'Your plate goes to the counter when you’re done.',
   },
   '💧': {
-    fr: 'Prends de vraies gorgées — pas juste une petite goutte.',
-    en: 'Take real sips — not just a tiny drop.',
+    fr: 'Prends de vraies gorgées : pas juste une petite goutte.',
+    en: 'Take real sips: not just a tiny drop.',
   },
   // ── tidying ───────────────────────────────────────────────────────────────
   '🧸': {
@@ -118,8 +118,8 @@ const TIPS: Record<string, Bi> = {
     en: 'Pull the blanket all the way up, then smooth it flat with your hand.',
   },
   '🗑️': {
-    fr: 'Noue le sac avant de le sortir — sinon, il se renverse.',
-    en: 'Tie the bag shut before you carry it out — otherwise it spills.',
+    fr: 'Noue le sac avant de le sortir, sinon, il se renverse.',
+    en: 'Tie the bag shut before you carry it out, otherwise it spills.',
   },
   // ── going out ─────────────────────────────────────────────────────────────
   '🎒': {
@@ -127,8 +127,8 @@ const TIPS: Record<string, Bi> = {
     en: 'Check three things: your lunch, your mittens, your homework.',
   },
   '🏫': {
-    fr: 'Souliers, manteau, sac — dans cet ordre, et tu n’oublies rien.',
-    en: 'Shoes, coat, backpack — in that order, and you won’t forget a thing.',
+    fr: 'Souliers, manteau, sac : dans cet ordre, et tu n’oublies rien.',
+    en: 'Shoes, coat, backpack: in that order, and you won’t forget a thing.',
   },
   '🚗': {
     fr: 'On attache sa ceinture avant que l’auto bouge. Clic !',
@@ -157,16 +157,16 @@ const TIPS: Record<string, Bi> = {
   },
   // ── play / doing ──────────────────────────────────────────────────────────
   '🎨': {
-    fr: 'Mets ton tablier — et on lave le pinceau entre les couleurs.',
-    en: 'Put your apron on — and rinse the brush between colours.',
+    fr: 'Mets ton tablier, et on lave le pinceau entre les couleurs.',
+    en: 'Put your apron on, and rinse the brush between colours.',
   },
   '🎵': {
     fr: 'Commence lentement. La vitesse, ça vient tout seul après.',
     en: 'Start slowly. The speed comes on its own afterwards.',
   },
   '🌱': {
-    fr: 'Arrose la terre, pas les feuilles — c’est les racines qui ont soif.',
-    en: 'Water the soil, not the leaves — it’s the roots that are thirsty.',
+    fr: 'Arrose la terre, pas les feuilles. C’est les racines qui ont soif.',
+    en: 'Water the soil, not the leaves. It’s the roots that are thirsty.',
   },
   '🐟': {
     fr: 'Juste une petite pincée. Trop de nourriture rend l’eau trouble.',

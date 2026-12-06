@@ -12,15 +12,15 @@ export const OPERATOR_HELP = {
     // at index 8 was trimmed with « Moments »).
     point: 8,
     body: {
-      fr: `Choisis quelles cartes du babillard afficher, leur largeur et leur ordre — propre à CET appareil (la tablette murale et ton téléphone gardent chacun leur disposition). Glisse une poignée pour réordonner, ou même pour déplacer une carte d'un groupe à l'autre. Tu peux aussi garder le doigt sur une carte du babillard pour la réorganiser sur place.`,
-      en: `Choose which board cards show, how wide they are, and in what order — specific to THIS device (the wall tablet and your phone keep their own layout). Drag a handle to reorder, or even to move a card from one group to the other. You can also press and hold a card on the board to rearrange it in place.`,
+      fr: `Choisis quelles cartes du babillard afficher, leur largeur et leur ordre. Propre à CET appareil (la tablette murale et ton téléphone gardent chacun leur disposition). Glisse une poignée pour réordonner, ou même pour déplacer une carte d'un groupe à l'autre. Tu peux aussi garder le doigt sur une carte du babillard pour la réorganiser sur place.`,
+      en: `Choose which board cards show, how wide they are, and in what order. Specific to THIS device (the wall tablet and your phone keep their own layout). Drag a handle to reorder, or even to move a card from one group to the other. You can also press and hold a card on the board to rearrange it in place.`,
     },
   },
   ai: {
     card: 'ai',
     body: {
-      fr: `Le commutateur marche/arrêt de l'IA pour toute la maisonnée. Coupé, l'IA ne tourne plus nulle part et toutes les fonctions IA se cachent — tout le reste continue de marcher.`,
-      en: `The household-wide AI on/off switch. Off, AI stops running everywhere and every AI feature hides — everything else keeps working.`,
+      fr: `Le commutateur marche/arrêt de l'IA pour toute la maisonnée. Coupé, l'IA ne tourne plus nulle part et toutes les fonctions IA se cachent. Tout le reste continue de marcher.`,
+      en: `The household-wide AI on/off switch. Off, AI stops running everywhere and every AI feature hides. Everything else keeps working.`,
     },
   },
   reserveLocations: {
@@ -36,16 +36,16 @@ export const OPERATOR_HELP = {
     card: 'auto',
     point: 0,
     body: {
-      fr: `L'auto que la maisonnée se partage. Donne-lui un nom et une couleur — elle sert à savoir qui l'a, quand elle est libre et qui reconduit qui.`,
-      en: `The car the household shares. Name and colour it — it's used to know who has it, when it's free, and who drives whom.`,
+      fr: `L'auto que la maisonnée se partage. Donne-lui un nom et une couleur. Elle sert à savoir qui l'a, quand elle est libre et qui reconduit qui.`,
+      en: `The car the household shares. Name and colour it. It's used to know who has it, when it's free, and who drives whom.`,
     },
   },
   schedule: {
     card: 'auto',
     point: 1,
     body: {
-      fr: `Les heures récurrentes de chacun. Coche « prend l'auto » pour celles qui mobilisent la voiture — c'est ce qui dit à L'auto quand elle est prise. Une semaine différente s'ajuste dans la vue L'auto.`,
-      en: `Everyone's recurring hours. Tick "takes the car" for the ones that tie up the vehicle — that's what tells The car when it's taken. An off week is adjusted in the car view.`,
+      fr: `Les heures récurrentes de chacun. Coche « prend l'auto » pour celles qui mobilisent la voiture. C'est ce qui dit à L'auto quand elle est prise. Une semaine différente s'ajuste dans la vue L'auto.`,
+      en: `Everyone's recurring hours. Tick "takes the car" for the ones that tie up the vehicle. That's what tells The car when it's taken. An off week is adjusted in the car view.`,
     },
   },
   // « Le point du jour » — quand l'écran ouvre le bilan d'habitudes de lui-même.
@@ -55,8 +55,8 @@ export const OPERATOR_HELP = {
     card: 'habits',
     point: 2,
     body: {
-      fr: `Le matin à la première ouverture, et aux heures de rappel que tu as choisies — sur l'écran allumé seulement. Jamais de notification poussée.`,
-      en: `In the morning on the first opening, and at the reminder times you picked — on the screen that's on only. Never a push notification.`,
+      fr: `Le matin à la première ouverture, et aux heures de rappel que tu as choisies. Sur l'écran allumé seulement. Jamais de notification poussée.`,
+      en: `In the morning on the first opening, and at the reminder times you picked. On the screen that's on only. Never a push notification.`,
     },
   },
   ambient: {
@@ -70,16 +70,16 @@ export const OPERATOR_HELP = {
   display: {
     card: 'set-display',
     body: {
-      fr: `Le thème (jour/nuit), la dérive de couleur selon le moment du jour, la langue et la vue parent/enfant — réglages propres à cet appareil.`,
-      en: `Theme (day/night), colour drift by time of day, language and parent/kid view — settings local to this device.`,
+      fr: `Le thème (jour/nuit), la dérive de couleur selon le moment du jour, la langue et la vue parent/enfant. Réglages propres à cet appareil.`,
+      en: `Theme (day/night), colour drift by time of day, language and parent/kid view. Settings local to this device.`,
     },
   },
   voice: {
     card: 'kitchen',
     point: 7,
     body: {
-      fr: `La voix de lecture à haute voix dans les recettes et les routines — choisis la voix et la vitesse, et entends un extrait.`,
-      en: `The read-aloud voice for recipes and routines — pick the voice and speed, and hear a sample.`,
+      fr: `La voix de lecture à haute voix dans les recettes et les routines. Choisis la voix et la vitesse, et entends un extrait.`,
+      en: `The read-aloud voice for recipes and routines. Pick the voice and speed, and hear a sample.`,
     },
   },
   measureColors: {
@@ -104,8 +104,8 @@ export const OPERATOR_HELP = {
     // Was 'set-meals' — never a GUIDE id (orphan caught by helpRegistry.test.ts).
     card: 'kitchen',
     body: {
-      fr: `L'ordre, la couleur et l'heure de chaque repas de la journée, et lesquels tu veux voir sur le babillard et dans La cuisine. Glisse-les dans l'ordre de ta journée : il est respecté partout. L'étoile marque le repas vedette — celui qui fait la manchette « Ce soir ». L'heure dit quand chaque repas est servi : c'est elle, pas l'ordre, qui décide du prochain repas à cuisiner.`,
-      en: `The order, colour and hour of each meal of the day, and which ones you want to show on the board and in the kitchen. Drag them into the order your day runs in: it's respected everywhere. The star marks the headline meal — the one the board leads with. The hour says when each meal is served: that, not the order, decides which meal to cook next.`,
+      fr: `L'ordre, la couleur et l'heure de chaque repas de la journée, et lesquels tu veux voir sur le babillard et dans La cuisine. Glisse-les dans l'ordre de ta journée : il est respecté partout. L'étoile marque le repas vedette. Celui qui fait la manchette « Ce soir ». L'heure dit quand chaque repas est servi : c'est elle, pas l'ordre, qui décide du prochain repas à cuisiner.`,
+      en: `The order, colour and hour of each meal of the day, and which ones you want to show on the board and in the kitchen. Drag them into the order your day runs in: it's respected everywhere. The star marks the headline meal: the one the board leads with. The hour says when each meal is served: that, not the order, decides which meal to cook next.`,
     },
   },
   mealWindow: {
@@ -119,24 +119,24 @@ export const OPERATOR_HELP = {
     card: 'todos',
     point: 2,
     body: {
-      fr: `Des listes de départ prêtes à cocher — « Avant de partir », « Chez grand-papa ». Chaque titre et chaque étape sont éditables en place.`,
-      en: `Starter checklists ready to tick — "Before leaving", "At grandpa's". Every title and step is editable in place.`,
+      fr: `Des listes de départ prêtes à cocher : « Avant de partir », « Chez grand-papa ». Chaque titre et chaque étape sont éditables en place.`,
+      en: `Starter checklists ready to tick: "Before leaving", "At grandpa's". Every title and step is editable in place.`,
     },
   },
   recipeTags: {
     card: 'set-recipes',
     point: 0,
     body: {
-      fr: `Toutes tes étiquettes de recettes dans une seule liste. Glisse ⠿ pour les réordonner — cet ordre décide aussi de l'ordre des collections. « Proposée » = offerte dans le formulaire mais pas encore sur une recette. Renomme ou retire une étiquette partout d'un coup, et donne-lui une couleur.`,
-      en: `All your recipe tags in one list. Drag ⠿ to reorder — that order also sets your collections. "Suggested" = offered in the form but not on any recipe yet. Rename or remove a tag everywhere at once, and give it a colour.`,
+      fr: `Toutes tes étiquettes de recettes dans une seule liste. Glisse ⠿ pour les réordonner. Cet ordre décide aussi de l'ordre des collections. « Proposée » = offerte dans le formulaire mais pas encore sur une recette. Renomme ou retire une étiquette partout d'un coup, et donne-lui une couleur.`,
+      en: `All your recipe tags in one list. Drag ⠿ to reorder. That order also sets your collections. "Suggested" = offered in the form but not on any recipe yet. Rename or remove a tag everywhere at once, and give it a colour.`,
     },
   },
   shop: {
     card: 'set-shopping',
     point: 0,
     body: {
-      fr: `Ton code postal — il dit aux circulaires où chercher les rabais près de chez toi.`,
-      en: `Your postal code — it tells the flyers where to look for deals near you.`,
+      fr: `Ton code postal : il dit aux circulaires où chercher les rabais près de chez toi.`,
+      en: `Your postal code: it tells the flyers where to look for deals near you.`,
     },
   },
   storeFilter: {
@@ -151,8 +151,8 @@ export const OPERATOR_HELP = {
     card: 'set-shopping',
     point: 0,
     body: {
-      fr: `Un signet à garder dans le navigateur du téléphone : sur flipp.com, il colle toute ta liste dans « Ma liste » de Flipp — les rabais choisis avec leur photo, par magasin, et les autres articles tels quels. Connecté à Flipp, la liste se retrouve aussi dans leur app.`,
-      en: `A bookmark to keep in the phone's browser: on flipp.com it pastes your whole list into Flipp's own "My list" — chosen deals with their photo, by store, and the other items as typed. Signed in to Flipp, the list reaches their app too.`,
+      fr: `Un signet à garder dans le navigateur du téléphone : sur flipp.com, il colle toute ta liste dans « Ma liste » de Flipp. Les rabais choisis avec leur photo, par magasin, et les autres articles tels quels. Connecté à Flipp, la liste se retrouve aussi dans leur app.`,
+      en: `A bookmark to keep in the phone's browser: on flipp.com it pastes your whole list into Flipp's own "My list". Chosen deals with their photo, by store, and the other items as typed. Signed in to Flipp, the list reaches their app too.`,
     },
   },
   history: {
@@ -185,16 +185,16 @@ export const OPERATOR_HELP = {
     card: 'set-recipes',
     point: 0,
     body: {
-      fr: `Les pastilles de filtre dans l'onglet Recettes — intégrées et personnalisées. Glisse ⠿ pour réordonner ; l'œil les cache sans les supprimer.`,
-      en: `The filter pills on the Recipes tab — built-in and custom. Drag ⠿ to reorder; the eye hides without deleting.`,
+      fr: `Les pastilles de filtre dans l'onglet Recettes, intégrées et personnalisées. Glisse ⠿ pour réordonner ; l'œil les cache sans les supprimer.`,
+      en: `The filter pills on the Recipes tab, built-in and custom. Drag ⠿ to reorder; the eye hides without deleting.`,
     },
   },
   recap: {
     // Was 'set-recap' — never a GUIDE id; the AI card covers the on-demand recap.
     card: 'ai',
     body: {
-      fr: `Un bilan calme de la semaine écrit par l'IA sur demande. Un bouton, jamais un fil automatique. Se cache si l'IA n'est pas branchée.`,
-      en: `A calm weekly reflection written by AI on demand. A button, never an automatic feed. Hides itself if AI is offline.`,
+      fr: `Un bilan calme de la semaine écrit par l'IA sur demande. Un bouton sur lequel tu appuies, pas un fil automatique. Se cache si l'IA n'est pas branchée.`,
+      en: `A calm weekly reflection written by AI on demand. A button you press, not an automatic feed. Hides itself if AI is offline.`,
     },
   },
   photos: {
@@ -218,16 +218,16 @@ export const OPERATOR_HELP = {
     // Same home as micTest — the settings card hosts the device diagnostics.
     card: 'settings',
     body: {
-      fr: `Affiche les mesures du clavier en direct sur cet appareil — pour diagnostiquer un champ qui se cache derrière le clavier. S'éteint tout seul à la fermeture de l'app.`,
-      en: `Shows live keyboard measurements on this device — to diagnose a field hiding behind the keyboard. Turns itself off when the app closes.`,
+      fr: `Affiche les mesures du clavier en direct sur cet appareil, pour diagnostiquer un champ qui se cache derrière le clavier. S'éteint tout seul à la fermeture de l'app.`,
+      en: `Shows live keyboard measurements on this device. To diagnose a field hiding behind the keyboard. Turns itself off when the app closes.`,
     },
   },
   aiTest: {
     // Was 'set-ailog' — never a GUIDE id; the AI card is the home for diagnostics.
     card: 'ai',
     body: {
-      fr: `Vérifie en direct si les modèles IA (texte et vision) répondent — utile avant de signaler un problème de capture ou de suggestions.`,
-      en: `Live-checks whether the AI models (text and vision) respond — useful before reporting a capture or suggestion issue.`,
+      fr: `Vérifie en direct si les modèles IA (texte et vision) répondent. Utile avant de signaler un problème de capture ou de suggestions.`,
+      en: `Live-checks whether the AI models (text and vision) respond. Useful before reporting a capture or suggestion issue.`,
     },
   },
   // « Avancé » (review #18): the two cards that had no card of their own before.
@@ -241,16 +241,16 @@ export const OPERATOR_HELP = {
   sample: {
     card: 'settings',
     body: {
-      fr: `Charge une famille de démo pour explorer, ou retire-la. Seules les données d'exemple sont touchées, jamais les tiennes.`,
-      en: `Load a demo family to explore, or take it away. Only the sample data is touched, never yours.`,
+      fr: `Charge une famille de démo pour explorer, ou retire-la. Seules les données d'exemple sont touchées ; les tiennes restent telles quelles.`,
+      en: `Load a demo family to explore, or take it away. Only the sample data is touched; yours stays as it is.`,
     },
   },
   aiLog: {
     // Was 'set-ailog' — same fix as aiTest above.
     card: 'ai',
     body: {
-      fr: `Le journal de maintenance : ce qui a brisé et quand. Efface-le une fois lu — pas un compteur, juste un carnet d'entretien.`,
-      en: `The maintenance log: what broke and when. Clear it once read — not a counter, just a maintenance log.`,
+      fr: `Le journal de maintenance : ce qui a brisé et quand. Efface-le une fois lu. Pas un compteur, juste un carnet d'entretien.`,
+      en: `The maintenance log: what broke and when. Clear it once read: not a counter, just a maintenance log.`,
     },
   },
   remarks: {
@@ -258,8 +258,8 @@ export const OPERATOR_HELP = {
     // diagnostics card, and DISCOVERY.md's rule at the 32-card ceiling is to merge.
     card: 'set-devices',
     body: {
-      fr: `Ce que tu remarques de l'app : un bogue, un souhait, une amélioration. Ça part avec la page et la version que tu faisais tourner, alors le « ça marche chez moi » est déjà répondu. Quand un correctif est déployé, la remarque passe à « expédiée » — et c'est TOI qui dis si c'est vraiment réglé.`,
-      en: `What you notice about the app: a bug, a wish, a polish. It travels with the page and the build you were running, so « works on my machine » is already answered. When a fix ships, the remark turns « shipped » — and YOU are the one who says whether it is really fixed.`,
+      fr: `Ce que tu remarques de l'app : un bogue, un souhait, une amélioration. Ça part avec la page et la version que tu faisais tourner, alors le « ça marche chez moi » est déjà répondu. Quand un correctif est déployé, la remarque passe à « expédiée », et c'est TOI qui dis si c'est vraiment réglé.`,
+      en: `What you notice about the app: a bug, a wish, a polish. It travels with the page and the build you were running, so « works on my machine » is already answered. When a fix ships, the remark turns « shipped », and YOU are the one who says whether it is really fixed.`,
     },
   },
   coop: {
@@ -276,8 +276,8 @@ export const OPERATOR_HELP = {
     // The account's own doors sit with the other access cards (same guide card).
     card: 'share-access',
     body: {
-      fr: `Ton compte, sur tous tes appareils. Changer le mot de passe ou « Déconnecter partout ailleurs » ferme la session sur chaque autre téléphone, tablette ou ordinateur — celui-ci reste ouvert. Les deux demandent ton mot de passe actuel : une tablette laissée ouverte sur le comptoir ne doit pas pouvoir te mettre dehors.`,
-      en: `Your account, on all your devices. Changing the password or “Sign out everywhere else” ends the session on every other phone, tablet or computer — this one stays open. Both ask for your current password: a tablet left open on the counter must not be able to lock you out.`,
+      fr: `Ton compte, sur tous tes appareils. Changer le mot de passe ou « Déconnecter partout ailleurs » ferme la session sur chaque autre téléphone, tablette ou ordinateur, celui-ci reste ouvert. Les deux demandent ton mot de passe actuel : une tablette laissée ouverte sur le comptoir ne doit pas pouvoir te mettre dehors.`,
+      en: `Your account, on all your devices. Changing the password or “Sign out everywhere else” ends the session on every other phone, tablet or computer. This one stays open. Both ask for your current password: a tablet left open on the counter must not be able to lock you out.`,
     },
   },
   guest: {
@@ -291,16 +291,16 @@ export const OPERATOR_HELP = {
   thisWeek: {
     card: 'board',
     body: {
-      fr: `Le coup d'œil calme sur la semaine : qui a fait quoi, ce qui s'en vient, et ce qu'il reste à régler — par visages, jamais par comptes.`,
-      en: `The calm look at the week: who did what, what's coming, and what's still to settle — by faces, never by counts.`,
+      fr: `Le coup d'œil calme sur la semaine : qui a fait quoi, ce qui s'en vient, et ce qu'il reste à régler. Par visages, pas par comptes.`,
+      en: `The calm look at the week: who did what, what's coming, and what's still to settle. By faces, not by counts.`,
     },
   },
   choreLedger: {
     card: 'set-chores',
     point: 3,
     body: {
-      fr: `Ce que la maisonnée a fait cette semaine — qui a fait quoi, quel jour. Pas de scores ni de classements, juste les noms et les visages.`,
-      en: `What the household did this week — who did what, which day. No scores or rankings, just names and faces.`,
+      fr: `Ce que la maisonnée a fait cette semaine. Qui a fait quoi, quel jour. Pas de scores ni de classements, juste les noms et les visages.`,
+      en: `What the household did this week. Who did what, which day. No scores or rankings, just names and faces.`,
     },
   },
   houseDiary: {
@@ -308,8 +308,8 @@ export const OPERATOR_HELP = {
     card: 'cercle',
     point: 6,
     body: {
-      fr: `Le journal calme de l'année : les soins notés aux carnets, les tâches faites, les voyages terminés, les dessins gardés — mois par mois. Des noms et des dates, jamais des comptes. Rien à tenir : ça s'écrit tout seul.`,
-      en: `The year's calm journal: the care noted in the carnets, the tasks done, the trips taken, the drawings kept — month by month. Names and dates, never counts. Nothing to maintain: it writes itself.`,
+      fr: `Le journal calme de l'année : les soins notés aux carnets, les tâches faites, les voyages terminés, les dessins gardés, mois par mois. Des noms et des dates, pas de comptes. Rien à tenir : ça s'écrit tout seul.`,
+      en: `The year's calm journal: the care noted in the carnets, the tasks done, the trips taken, the drawings kept, month by month. Names and dates, no counts. Nothing to maintain: it writes itself.`,
     },
   },
   schoolYear: {
@@ -318,16 +318,16 @@ export const OPERATOR_HELP = {
     card: 'board',
     point: 10,
     body: {
-      fr: `La rentrée, le dernier jour et les relâches — une fois par année. Le babillard sait alors dire « école demain » ou « congé demain » sans que ce soit affiché tous les jours.`,
-      en: `The first day, the last day, and any breaks — once a year. The board can then say "school tomorrow" or "day off tomorrow" without showing it every single day.`,
+      fr: `La rentrée, le dernier jour et les relâches : une fois par année. Le babillard sait alors dire « école demain » ou « congé demain » sans que ce soit affiché tous les jours.`,
+      en: `The first day, the last day, and any breaks, once a year. The board can then say "school tomorrow" or "day off tomorrow" without showing it every single day.`,
     },
   },
   cercleGroups: {
     card: 'cercle',
     point: 2,
     body: {
-      fr: `Tous tes groupes du cercle, même ceux que le répertoire cache (un groupe « famille » entièrement composé de la maisonnée). Supprime ici n'importe quel groupe — les personnes restent dans le cercle.`,
-      en: `All your circle groups, even the ones the directory hides (a "family" group made up entirely of the household). Delete any group here — the people stay in the circle.`,
+      fr: `Tous tes groupes du cercle, même ceux que le répertoire cache (un groupe « famille » entièrement composé de la maisonnée). Supprime ici n'importe quel groupe : les personnes restent dans le cercle.`,
+      en: `All your circle groups, even the ones the directory hides (a "family" group made up entirely of the household). Delete any group here: the people stay in the circle.`,
     },
   },
   // — LES CINQ QUI NE RÉPONDAIENT PAS. Réglages n'a eu son « ? » que le 2026-09-09 :
@@ -342,8 +342,8 @@ export const OPERATOR_HELP = {
     card: 'set-agenda',
     point: 0,
     body: {
-      fr: `Tous les rendez-vous à venir de la maisonnée, en une liste — pour en corriger un ou l'effacer sans le chercher dans le calendrier. En créer un se fait avec le ＋, ici comme partout ailleurs.`,
-      en: `Every upcoming household rendez-vous in one list — to fix or delete one without hunting for it in the calendar. Creating one is the ＋, here as everywhere else.`,
+      fr: `Tous les rendez-vous à venir de la maisonnée, en une liste, pour en corriger un ou l'effacer sans le chercher dans le calendrier. En créer un se fait avec le ＋, ici comme partout ailleurs.`,
+      en: `Every upcoming household rendez-vous in one list. To fix or delete one without hunting for it in the calendar. Creating one is the ＋, here as everywhere else.`,
     },
   },
   members: {
@@ -358,16 +358,16 @@ export const OPERATOR_HELP = {
     card: 'set-devices',
     point: 1,
     body: {
-      fr: `Les écrans jumelés à ta maisonnée — la tablette du mur, une vieille tablette dans la cuisine. Renomme-les pour les reconnaître ; révoque celui que tu ne veux plus, il redemandera un code au prochain démarrage.`,
-      en: `The screens paired to your household — the wall tablet, an old tablet in the kitchen. Rename them so you can tell them apart; revoke one you no longer want and it will ask for a code again next time it starts.`,
+      fr: `Les écrans jumelés à ta maisonnée : la tablette du mur, une vieille tablette dans la cuisine. Renomme-les pour les reconnaître ; révoque celui que tu ne veux plus, il redemandera un code au prochain démarrage.`,
+      en: `The screens paired to your household: the wall tablet, an old tablet in the kitchen. Rename them so you can tell them apart; revoke one you no longer want and it will ask for a code again next time it starts.`,
     },
   },
   mcpAgent: {
     card: 'set-devices',
     point: 9,
     body: {
-      fr: `Un jeton pour Claude (ou un autre agent) : il pourra LIRE la maisonnée — les repas, la liste, le calendrier, les recettes — et rien d'autre. Aucun ajout, aucune modification, aucune suppression. Le jeton s'affiche une seule fois ; il apparaît ensuite dans la liste des appareils ci-dessus et se révoque du même bouton.`,
-      en: `A token for Claude (or any other agent): it will be able to READ the household — meals, the list, the calendar, recipes — and nothing else. No adding, no editing, no deleting. The token is shown once; it then appears in the device list above and is revoked with the same button.`,
+      fr: `Un jeton pour Claude (ou un autre agent): il pourra LIRE la maisonnée (les repas, la liste, le calendrier, les recettes) et rien d'autre. Aucun ajout, aucune modification, aucune suppression. Le jeton s'affiche une seule fois ; il apparaît ensuite dans la liste des appareils ci-dessus et se révoque du même bouton.`,
+      en: `A token for Claude (or any other agent): it will be able to READ the household (meals, the list, the calendar, recipes) and nothing else. No adding, no editing, no deleting. The token is shown once; it then appears in the device list above and is revoked with the same button.`,
     },
   },
   routines: {

@@ -23,9 +23,9 @@ const VERIFY_MAX_OPEN = 3
 
 export function verifyMail(link: string): { subject: string; text: string; html: string } {
   return {
-    subject: 'Babillard — confirme ton courriel',
-    text: `Bienvenue sur Babillard.\n\nConfirme que cette adresse est bien la tienne :\n${link}\n\nLe lien est bon sept jours. Tant qu'il n'est pas ouvert, tout fonctionne — sauf inviter quelqu'un d'autre ou partager un lien d'invité.`,
-    html: `<p>Bienvenue sur Babillard.</p><p><a href="${link}">Confirme que cette adresse est bien la tienne</a> — le lien est bon sept jours.</p><p>Tant qu'il n'est pas ouvert, tout fonctionne : sauf inviter quelqu'un d'autre ou partager un lien d'invité.</p>`,
+    subject: 'Babillard : confirme ton courriel',
+    text: `Bienvenue sur Babillard.\n\nConfirme que cette adresse est bien la tienne :\n${link}\n\nLe lien est bon sept jours. Tant qu'il n'est pas ouvert, tout fonctionne, sauf inviter quelqu'un d'autre ou partager un lien d'invité.`,
+    html: `<p>Bienvenue sur Babillard.</p><p><a href="${link}">Confirme que cette adresse est bien la tienne</a>. Le lien est bon sept jours.</p><p>Tant qu'il n'est pas ouvert, tout fonctionne : sauf inviter quelqu'un d'autre ou partager un lien d'invité.</p>`,
   }
 }
 
@@ -96,5 +96,5 @@ export async function requireVerified(env: Env, actor: Actor): Promise<Response 
   if (!mailEnabled(env)) return null
   if (!actor.email) return null
   if (await isVerified(env, actor.email)) return null
-  return forbidden('Confirme d’abord ton courriel — le lien est dans ta boîte, et Réglages peut le renvoyer.')
+  return forbidden('Confirme d’abord ton courriel : le lien est dans ta boîte, et Réglages peut le renvoyer.')
 }

@@ -335,7 +335,7 @@ export function TodoSection({
           setEditId(null)
           remove(todo)
         }}
-        deleteLabel={`${t.common.delete} — ${todo.title}`}
+        deleteLabel={`${t.common.delete} · ${todo.title}`}
         autoFocus
         ariaLabel={t.common.edit}
         // The server slices the title — warn here rather than let a long rename
@@ -349,7 +349,7 @@ export function TodoSection({
             className="todo-row__check"
             done={isChecked(todo)}
             onClick={() => toggle(todo)}
-            label={`${isChecked(todo) ? t.todos.uncheck : t.todos.check} — ${todo.title}`}
+            label={`${isChecked(todo) ? t.todos.uncheck : t.todos.check} · ${todo.title}`}
             style={isChecked(todo) ? checkedStyle : undefined}
           />
         ) : (
@@ -369,7 +369,7 @@ export function TodoSection({
           // « Modifier » alone was every row's whole name — this button's only
           // content is the title, so naming the pair is what makes the row
           // identifiable (see the check above).
-          aria-label={ro ? undefined : `${t.common.edit} — ${todo.title}`}
+          aria-label={ro ? undefined : `${t.common.edit} · ${todo.title}`}
         >
           <span
             className="title"

@@ -52,7 +52,7 @@ function fmtRange(f: FlyerSummary, lang: 'fr' | 'en'): string {
   const opt = { month: 'short', day: 'numeric' } as const
   const from = f.validFrom ? new Date(f.validFrom).toLocaleDateString(loc, opt) : ''
   const to = f.validTo ? new Date(f.validTo).toLocaleDateString(loc, opt) : ''
-  if (from && to) return `${from} – ${to}`
+  if (from && to) return `${from}–${to}`
   return to || from || ''
 }
 

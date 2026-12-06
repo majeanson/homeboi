@@ -13,6 +13,7 @@
     "cf:dev": "wrangler dev",
     "typecheck": "tsc -b --noEmit",
     "lint": "oxlint --report-unused-disable-directives-severity=error src functions worker shared e2e scripts",
+    "lint:copy": "node scripts/copy-lint.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "perf:door": "node scripts/coldstart.mjs",
     "knip": "knip",
@@ -70,6 +71,7 @@
     "oxlint": "^1.96.0",
     "postcss": "^8.5.34",
     "typescript": "^7.0.2",
+    "typescript-api": "npm:typescript@^5.9.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
     "wrangler": "^4.169.0"

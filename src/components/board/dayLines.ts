@@ -223,5 +223,5 @@ export function markersFor(b: DayBucket | undefined, members: Member[], meals: M
  */
 export function dayName(day: number, lines: readonly Pick<Line, 'label'>[], t: Dict, lang: Lang): string {
   const names = lines.slice(0, 4).map((l) => l.label)
-  return `${formatDayLong(day, lang)} — ${names.length ? names.join(', ') + (lines.length > 4 ? '…' : '') : t.week.free}`
+  return `${formatDayLong(day, lang)} · ${names.length ? names.join(', ') + (lines.length > 4 ? '…' : '') : t.week.free}`
 }

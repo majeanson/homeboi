@@ -208,7 +208,7 @@ export function DayEditor({
                     setEditSlot(editing ? null : { date, slot })
                     setSlotText('')
                   }}
-                  label={`${addLabel(slotMeals.length)} — ${t.kitchen.slots[slot]}`}
+                  label={`${addLabel(slotMeals.length)} · ${t.kitchen.slots[slot]}`}
                   readOnly={ro}
                 />
               )}
@@ -272,7 +272,7 @@ export function DayEditor({
                 setEditDate(supperEditing ? null : date)
                 setMealText('')
               }}
-              label={`${addLabel(suppers.length)} — ${t.kitchen.slots[hero]}`}
+              label={`${addLabel(suppers.length)} · ${t.kitchen.slots[hero]}`}
               readOnly={ro}
             />
           )}

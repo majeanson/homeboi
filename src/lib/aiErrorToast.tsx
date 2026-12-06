@@ -87,10 +87,10 @@ export function AiErrorProvider({ children }: { children: ReactNode }) {
             {!spent && <span className="ai-error-toast__feature mono">{current.feature}</span>}
             <span className="ai-error-toast__msg">
               {spent === 'quota'
-                ? `${t.recipes.aiReasonQuota} — ${t.aiErr.back(formatNextUtcMidnight(lang))}`
+                ? `${t.recipes.aiReasonQuota} · ${t.aiErr.back(formatNextUtcMidnight(lang))}`
                 : spent === 'budget'
                   ? // The household's ceiling turns over at ITS midnight (_lib/usage).
-                    `${t.recipes.aiReasonBudget} — ${t.aiErr.back(formatTime(addLocalDays(todayLocalDay(), 1), lang))}`
+                    `${t.recipes.aiReasonBudget} · ${t.aiErr.back(formatTime(addLocalDays(todayLocalDay(), 1), lang))}`
                   : current.message}
             </span>
             {queue.length > 1 && <span className="ai-error-toast__more mono">{t.aiErr.more(queue.length - 1)}</span>}

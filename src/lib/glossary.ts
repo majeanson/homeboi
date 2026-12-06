@@ -100,7 +100,7 @@ const VERBS: GlossaryTerm[] = [
       en: 'Put on the board’s « Souvenirs » shelf: a message, a drawing or a photo you want to see again. Nothing is copied or moved.',
     },
     rivals: { fr: ['Garder dans', 'Gardé dans', 'Gardée dans'], en: ['Keep in', 'Kept in'] },
-    why: 'A copy into Mes dessins or into the photo frame is « Ajouter à… », because it makes a second, independent thing — keeping makes nothing.',
+    why: 'A copy into Mes dessins or into the photo frame is « Ajouter à… », because it makes a second, independent thing · keeping makes nothing.',
   },
   {
     id: 'revoquer',
@@ -125,7 +125,7 @@ const VERBS: GlossaryTerm[] = [
     why:
       'Kept as a FIFTH verb, and day 2 sharpened what it means: it erases MARKS (ink, typed text, ' +
       'typed values), never OBJECTS. That line is what tells the DrawPad’s « Tout effacer » and the ' +
-      'field ✕ « Effacer le texte » (both correct) from « Effacer cochées » (a container of items — ' +
+      'field ✕ « Effacer le texte » (both correct) from « Effacer cochées » (a container of items · ' +
       '« Vider »). It is also legitimate in consequence prose (« le média joint sera effacé »), ' +
       'which describes what happens rather than naming a button.',
   },
@@ -179,8 +179,8 @@ const ENTITIES: GlossaryTerm[] = [
     fr: 'Mot',
     en: 'Message',
     def: {
-      fr: 'Un papier collé sur le frigo du babillard, pour toute la maisonnée ou pour une personne — alors il l’attend, sur son visage, jusqu’à ce qu’elle l’ouvre.',
-      en: 'A paper stuck on the board’s fridge, for the whole household or for one person — then it waits on their face until they open it.',
+      fr: 'Un papier collé sur le frigo du babillard, pour toute la maisonnée ou pour une personne. Dans ce cas, il l’attend sur son visage, jusqu’à ce qu’elle l’ouvre.',
+      en: 'A paper stuck on the board’s fridge, for the whole household or for one person. Then it waits on their face until they open it.',
     },
     card: 'mots',
     // Not 'notes', although that is the table: the i18n key `notes` names the Les notes TAB
@@ -231,7 +231,7 @@ const ENTITIES: GlossaryTerm[] = [
     card: 'set-household',
     codeIds: ['households', 'members'],
     rivals: { fr: ['Tout le monde'], en: ['Everyone'] },
-    why: 'Two tables (`households`, the tenant row, and `members`, the people) wear one word on screen, on purpose: a household is who is in it. The rival is the same FACE-PICKER option under another name: four surfaces pass an `allLabel` to the same picker and three of them spelled it differently — « Tout le monde » (Voyage), « Toute la maisonnée » (the habit form), and in EN the board itself said "Everyone" while every other surface said "Household" (settled 2026-09-10). The ceiling is a FLOOR, not a target: « Tout le monde est là » is a sentence about the car, and « Tout le monde (lien ouvert) » is an intake link that is genuinely for anyone — neither is a second name for the household lens.',
+    why: 'Two tables (`households`, the tenant row, and `members`, the people) wear one word on screen, on purpose: a household is who is in it. The rival is the same FACE-PICKER option under another name: four surfaces pass an `allLabel` to the same picker and three of them spelled it differently · « Tout le monde » (Voyage), « Toute la maisonnée » (the habit form), and in EN the board itself said "Everyone" while every other surface said "Household" (settled 2026-09-10). The ceiling is a FLOOR, not a target: « Tout le monde est là » is a sentence about the car, and « Tout le monde (lien ouvert) » is an intake link that is genuinely for anyone · neither is a second name for the household lens.',
   },
   {
     id: 'garde-manger',
@@ -239,8 +239,8 @@ const ENTITIES: GlossaryTerm[] = [
     fr: 'Garde-manger',
     en: 'Pantry',
     def: {
-      fr: 'Ce qui manque ou achève dans l’armoire — jamais un inventaire. On dit « il en manque », pas « il en reste deux ».',
-      en: 'What is missing or running low in the cupboard — never an inventory. You say “we’re out”, never “two left”.',
+      fr: 'Ce qui manque ou achève dans l’armoire : un drapeau, pas un inventaire. On dit « il en manque », pas « il en reste deux ».',
+      en: 'What is missing or running low in the cupboard: a flag, not an inventory. You say “we’re out”, not “two left”.',
     },
     card: 'kitchen',
     codeIds: ['pantry_low'],
@@ -282,8 +282,8 @@ const ENTITIES: GlossaryTerm[] = [
     fr: 'À utiliser bientôt',
     en: 'Use soon',
     def: {
-      fr: 'Un aliment à finir avant qu’il se perde — la crème, les épinards. La cuisine propose quoi en faire.',
-      en: 'Food to finish before it spoils — the cream, the spinach. The kitchen suggests what to make with it.',
+      fr: 'Un aliment à finir avant qu’il se perde : la crème, les épinards. La cuisine propose quoi en faire.',
+      en: 'Food to finish before it spoils: the cream, the spinach. The kitchen suggests what to make with it.',
     },
     card: 'kitchen',
     rivals: { fr: ['À écouler'] },
@@ -306,8 +306,8 @@ const ENTITIES: GlossaryTerm[] = [
     fr: 'Habitude',
     en: 'Habit',
     def: {
-      fr: 'Quelque chose que tu veux faire souvent et suivre dans le temps. Sans série ni pointage — juste le fil des jours.',
-      en: 'Something you want to do often and follow over time. No streak, no score — just the thread of the days.',
+      fr: 'Quelque chose que tu veux faire souvent et suivre dans le temps. Sans série ni pointage : juste le fil des jours.',
+      en: 'Something you want to do often and follow over time. No streak or score: just the thread of the days.',
     },
     card: 'habits',
   },
@@ -360,8 +360,8 @@ const ENTITIES: GlossaryTerm[] = [
     fr: 'Invité',
     en: 'Guest',
     def: {
-      fr: 'Quelqu’un à qui tu prêtes un lien pour REGARDER la maisonnée — la gardienne, un proche. Il ne peut rien changer ; seule la boîte aux lettres lui laisse t’envoyer quelque chose, qui attend ta révision.',
-      en: 'Someone you lend a link to LOOK at the household — the sitter, a relative. They can change nothing; only the postbox lets them send you something, which waits for your review.',
+      fr: 'Quelqu’un à qui tu prêtes un lien pour REGARDER la maisonnée : la gardienne, un proche. Il ne peut rien changer ; seule la boîte aux lettres lui laisse t’envoyer quelque chose, qui attend ta révision.',
+      en: 'Someone you lend a link to LOOK at the household: the sitter, a relative. They can change nothing; only the postbox lets them send you something, which waits for your review.',
     },
     card: 'share-access',
   },
@@ -441,8 +441,8 @@ const ENTITIES: GlossaryTerm[] = [
     fr: 'Renflouement',
     en: 'Top-up',
     def: {
-      fr: 'L’argent qu’on remet dans le compte commun pour le quotidien, en plus des ententes. C’est un NOM de montant comme un autre — la maisonnée d’à côté appellera le sien « Frais de maman ».',
-      en: 'Money put back into the shared account for day-to-day spending, on top of the agreements. It is one NAME for an amount among others — the household next door will call theirs “Mum’s fee”.',
+      fr: 'L’argent qu’on remet dans le compte commun pour le quotidien, en plus des ententes. C’est un NOM de montant comme un autre : la maisonnée d’à côté appellera le sien « Frais de maman ».',
+      en: 'Money put back into the shared account for day-to-day spending, on top of the agreements. It is one NAME for an amount among others: the household next door will call theirs “Mum’s fee”.',
     },
     card: 'notes',
     why:

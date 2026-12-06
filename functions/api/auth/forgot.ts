@@ -27,9 +27,9 @@ const RESET_MAX_OPEN = 3
 
 function resetMail(link: string): { subject: string; text: string; html: string } {
   return {
-    subject: 'Babillard — un nouveau mot de passe',
-    text: `Quelqu'un (toi, on espère) a demandé un nouveau mot de passe pour Babillard.\n\nOuvre ce lien dans les 30 prochaines minutes pour en choisir un :\n${link}\n\nSi ce n'était pas toi, ignore ce courriel — rien ne change.`,
-    html: `<p>Quelqu'un (toi, on espère) a demandé un nouveau mot de passe pour Babillard.</p><p><a href="${link}">Choisir un nouveau mot de passe</a> — le lien est bon 30 minutes.</p><p>Si ce n'était pas toi, ignore ce courriel : rien ne change.</p>`,
+    subject: 'Babillard : un nouveau mot de passe',
+    text: `Quelqu'un (toi, on espère) a demandé un nouveau mot de passe pour Babillard.\n\nOuvre ce lien dans les 30 prochaines minutes pour en choisir un :\n${link}\n\nSi ce n'était pas toi, ignore ce courriel. Rien ne change.`,
+    html: `<p>Quelqu'un (toi, on espère) a demandé un nouveau mot de passe pour Babillard.</p><p><a href="${link}">Choisir un nouveau mot de passe</a>. Le lien est bon 30 minutes.</p><p>Si ce n'était pas toi, ignore ce courriel : rien ne change.</p>`,
   }
 }
 

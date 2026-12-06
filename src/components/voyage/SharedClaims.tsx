@@ -228,7 +228,7 @@ export function SharedMealPlan({
                   title={
                     <>
                       {t.sharedVoyage.slot[slot]}
-                      {row?.text ? <span className="shared-claims__menu"> — {row.text}</span> : null}
+                      {row?.text ? <span className="shared-claims__menu"> · {row.text}</span> : null}
                     </>
                   }
                   subtitle={free ? t.sharedVoyage.nobodyCooks : t.sharedVoyage.cooks(holderName(row!, faces))}

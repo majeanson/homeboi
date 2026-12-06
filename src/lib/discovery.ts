@@ -82,8 +82,8 @@ export function buildDiscoveryTour(unusedCards: readonly string[]): Tour | null 
         icon: 'sparkle-bold',
         title: { fr: 'Des coins que vous n’avez pas encore visités', en: 'Corners you haven’t visited yet' },
         body: {
-          fr: 'Babillard remarque seulement ce qui est resté vide — rien n’est compté, rien n’est suivi. Voici ce qui dort encore; passe ce tour quand tu veux.',
-          en: 'Babillard only notices what’s stayed empty — nothing is counted, nothing is tracked. Here’s what’s still sleeping; skip this tour anytime.',
+          fr: 'Babillard remarque seulement ce qui est resté vide. Rien n’est compté, rien n’est suivi. Voici ce qui dort encore; passe ce tour quand tu veux.',
+          en: 'Babillard only notices what’s stayed empty. Nothing is counted, nothing is tracked. Here’s what’s still sleeping; skip this tour anytime.',
         },
       },
       ...entries.map((e) => ({

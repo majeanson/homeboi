@@ -124,7 +124,7 @@ export function TemplateEditor({ templates, tpl }: { templates: TodoTemplate[]; 
                     {ref && <em className="mono">{t.todos.templateItemsCount(expandTemplate(templates, ref.id).length)}</em>}
                   </span>
                   {reorder}
-                  <RowActions onDelete={() => removeItem(idx)} deleteLabel={`${t.common.delete} — ${ref?.title ?? ''}`} />
+                  <RowActions onDelete={() => removeItem(idx)} deleteLabel={`${t.common.delete} · ${ref?.title ?? ''}`} />
                 </li>
               )
             }
@@ -152,7 +152,7 @@ export function TemplateEditor({ templates, tpl }: { templates: TodoTemplate[]; 
                     setEditIdx(idx)
                     setEditText(it.label)
                   }}
-                  aria-label={`${t.common.edit} — ${it.label}`}
+                  aria-label={`${t.common.edit} · ${it.label}`}
                 >
                   {it.label}
                 </button>
@@ -163,8 +163,8 @@ export function TemplateEditor({ templates, tpl }: { templates: TodoTemplate[]; 
                     setEditText(it.label)
                   }}
                   onDelete={() => removeItem(idx)}
-                  editLabel={`${t.common.edit} — ${it.label}`}
-                  deleteLabel={`${t.common.delete} — ${it.label}`}
+                  editLabel={`${t.common.edit} · ${it.label}`}
+                  deleteLabel={`${t.common.delete} · ${it.label}`}
                 />
               </li>
             )

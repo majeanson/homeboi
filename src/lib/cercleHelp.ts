@@ -14,11 +14,11 @@ import type { HelpEntry } from './helpMode'
 export const CERCLE_HELP = {
   // Primary Social / Famille split (guide point 10, « Social / Famille + les notes »).
   family: { card: 'cercle', point: 1, body: { fr: 'Ta Maisonnée, tes familles et leurs notes partagées.', en: 'Your Household, your families and their shared notes.' } },
-  social: { card: 'cercle', point: 1, body: { fr: 'Tes amis, collègues et autres groupes — et les personnes sans groupe.', en: 'Your friends, coworkers and other groups — and people in no group.' } },
+  social: { card: 'cercle', point: 1, body: { fr: 'Tes amis, collègues et autres groupes, et les personnes sans groupe.', en: 'Your friends, coworkers and other groups, and people in no group.' } },
   // Business tab — services / vendors (guide point 11, isolated from the people graph).
   business: { card: 'cercle', point: 7, body: { fr: 'Tes commerces et services (vét, hôpital, plombier…) : joins-les vite, garde des notes, et prends-y rendez-vous. Pas lié à la famille. Astuce : colle un lien Google Maps partagé pour remplir le nom, l’adresse, la catégorie et la photo d’un coup.', en: 'Your businesses and services (vet, hospital, plumber…): reach them fast, keep notes, and book a rendez-vous there. Not tied to family. Tip: paste a shared Google Maps link to fill the name, address, category and photo at once.' } },
   // Les carnets tab — its own live GUIDE card.
-  carnets: { card: 'carnets', body: { fr: 'Tes choses dont on prend soin (la maison, l’auto… et le chauffe-eau à l’intérieur) : chacune garde son carnet — installation, factures, entretien et « le long jeu » (quand remplacer). Touche-en une pour l’ouvrir.', en: 'Your cared-for things (the house, the car… and the water heater inside): each keeps a carnet — install dates, invoices, upkeep and “the long game” (when to replace). Tap one to open it.' } },
+  carnets: { card: 'carnets', body: { fr: 'Tes choses dont on prend soin (la maison, l’auto… et le chauffe-eau à l’intérieur) : chacune garde son carnet. Installation, factures, entretien et « le long jeu » (quand remplacer). Touche-en une pour l’ouvrir.', en: 'Your cared-for things (the house, the car… and the water heater inside): each keeps a carnet. Install dates, invoices, upkeep and “the long game” (when to replace). Tap one to open it.' } },
   // View switch (Liste / Liens / Arbre) — guide point 6 ("Trois vues").
   list: { card: 'cercle', point: 5, body: { fr: 'Le répertoire, regroupé par famille.', en: 'The directory, grouped by family.' } },
   links: { card: 'cercle', point: 5, body: { fr: 'Touche un visage : ses liens s’affichent autour, touche-en un autre pour recentrer.', en: 'Tap a face: their ties fan out; tap another to re-center.' } },
@@ -28,7 +28,7 @@ export const CERCLE_HELP = {
   birthdays: { card: 'cercle', point: 6, body: { fr: 'Les anniversaires des 31 prochains jours, sans notification.', en: 'Birthdays in the next 31 days, no notification.' } },
   // Maisonnée card (guide point 1) + its « Définir les liens » tree icon (point 3).
   household: { card: 'cercle', point: 1, body: { fr: 'Ta maisonnée au complet, sous le nom que tu lui donnes dans Réglages.', en: 'Your whole household, under the name you give it in Settings.' } },
-  householdLinks: { card: 'cercle', point: 3, body: { fr: 'Dis qui est le parent, l’enfant, le frère ou la sœur de qui — sans créer de groupe.', en: 'Say who’s the parent, child, brother or sister of whom — without making a group.' } },
+  householdLinks: { card: 'cercle', point: 3, body: { fr: 'Dis qui est le parent, l’enfant, le frère ou la sœur de qui, sans créer de groupe.', en: 'Say who’s the parent, child, brother or sister of whom, without making a group.' } },
   // Groups + families.
   namedGroup: { card: 'cercle', point: 2, body: { fr: 'Un groupe nommé que tu as créé (famille, amis, collègues…).', en: 'A named group you created (family, friends, coworkers…).' } },
   familyAuto: { card: 'cercle', point: 3, body: { fr: 'Une famille détectée toute seule à partir des liens.', en: 'A family detected automatically from the links.' } },

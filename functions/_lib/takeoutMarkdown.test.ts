@@ -71,7 +71,7 @@ describe('the readable takeout', () => {
     expect(md).toContain('- [ ] Lait')
     expect(md).not.toContain('Pain')
     expect(md).not.toContain('Oeufs')
-    expect(md).toContain('**ven. 2026-10-16** — Spaghetti')
+    expect(md).toContain('**ven. 2026-10-16** · Spaghetti')
     expect(md).not.toContain('Vieux souper')
     expect(md).toContain('Dentiste jeudi')
     expect(md).not.toContain('Effacée')
@@ -96,8 +96,8 @@ describe('the readable takeout', () => {
       }),
     )
     expect(md).toContain('- Léa _(maisonnée)_')
-    expect(md).toContain('- Marie Roy — « Mamie » · Anniversaire 03-04 · 514-555-0100')
-    expect(md).toContain('- **Matin** — Déjeuner → Dents')
+    expect(md).toContain('- Marie Roy · « Mamie » · Anniversaire 03-04 · 514-555-0100')
+    expect(md).toContain('- **Matin** · Déjeuner → Dents')
     expect(md).toContain('- [ ] \\# Pas un titre sur deux lignes')
   })
 

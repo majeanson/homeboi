@@ -77,7 +77,7 @@ export function IngredientLine({
           e.stopPropagation()
           speak(spokenMeasure(m, lang))
         }}
-        aria-label={what ? `${t.recipes.hearMeasure(m.text)} — ${what}` : t.recipes.hearMeasure(m.text)}
+        aria-label={what ? `${t.recipes.hearMeasure(m.text)} · ${what}` : t.recipes.hearMeasure(m.text)}
       >
         {m.text}
       </button>,

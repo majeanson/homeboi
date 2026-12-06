@@ -375,7 +375,7 @@ export function GuestSection({ help }: { help?: HelpMode }) {
             <Cluster>
               {sitterGaps.map((g) => (
                 <button key={g} type="button" className="btn btn--sm" onClick={() => goToGap(g)}>
-                  {t.guest[GAP_LABEL_KEY[g]]} — {t.guest.sitterMissingComplete}
+                  {t.guest[GAP_LABEL_KEY[g]]} · {t.guest.sitterMissingComplete}
                 </button>
               ))}
             </Cluster>
@@ -696,7 +696,7 @@ function LinkRows() {
             <span className="meal-slots__name">
               <strong>
                 {kindLabel(l.kind)}
-                {l.label ? ` — ${l.label}` : ''}
+                {l.label ? ` · ${l.label}` : ''}
               </strong>
               <span className="mono meal-slots__label">
                 {' · '}
@@ -899,7 +899,7 @@ function CastTvSection({ help }: { help?: HelpMode | undefined }) {
   // link/QR for the TV to stash.
   async function mint(): Promise<{ token: string; hh: string }> {
     if (cfg.cred === 'display') {
-      const label = `${o18n.castDisplayLabel} — ${scene === 'ambient' ? o18n.castSceneAmbient : o18n.castSceneBoard}`
+      const label = `${o18n.castDisplayLabel} · ${scene === 'ambient' ? o18n.castSceneAmbient : o18n.castSceneBoard}`
       const res = await api<{ token: string; householdId: string; shortCode?: string }>('pair/devices', {
         method: 'POST',
         body: { mintDisplay: true, label, scene },

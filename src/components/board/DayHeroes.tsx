@@ -210,7 +210,7 @@ export function DayHeroes({
                 tabIndex: 0,
                 // A short name (review #34): left to its content, the card read « PHOTO DU
                 // JOUR NUAGEUX 3° 12h 8° 15h… ». What a tap does, then the weather itself.
-                'aria-label': `${t.board.sky.open} — ${t.weather[weather.bucket]}, ${weather.tempC}°`,
+                'aria-label': `${t.board.sky.open} · ${t.weather[weather.bucket]}, ${weather.tempC}°`,
                 title: t.board.sky.open,
                 onClick: onOpenSky,
                 onKeyDown: (e: KeyboardEvent) => {

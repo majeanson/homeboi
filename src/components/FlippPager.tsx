@@ -100,7 +100,7 @@ export function FlippPager({
         {/* `key` on the URL: a fresh frame per pick — swapping `src` on one frame
             pushes a history entry per item on some browsers, and Back would then walk
             the frame instead of leaving the till. */}
-        <iframe key={url} className="flipp-pager__frame" src={url} title={`${t.shop.showFlipp} — ${pick.deal.name}`} onLoad={() => setLoadedUrl(url)} />
+        <iframe key={url} className="flipp-pager__frame" src={url} title={`${t.shop.showFlipp} · ${pick.deal.name}`} onLoad={() => setLoadedUrl(url)} />
       </div>
       <Cluster className="flipp-pager__nav">
         <button type="button" className="btn flipp-pager__prev" onClick={() => onIndex(index - 1)} disabled={index === 0}>

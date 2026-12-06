@@ -271,7 +271,7 @@ function tripDateLabel(trip: SharedTrip, lang: 'fr' | 'en'): string {
   if (trip.start_at == null) return ''
   const a = cap(formatDayLong(trip.start_at, lang))
   if (trip.end_at == null || trip.end_at === trip.start_at) return a
-  return `${a} – ${cap(formatDayLong(trip.end_at, lang))}`
+  return `${a}–${cap(formatDayLong(trip.end_at, lang))}`
 }
 
 // The shared-trip meta edit: title / destination / dates / colour (no member chips —

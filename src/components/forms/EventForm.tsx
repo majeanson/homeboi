@@ -483,7 +483,7 @@ export function EventForm({
                       type="button"
                       className="tag"
                       onClick={() => setBringDraft((d) => d.filter((_, j) => j !== i))}
-                      aria-label={`${it} — ${t.common.delete}`}
+                      aria-label={`${it} · ${t.common.delete}`}
                     >
                       {it} <InlineIcon name="x-bold" size={11} />
                     </button>

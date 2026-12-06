@@ -25,16 +25,16 @@ export const BOARD_HELP = {
     // to it, and the cells can spell themselves out.
     point: 11,
     body: {
-      fr: 'Le mois : la vue d’ensemble. Touche une journée — elle reste à l’écran, et son ⋯ y ajoute un rendez-vous, une tâche, un repas ou une note.',
-      en: 'The month: the big picture. Tap a day — it stays on screen, and its ⋯ adds an event, a task, a meal or a note to it.',
+      fr: 'Le mois : la vue d’ensemble. Touche une journée. Elle reste à l’écran, et son ⋯ y ajoute un rendez-vous, une tâche, un repas ou une note.',
+      en: 'The month: the big picture. Tap a day. It stays on screen, and its ⋯ adds an event, a task, a meal or a note to it.',
     },
   },
   'view-annee': {
     card: 'board',
     point: 7,
     body: {
-      fr: 'L’année : l’horizon — fêtes, anniversaires, voyages, entretien. Touche un mois pour l’ouvrir.',
-      en: 'The year: the horizon — holidays, birthdays, trips, upkeep. Tap a month to open it.',
+      fr: 'L’année : l’horizon. Fêtes, anniversaires, voyages, entretien. Touche un mois pour l’ouvrir.',
+      en: 'The year: the horizon. Holidays, birthdays, trips, upkeep. Tap a month to open it.',
     },
   },
   'view-taches': {
@@ -60,8 +60,8 @@ export const BOARD_HELP = {
   departure: {
     card: 'board',
     body: {
-      fr: '« Avant de partir » : tes listes de départ du jour (à cocher, réutilisables d’un tap), le « à apporter » des activités, et la porte vers l’écran de départ complet — météo, horaire, tâches, l’auto.',
-      en: '“Before you go”: today’s leaving checklists (tickable, reusable in one tap), each activity’s “what to bring”, and the door to the full departure screen — weather, schedule, tasks, the car.',
+      fr: '« Avant de partir » : tes listes de départ du jour (à cocher, réutilisables d’un tap), le « à apporter » des activités, et la porte vers l’écran de départ complet. Météo, horaire, tâches, l’auto.',
+      en: '“Before you go”: today’s leaving checklists (tickable, reusable in one tap), each activity’s “what to bring”, and the door to the full departure screen. Weather, schedule, tasks, the car.',
     },
   },
   // « Le défi du jour » — the day-long family défi on the Habitudes card. Deep-links to
@@ -70,16 +70,16 @@ export const BOARD_HELP = {
     card: 'habits',
     point: 0,
     body: {
-      fr: 'Le défi du jour : un petit défi qui dure toute la journée (« porte du jaune »). Pige-en un — ou écris le tien —, essaie-le, puis chacun le coche quand il l’a tenu. Une invitation, jamais un devoir — rien n’est compté.',
-      en: 'Today’s challenge: a little challenge that lasts all day (“wear something yellow”). Draw one — or write your own — try it, then each person checks it off once they’ve done it. An invitation, never a duty — nothing is counted.',
+      fr: 'Le défi du jour : un petit défi qui dure toute la journée (« porte du jaune »). Pige-en un ou écris le tien, essaie-le, puis chacun le coche quand il l’a tenu. C’est une invitation. Rien n’est compté.',
+      en: 'Today’s challenge: a little challenge that lasts all day (“wear something yellow”). Draw one or write your own, try it, then each person checks it off once they’ve done it. It’s an invitation. Nothing is counted.',
     },
   },
   // « Mots » — the fridge card (one card since 0142). Deep-links to the `mots` guide.
   mots: {
     card: 'mots',
     body: {
-      fr: 'Mots : les papiers du frigo — écrits, vocaux, dessinés ou en photo. Un mot pour quelqu’un n’apparaît qu’à son visage et s’ouvre d’une tape; jamais de compte de non-lus.',
-      en: 'Messages: the papers on the fridge — typed, spoken, drawn or a photo. One for someone shows only on their face and opens with a tap; never an unread count.',
+      fr: 'Mots : les papiers du frigo. Écrits, vocaux, dessinés ou en photo. Un mot pour quelqu’un n’apparaît qu’à son visage et s’ouvre d’une tape; jamais de compte de non-lus.',
+      en: 'Messages: the papers on the fridge. Typed, spoken, drawn or a photo. One for someone shows only on their face and opens with a tap; never an unread count.',
     },
   },
   // The rest of the board's section cards — a one-line "what is this" each, deep-linking to
@@ -87,8 +87,8 @@ export const BOARD_HELP = {
   today: {
     card: 'board',
     body: {
-      fr: 'Aujourd’hui : l’agenda du jour — repas, événements. Les jours chargés, il se lit comme « le fil du jour » : rendez-vous et heures de travail placés dans l’ordre de l’heure, avec un repère « Maintenant ». « Demain » se range en dessous quand il y a quelque chose à préparer.',
-      en: 'Today: the day’s agenda — meals, events. On a busy day it reads as “the day’s timeline”: appointments and work hours placed in time order, with a “Now” marker. “Tomorrow” tucks in below when there’s something to prep.',
+      fr: 'Aujourd’hui : l’agenda du jour, repas, événements. Les jours chargés, il se lit comme « le fil du jour » : rendez-vous et heures de travail placés dans l’ordre de l’heure, avec un repère « Maintenant ». « Demain » se range en dessous quand il y a quelque chose à préparer.',
+      en: 'Today: the day’s agenda, meals, events. On a busy day it reads as “the day’s timeline”: appointments and work hours placed in time order, with a “Now” marker. “Tomorrow” tucks in below when there’s something to prep.',
     },
   },
   toFinish: {
@@ -114,8 +114,8 @@ export const BOARD_HELP = {
   greeting: {
     card: 'board',
     body: {
-      fr: 'La salutation s’ouvre : « Depuis ce matin » — ce que la maisonnée a ajouté aujourd’hui, visage par visage. Rien ne clignote; tu tires quand tu veux.',
-      en: 'The greeting opens: “Since this morning” — what the household added today, face by face. Nothing blinks; you pull when you want.',
+      fr: 'La salutation s’ouvre : « Depuis ce matin ». Ce que la maisonnée a ajouté aujourd’hui, visage par visage. Rien ne clignote; tu tires quand tu veux.',
+      en: 'The greeting opens: “Since this morning”. What the household added today, face by face. Nothing blinks; you pull when you want.',
     },
   },
   // The header magnifier (A-9 soft icon label — the icon stays wordless; armed
@@ -124,8 +124,8 @@ export const BOARD_HELP = {
     card: 'board',
     point: 4,
     body: {
-      fr: 'La loupe : une seule recherche pour tout — recettes, personnes, listes, rendez-vous… et le guide.',
-      en: 'The magnifier: one search for everything — recipes, people, lists, appointments… and the guide.',
+      fr: 'La loupe : une seule recherche pour tout. Recettes, personnes, listes, rendez-vous… et le guide.',
+      en: 'The magnifier: one search for everything. Recipes, people, lists, appointments… and the guide.',
     },
   },
   // One entry per card with no heading of its own to arm: an armed tap ANYWHERE on the card

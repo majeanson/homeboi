@@ -155,7 +155,7 @@ export function VoiturePage() {
   }
 
   // ── Parent: the week grid + fast per-day editor ────────────────────────────────
-  const weekLabel = `${formatDay(weekStart, lang)} – ${formatDay(addLocalDays(weekStart, 6), lang)}`
+  const weekLabel = `${formatDay(weekStart, lang)}–${formatDay(addLocalDays(weekStart, 6), lang)}`
   const membersOut = car?.membersOut ?? []
 
   return (

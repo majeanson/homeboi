@@ -25,8 +25,8 @@ export const FR = {
     title: 'Chercher partout',
     open: 'Chercher',
     placeholder: 'Recette, personne, rendez-vous…',
-    hint: 'Cherche dans tes recettes, ton cercle, tes animaux, tes rendez-vous, ta liste, tes routines et l’auto — et le guide d’aide — d’un seul endroit.',
-    noResults: 'Rien trouvé. Essaie un autre mot — une personne, une recette, un commerce…',
+    hint: 'Cherche dans tes recettes, ton cercle, tes animaux, tes rendez-vous, ta liste, tes routines et l’auto (et le guide d’aide) d’un seul endroit.',
+    noResults: 'Rien trouvé. Essaie un autre mot : une personne, une recette, un commerce…',
     searching: 'Recherche…',
     resultsCount: (n: number) => `${n} résultat${n > 1 ? 's' : ''}`,
     recipes: 'Recettes',
@@ -55,7 +55,7 @@ export const FR = {
     // #12 — ask the AI a question over your own data, from the search box.
     ask: 'Demander à l’IA',
     asking: 'Je réfléchis…',
-    askError: 'Je n’ai pas pu répondre — essaie les sections ci-dessous.',
+    askError: 'Je n’ai pas pu répondre. Essaie les sections ci-dessous.',
     askUnavailable: 'L’assistant n’est pas disponible pour l’instant.',
     notWhat: 'Pas ce que tu cherchais ?',
     guide: 'Voir le guide',
@@ -75,7 +75,7 @@ export const FR = {
   // a finger, period; never listens ambiently.
   ask: {
     title: 'Parle à la maison',
-    hint: 'Tiens le micro et pose ta question — « c’est quand le rendez-vous chez le dentiste ? », « c’est quoi le numéro du vétérinaire ? »',
+    hint: 'Tiens le micro et pose ta question : « c’est quand le rendez-vous chez le dentiste ? », « c’est quoi le numéro du vétérinaire ? »',
     talk: 'Poser une question',
     listening: 'Je t’écoute…',
     placeholder: 'Ou écris ta question…',
@@ -86,7 +86,7 @@ export const FR = {
     // something (write — the capture spine, moved here from the ＋ sheet).
     modeAsk: 'Demander',
     modeFile: 'Classer',
-    fileHint: 'Dis ou écris ce qu’il faut retenir — « souper spaghetti jeudi », « il manque du lait » — et la maison le classe à la bonne place.',
+    fileHint: 'Dis ou écris ce qu’il faut retenir (« souper spaghetti jeudi », « il manque du lait ») et la maison le classe à la bonne place.',
   },
   // #17 — departure mode (a leaving-the-house screen) + its board card (mig 0116:
   // the departure concept's home on the board — checklists + bring-lists + the door).
@@ -100,7 +100,7 @@ export const FR = {
     bring: 'À apporter',
     bringAdd: 'Ajouter à cocher',
     allDay: 'Toute la journée',
-    emptyLists: 'Aucune liste de départ pour aujourd’hui — pige-en une ci-dessous.',
+    emptyLists: 'Aucune liste de départ pour aujourd’hui. Pige-en une ci-dessous.',
     noEvents: 'Rien de prévu aujourd’hui.',
     // Header for free-typed departure items (not from a saved checklist) — grouped
     // under one heading on the departure card, day-pinned to today.
@@ -154,7 +154,7 @@ export const FR = {
     // avoid
     held: 'Tenu',
     slip: 'Petit écart',
-    slipped: 'Un petit écart — ça arrive.',
+    slipped: 'Un petit écart : ça arrive.',
     avoidHint: 'Tenu aujourd’hui ?',
     // cadence
     remainingWeek: (n: number) => (n === 1 ? 'Encore une fois cette semaine' : `Encore ${n} fois cette semaine`),
@@ -211,7 +211,7 @@ export const FR = {
     weekHint: 'Aucun jour fixe : elle attend que la semaine soit remplie.',
     // « Selon un horaire » est choisi, alors l’indice ne peut pas commencer par « Sans
     // horaire » ; et le sélecteur dit « Chaque jour » (everyDay), pas « Jamais ».
-    everyDayHint: 'Elle revient chaque jour — ou choisis d’autres jours ci-dessous.',
+    everyDayHint: 'Elle revient chaque jour, ou choisis d’autres jours ci-dessous.',
     everyDay: 'Chaque jour',
     weekTimesLabel: 'Combien de fois',
     weekTimesUnit: 'fois par semaine',
@@ -248,13 +248,13 @@ export const FR = {
     title: 'À régler',
     empty: 'Tout est sous contrôle.',
     more: (n: number) => `+ ${n} autre${n > 1 ? 's' : ''}`,
-    ride: (what: string) => `${what} — personne pour conduire`,
-    carClash: (what: string, who: string) => (who ? `${what} — l’auto est déjà prise (${who})` : `${what} — l’auto est déjà prise`),
+    ride: (what: string) => `${what} : personne pour conduire`,
+    carClash: (what: string, who: string) => (who ? `${what} : l’auto est déjà prise (${who})` : `${what} : l’auto est déjà prise`),
     dayWord: { today: 'd’aujourd’hui', tomorrow: 'de demain' },
     mealEmpty: (meal: string, when: string) => `${meal} ${when} à planifier`,
     mealLow: (meal: string, item: string) => `${meal} : il manque ${item}`,
-    birthday: (who: string) => `${who} — fête bientôt, aucune idée de cadeau`,
-    transferDue: (what: string) => `${what} — un virement à envoyer`,
+    birthday: (who: string) => `${who} : fête bientôt, aucune idée de cadeau`,
+    transferDue: (what: string) => `${what} : un virement à envoyer`,
     // Pas de nombre, pas de nom d'expéditeur : le scan n'envoie que l'existence
     // (NFR-CALM-1), et la carte de révision dit le reste une fois qu'on y est.
     mailPostbox: 'Un message reçu attend d’être classé',
@@ -320,29 +320,29 @@ export const FR = {
     ctaDemo: 'Essayer sans compte',
     // The one line that removes the hesitation before the demo: nothing to fill, and
     // it costs the visitor nothing — the same 24-hour truth the sandbox board tells.
-    demoHint: 'Sans inscription — une maisonnée d’essai, effacée après 24 heures.',
+    demoHint: 'Sans inscription : une maisonnée d’essai, effacée après 24 heures.',
     shotAlt: 'Le babillard sur une tablette : le souper de ce soir, les mots sur le frigo et l’agenda de la journée.',
     demoOpening: 'On prépare ta maisonnée d’essai…',
-    demoError: 'La démo n’est pas disponible pour le moment — réessaie tantôt.',
+    demoError: 'La démo n’est pas disponible pour le moment, réessaie tantôt.',
     login: 'Se connecter',
     // The richer "everything it does" showcase — themed cards, same taxonomy as
     // the in-app Guide. Each says what it does in concrete household terms.
     featHeading: 'Tout ce que ça fait',
     featSupper: 'Le souper & l’épicerie',
-    featSupperBody: 'Planifie les repas de la semaine — la liste d’épicerie se remplit toute seule. Recettes, rabais de circulaire, mode cuisson pas-à-pas.',
+    featSupperBody: 'Planifie les repas de la semaine : la liste d’épicerie se remplit toute seule. Recettes, rabais de circulaire, mode cuisson pas-à-pas.',
     featAgenda: 'L’agenda & les listes',
-    featAgendaBody: 'Rendez-vous, tâches, à-faire. Écris en mots normaux ou dicte — « dentiste pour Léa mardi 15h » se range au bon jour, au bon nom.',
+    featAgendaBody: 'Rendez-vous, tâches, à-faire. Écris en mots normaux ou dicte : « dentiste pour Léa mardi 15h » se range au bon jour, au bon nom.',
     featRoutines: 'Les routines des enfants',
-    featRoutinesBody: 'Des cartes en images lues à voix haute. Un pré-lecteur fait sa routine tout seul — sans points ni récompenses.',
+    featRoutinesBody: 'Des cartes en images lues à voix haute. Un pré-lecteur fait sa routine tout seul, sans points ni récompenses.',
     featCercle: 'Le cercle',
-    featCercleBody: 'La famille et les amis : photos, anniversaires, qui est lié à qui — et même un « qui est-ce ? » pour les petits.',
+    featCercleBody: 'La famille et les amis : photos, anniversaires, qui est lié à qui, et même un « qui est-ce ? » pour les petits.',
     featTablet: 'Pensée pour la tablette',
     featTabletBody: 'Vue parent ou vue enfant, mode veille horloge et photos, et tout marche même hors-ligne.',
     promiseHeading: 'Notre promesse',
     promise1: 'Pas de points, pas de notifications, pas de fil sans fin.',
     promise2: 'Les listes se vident et restent vides.',
     promise3: 'Fait pour qu’un enfant de trois ans l’utilise tout seul.',
-    promise4: 'Rien à entretenir — ça t’aide à sortir, pas à rester collé.',
+    promise4: 'Rien à entretenir : ça t’aide à sortir, pas à rester collé.',
     privacyLine: 'Ce que ta famille planifie reste chez vous. Pas de pub, pas de revente.',
     privacyDoc: 'Confidentialité',
     termsDoc: 'Conditions',
@@ -397,10 +397,10 @@ export const FR = {
   },
   claim: {
     bannerTitle: 'C’est ta maisonnée d’essai',
-    bannerHint: 'Tout ce que tu essaies ici s’efface après 24 heures. Garde-la, pis tout reste en place — pour vrai.',
+    bannerHint: 'Tout ce que tu essaies ici s’efface après 24 heures. Garde-la, pis tout reste en place, pour vrai.',
     bannerCta: 'Garder ma maisonnée',
     title: 'Garder ma maisonnée',
-    lead: 'Un courriel, un mot de passe — pis tout ce que tu as essayé reste en place.',
+    lead: 'Un courriel, un mot de passe. Pis tout ce que tu as essayé reste en place.',
     nameHint: 'Laisse vide pour garder le nom actuel.',
     confirm: 'Confirme le mot de passe',
     submit: 'Garder ma maisonnée',
@@ -410,7 +410,7 @@ export const FR = {
     badInvite: 'Code d’invitation invalide.',
     tooMany: 'Trop d’essais. Réessaie dans une minute.',
     error: 'Impossible de garder la maisonnée. Réessaie.',
-    nextStep: 'Ta maisonnée d’essai devient la tienne — rien ne s’efface.',
+    nextStep: 'Ta maisonnée d’essai devient la tienne. Rien ne s’efface.',
   },
   // Découvrir's calm discovery cards (bmad/08 B-11 + B-14).
   discover: {
@@ -422,12 +422,12 @@ export const FR = {
     title: 'On installe ça comment ?',
     lead: 'Commence par ton appareil pour créer ta maisonnée. La tablette du mur, c’est la deuxième étape.',
     mobile: {
-      step: 'Étape 1 — commence ici',
+      step: 'Étape 1 : commence ici',
       title: 'Mon appareil',
       body: 'Mon téléphone, à moi. On crée ta maisonnée, on se connecte, pis on planifie d’ici.',
     },
     kiosk: {
-      step: 'Étape 2 — une fois ton compte prêt',
+      step: 'Étape 2 : une fois ton compte prêt',
       title: 'Tablette au mur',
       body: 'Toujours allumée, à la vue de tous. Tu l’approuves depuis ton téléphone (un code à 6 chiffres), une seule fois.',
     },
@@ -448,11 +448,11 @@ export const FR = {
     listening: 'J’écoute…',
     routed: 'Ajouté :',
     types: { event: 'Rendez-vous', task: 'Tâche', 'list-item': 'Liste', 'pantry-low': 'Manque', meal: 'Souper', leftover: 'Restants', note: 'Note' },
-    degraded: 'L’IA ne répond pas — choisis le type toi-même.',
+    degraded: 'L’IA ne répond pas : choisis le type toi-même.',
     failed: 'La capture n’a pas fonctionné. Ton texte est gardé, réessaie.',
     // A-2 (bmad/10): offline (or a transport hiccup), the raw text is queued and
     // replayed once reconnected — no round-trip, no lost tap.
-    queued: 'Hors ligne — c’est gardé. Ça sera classé à la reconnexion.',
+    queued: 'Hors ligne : c’est gardé. Ça sera classé à la reconnexion.',
     // The quiet "correction" toggle after a successful route — hides the re-file
     // tiles behind one tap so the happy path stays just the confirmation line.
     correct: 'Corriger',
@@ -471,8 +471,8 @@ export const FR = {
         checks ? `${checks} coché${checks > 1 ? 's' : ''}` : '',
       ]
         .filter(Boolean)
-        .join(', ')} — rien n’est retiré.`,
-    flippImportNothing: 'Rien de nouveau depuis Flipp — ta liste a déjà tout ça.',
+        .join(', ')}. Rien n’est retiré.`,
+    flippImportNothing: 'Rien de nouveau depuis Flipp. Ta liste a déjà tout ça.',
     flippImportGo: 'Rapporter',
     flippImported: (n: number) => `Rapporté de Flipp : ${n} changement${n > 1 ? 's' : ''} sur ta liste.`,
     addPlaceholder: 'Ajouter à la liste… (ex. lait)',
@@ -490,7 +490,7 @@ export const FR = {
     dealLabel: 'Aubaine',
     // Le ⚙ SIMPLE ↔ AVANCÉ (lib/listeMode). Même formulation que « Les notes » :
     // le nom dit vers quoi va la PROCHAINE touche, jamais l'état courant.
-    modeToSimple: 'Mode simple — juste la photo, le nom et la coche',
+    modeToSimple: 'Mode simple : juste la photo, le nom et la coche',
     clearChecked: 'Vider les cochés',
     // Sort toggle: keep the hand-dragged order, or auto-group by store aisle.
     sortMine: 'Mon ordre',
@@ -506,7 +506,7 @@ export const FR = {
     aisleTags: 'Afficher l’allée de chaque article',
     // Per-item aisle override (edit sheet): pick the aisle, or leave it automatic.
     aisleLabel: 'Allée',
-    aisleHint: 'Range cet article dans la bonne allée — gardé pour la prochaine fois.',
+    aisleHint: 'Range cet article dans la bonne allée. Gardé pour la prochaine fois.',
     aisleAuto: 'Automatique',
     // « Pas pressé » (edit scene + row tag): un article qu’on prend seulement si une
     // belle aubaine passe. Un seul interrupteur, éteint par défaut — une commission
@@ -514,13 +514,13 @@ export const FR = {
     rushNone: 'Pas pressé',
     // The ⠿ grip's accessible name: it drags AND (focused) répond aux flèches —
     // the keyboard mirror of the drag (PARITY.md ¹³), so the label names both.
-    reorderHint: 'Réordonner — glisse, ou ↑/↓ au clavier',
+    reorderHint: 'Réordonner : glisse, ou ↑/↓ au clavier',
     rushHint:
       'Se lit en gris et descend au bas de la liste : on le prend si une aubaine passe, sinon on l’oublie.',
     // Voice add (continuous): hint while listening + why nothing landed on error.
     // Saying items with « et » between them helps the recognizer separate + spell
     // them (a flowing phrase, not isolated words) — e.g. « lait et patate et guimauve ».
-    voiceHint: 'Dis-les avec « et » — ex. « lait et patate et guimauve ». Touche 🎤 pour arrêter.',
+    voiceHint: 'Dis-les avec « et », ex. « lait et patate et guimauve ». Touche 🎤 pour arrêter.',
     voiceDenied: 'Micro bloqué. Quand l’appareil demande la permission du micro, réponds « Autoriser ».',
     // iOS ne laisse pas la page redemander — il faut passer par les réglages.
     voiceDeniedIos: 'Micro bloqué. Ouvre Réglages → Safari → Microphone pour réautoriser.',
@@ -577,7 +577,7 @@ export const FR = {
     micDenied: 'Micro bloqué. Quand l’appareil demande la permission du micro, réponds « Autoriser ».',
     // Shared by every media composer: the blob didn't land (a non-503 failure —
     // 503 hides the controls instead). The note/recipe text path still works.
-    uploadFailed: 'Le fichier n’a pas pu être envoyé — réessaie.',
+    uploadFailed: 'Le fichier n’a pas pu être envoyé, réessaie.',
     // The ONE attach affordance inside a field box (useMemoAttach). A mémo is
     // joined TO what you wrote — it never replaces it.
     attach: 'Joindre',
@@ -680,9 +680,9 @@ export const FR = {
     editChoiceModify: 'Modifier l’original',
     editChoiceModifyHint: 'Change ce dessin-ci.',
     editChoiceCopy: 'En faire une copie',
-    editChoiceCopyHint: 'Une copie identique à retoucher — l’original reste.',
+    editChoiceCopyHint: 'Une copie identique à retoucher, l’original reste.',
     editChoiceTrace: 'Calquer',
-    editChoiceTraceHint: 'L’original en filigrane pour redessiner par-dessus — l’original reste.',
+    editChoiceTraceHint: 'L’original en filigrane pour redessiner par-dessus, l’original reste.',
     // La photo jointe : une pic prise vite, mise sur le babillard — puis gardée.
     // « Photo » attache la photo telle quelle (un geste); pour dessiner par-dessus,
     // l'outil 🖼 du pad la charge en filigrane.
@@ -763,7 +763,7 @@ export const FR = {
     turn: 'C’est le tour de',
     done: 'Fait',
     help: 'Aider',
-    offline: 'Hors ligne — voici la dernière version reçue',
+    offline: 'Hors ligne : voici la dernière version reçue',
     allDay: 'Toute la journée',
     birthday: 'Anniversaire',
     // A-2 (bmad/09) — les fêtes dérivées: the calm announce tag on a fête line.
@@ -825,12 +825,12 @@ export const FR = {
     allClearMoods: {
       morning: 'La matinée est à vous.',
       afternoon: 'L’après-midi file tout en douceur.',
-      evening: 'La soirée est tranquille — soufflez un peu.',
+      evening: 'La soirée est tranquille, soufflez un peu.',
       cloud: 'Ciel gris, agenda léger.',
       fog: 'Brume dehors, rien à l’horaire.',
       rain: 'Belle journée pour rester au chaud.',
       snow: 'Ça neige dehors, tout est calme dedans.',
-      storm: 'Ça brasse dehors — ici, c’est tranquille.',
+      storm: 'Ça brasse dehors : ici, c’est tranquille.',
     },
     tomorrowClear: 'Rien de prévu demain.',
     // D-17 « La rentrée » — the school/congé qualifier line, silent almost every
@@ -929,7 +929,7 @@ export const FR = {
       // D-17 « La rentrée » — the school-year bounds (rentrée, dernier jour, relâches).
       ecole: 'Année scolaire',
     },
-    empty: 'L’horizon est libre — les fêtes s’annonceront toutes seules.',
+    empty: 'L’horizon est libre : les fêtes s’annonceront toutes seules.',
   },
   // Card names for « Disposition du babillard » (Réglages ▸ Le babillard ▸ Disposition) — show/hide +
   // reorder the Grille cards per device.
@@ -1027,7 +1027,7 @@ export const FR = {
     everyone: 'Maisonnée',
     forWhom: 'Pour qui',
     addInfo: 'Noter une info…',
-    addInfoIn: (cat: string) => `Noter une info — ${cat}…`,
+    addInfoIn: (cat: string) => `Noter une info : ${cat}…`,
     allCatsHint: 'Toutes les notes. Choisis une catégorie pour en ajouter une.',
     noInfo: 'Rien noté ici pour l’instant.',
     infoRemoved: 'Info retirée',
@@ -1041,7 +1041,7 @@ export const FR = {
     addToShared: 'Ajouter à la liste partagée…',
     addToBag: (name: string) => `Ajouter à la valise de ${name}…`,
     markPacked: 'Marquer comme emballé',
-    packed: (item: string) => `${item} — emballé`,
+    packed: (item: string) => `${item} : emballé`,
     bagEmpty: 'Tout est emballé. Bon voyage !',
     // documents
     addDocument: 'Ajouter un document',
@@ -1077,13 +1077,13 @@ export const FR = {
     albumWho: 'On y était',
     albumPhotos: 'Les photos',
     albumNotes: 'Les notes gardées',
-    albumEmpty: 'Rien n’a été noté pendant ce voyage — il vit dans vos têtes.',
+    albumEmpty: 'Rien n’a été noté pendant ce voyage. Il vit dans vos têtes.',
   },
   // « Les carnets » — les choses dont on prend soin (maison, auto… et le chauffe-eau
   // à l’intérieur d’une maison), chacune avec son carnet d’entretien.
   carnets: {
     title: 'Les carnets',
-    hint: 'La maison, l’auto, leurs choses — leur entretien et leur histoire.',
+    hint: 'La maison, l’auto, leurs choses. Leur entretien et leur histoire.',
     empty: 'Aucun carnet pour l’instant. Ajoute la maison ou l’auto.',
     add: 'Ajouter un carnet',
     edit: 'Modifier le carnet',
@@ -1114,7 +1114,7 @@ export const FR = {
     addPhoto: 'Photo',
     uploading: 'Envoi…',
     linkCar: 'Lier à une auto',
-    noCarLink: '— aucune',
+    noCarLink: 'aucune',
     viewSchedule: 'Voir l’horaire',
     childCount: (n: number) => `${n} chose${n > 1 ? 's' : ''}`,
     toWatch: 'À surveiller bientôt',
@@ -1124,7 +1124,7 @@ export const FR = {
     segSurveiller: 'À surveiller',
     segCarnet: 'Le carnet',
     breadcrumb: 'Où on est',
-    allGood: 'Rien à surveiller — tout va bien.',
+    allGood: 'Rien à surveiller : tout va bien.',
     longJeu: 'À long terme',
     overdue: 'À prévoir bientôt',
     replaceAround: (year: number) => `À prévoir vers ${year}`,
@@ -1197,10 +1197,10 @@ export const FR = {
     tip: {
       umbrella: 'Apporte un parapluie ☂️',
       snow: 'Habille-toi chaud, ça neige ❄️',
-      storm: 'Orage en vue — reste au chaud ⛈️',
-      bundle: 'Gros froid — emmitoufle-toi 🧣',
+      storm: 'Orage en vue : reste au chaud ⛈️',
+      bundle: 'Gros froid : emmitoufle-toi 🧣',
       coat: 'Mets un manteau 🧥',
-      hydrate: 'Il fait chaud — bois de l’eau 💧',
+      hydrate: 'Il fait chaud : bois de l’eau 💧',
     },
   },
   recur: { repeat: 'Répéter', none: 'Jamais', daily: 'Chaque jour', weekly: 'Chaque semaine', monthly: 'Chaque mois', yearly: 'Chaque année', every: { daily: 'tous les', weekly: 'toutes les', monthly: 'tous les', yearly: 'tous les' }, unit: { daily: 'jour', weekly: 'semaine', monthly: 'mois', yearly: 'an' }, unitPlural: { daily: 'jours', weekly: 'semaines', monthly: 'mois', yearly: 'ans' }, weekdayShort: ['D', 'L', 'Ma', 'Me', 'J', 'V', 'S'] },
@@ -1219,9 +1219,9 @@ export const FR = {
     conflictShort: 'auto prise',
     // /voiture week scene
     weekTitle: 'L’auto cette semaine',
-    weekHint: 'Touche un jour pour dire qui a l’auto — l’horaire le remplit déjà tout seul.',
+    weekHint: 'Touche un jour pour dire qui a l’auto. L’horaire le remplit déjà tout seul.',
     freeAllDay: 'Libre toute la journée',
-    freeRestOfDay: 'Libre — le reste de la journée',
+    freeRestOfDay: 'Libre : le reste de la journée',
     staysHome: 'Reste à la maison',
     whoHasCar: 'Qui a l’auto ?',
     copyLastWeek: '← Copier la semaine passée',
@@ -1248,7 +1248,7 @@ export const FR = {
     // link, a bookmark from last week. Says the ordinary cause out loud rather
     // than dropping you on La cuisine with no explanation.
     recipeGone: 'Cette recette n’existe plus.',
-    cookGone: 'Cette recette n’existe plus — rien à cuisiner ici.',
+    cookGone: 'Cette recette n’existe plus : rien à cuisiner ici.',
     multiCookGone: 'Il n’y a plus deux recettes à cuisiner ensemble ce jour-là.',
     dayGone: 'Ce jour-là n’est plus au menu.',
     week: 'La semaine',
@@ -1263,7 +1263,7 @@ export const FR = {
     tabPantry: 'Garde-manger',
     tabRecipes: 'Recettes',
     tabHistory: 'Historique',
-    historyEmpty: 'Aucun repas passé encore — le plan d’aujourd’hui deviendra l’historique de demain.',
+    historyEmpty: 'Aucun repas passé encore : le plan d’aujourd’hui deviendra l’historique de demain.',
     historyMore: 'Repas plus anciens',
     historyEnd: 'Le tout début de vos repas.',
     planAgain: 'Remettre au menu',
@@ -1285,7 +1285,7 @@ export const FR = {
     suggest: 'Qu’est-ce qu’on mange ?',
     low: 'À racheter',
     lowAdd: 'Ajouter un aliment',
-    lowEmpty: 'Rien ne manque pour l’instant. Quand un produit achève, note-le ici — il ira sur la liste.',
+    lowEmpty: 'Rien ne manque pour l’instant. Quand un produit achève, note-le ici. Il ira sur la liste.',
     addToList: '→ ajouter à la liste',
     setMeal: 'Mettre',
     clearMeal: 'Retirer le repas',
@@ -1328,15 +1328,15 @@ export const FR = {
       cook: 'Cuisiner',
       backToIdeas: 'Retour aux idées',
       aiOff: 'IA indisponible ici.',
-      failed: 'Ça n’a pas marché — réessaie.',
+      failed: 'Ça n’a pas marché, réessaie.',
       retry: 'Réessayer',
-      thinEmpty: 'Pas assez de détails — garde-la et complète-la.',
+      thinEmpty: 'Pas assez de détails : garde-la et complète-la.',
       tag: 'Vide-frigo',
     },
     ideas: 'Idées de repas',
     // The grid opener beside the inline pool: the drawer holds the OTHER sources.
     ideasMore: 'Plus d’idées',
-    ideasHint: 'Une liste d’idées à garder — place-les sur un jour quand tu veux.',
+    ideasHint: 'Une liste d’idées à garder. Place-les sur un jour quand tu veux.',
     ideasEmpty: 'Pas encore d’idées. Ajoute-en une.',
     // « À placer » (mig 0155) — the week grid's first card: the week's meals with no day yet.
     unplaced: 'À placer',
@@ -1350,25 +1350,25 @@ export const FR = {
     removeIdea: 'Retirer l’idée',
     shopWeek: 'Magasiner la semaine',
     shopWeekQ: 'Pour les soupers planifiés :',
-    shopWeekHint: 'Coche ce que tu veux ajouter — rien n’est coché au départ.',
+    shopWeekHint: 'Coche ce que tu veux ajouter. Rien n’est coché au départ.',
     shopWeekAdd: 'Ajouter à la liste',
     shopWeekAddN: (n: number) => `Ajouter à la liste (${n})`,
     shopWeekAll: 'Tout cocher',
     shopWeekNone: 'Tout décocher',
-    shopWeekEmpty: 'Rien à ajouter — déjà sur la liste.',
+    shopWeekEmpty: 'Rien à ajouter : déjà sur la liste.',
     // Pourquoi la tuile « Magasiner » est grisée (aucun repas planifié ne pointe
     // vers une recette) — visible sur la tuile même, pas juste en infobulle.
     shopWeekWhy: 'Planifie une recette pour magasiner la semaine',
     useSoon: 'À utiliser bientôt',
     useSoonAdd: 'Ajouter un aliment à finir',
-    useSoonEmpty: 'Rien à finir pour l’instant. Note ce qui achève — « la crème » — et la cuisine proposera quoi en faire.',
+    useSoonEmpty: 'Rien à finir pour l’instant. Note ce qui achève (« la crème ») et la cuisine proposera quoi en faire.',
     useSoonCheck: 'Marquer comme utilisé',
     reserveCheck: 'Marquer comme utilisé ou jeté',
     // La réserve — le rappel des aliments « cachés » au congélateur / au fond du
     // garde-manger, regroupés par emplacement de rangement.
     reserve: 'La réserve',
     reserveAdd: 'Ajouter à la réserve',
-    reserveEmpty: 'Rien dans la réserve. Note ce qui dort au congélateur ou au fond du garde-manger — « sauce à spag » — pour ne pas le racheter.',
+    reserveEmpty: 'Rien dans la réserve. Note ce qui dort au congélateur ou au fond du garde-manger (« sauce à spag ») pour ne pas le racheter.',
     reserveWhere: 'Où ?',
     reserveOther: 'Autres',
     reserveDefaultPantry: 'Garde-manger',
@@ -1392,8 +1392,8 @@ export const FR = {
       chipAi: 'IA',
       chipKid: 'Proposé par',
       chipPast: 'Déjà mangé',
-      emptyFavorites: 'Pas encore de coups de cœur. Touche le ❤ sur une recette — elle apparaîtra ici pour un souper vite choisi.',
-      emptyPast: 'Rien encore — planifie des repas et tes valeurs sûres apparaîtront ici.',
+      emptyFavorites: 'Pas encore de coups de cœur. Touche le ❤ sur une recette. Elle apparaîtra ici pour un souper vite choisi.',
+      emptyPast: 'Rien encore : planifie des repas et tes valeurs sûres apparaîtront ici.',
       lastServedOn: (day: string) => `dernière fois : ${day}`,
       emptyAi: 'Touche pour demander des idées.',
       emptyKid: 'Aucune suggestion d’un enfant pour l’instant.',
@@ -1443,7 +1443,7 @@ export const FR = {
     // happening NOW, from the time spent; the server does it all in one request.
     stageLinkFetch: 'Je vais chercher la page…',
     stageLinkRead: 'Je lis la recette…',
-    stageLinkSlow: 'Le site est lent — j’essaie une autre porte…',
+    stageLinkSlow: 'Le site est lent. J’essaie une autre porte…',
     stagePaste: 'J’organise le texte…',
     stagePasteAi: 'L’IA choisit les lignes…',
     stageBookmark: 'Je lis la page envoyée par ton signet…',
@@ -1454,34 +1454,34 @@ export const FR = {
     detailsServings: (n: string, unit: string) => `${n} ${unit || (n === '1' ? 'portion' : 'portions')}`,
     detailsTags: (n: number) => `${n} étiquette${n > 1 ? 's' : ''}`,
     detailsPhoto: 'photo',
-    readFail: 'Texte illisible — remplis à la main.',
+    readFail: 'Texte illisible : remplis à la main.',
     readHint: 'Recette en ligne ? Le lien donne une copie parfaite.',
     readTipsLabel: 'Bien photographier une page',
     // Les quatre choses qui décident la lecture (mesurées sur le corpus photo) — pas de
     // gros plans : un rognage de colonne a fait PIRE que la page entière.
     readTips: [
-      'Une page à la fois, à plat, toute la page dans le cadre — sans la page d’à côté.',
+      'Une page à la fois, à plat, toute la page dans le cadre. Sans la page d’à côté.',
       'Pas de main ni d’ombre sur le texte.',
-      'Deux pages ? Deux photos — le livre les recolle.',
+      'Deux pages ? Deux photos : le livre les recolle.',
       'Pas besoin de gros plans : une page nette suffit.',
     ],
-    photoTooBig: 'Photo trop lourde — essaie une capture d’écran ou une photo plus petite.',
+    photoTooBig: 'Photo trop lourde : essaie une capture d’écran ou une photo plus petite.',
     // What the photo looked like before any reader ran (lib/photoCheck) — said at once,
     // and again under the verify panel.
-    photoWarnNotice: (what: string) => `Photo : ${what}. La lecture continue — reprends-la si tu peux.`,
+    photoWarnNotice: (what: string) => `Photo : ${what}. La lecture continue. Reprends-la si tu peux.`,
     photoWarnBlur: 'floue',
     photoWarnShadow: 'une ombre couvre le texte',
-    photoWarnEdge: 'quelque chose dépasse du cadre — recadre sur la page',
+    photoWarnEdge: 'quelque chose dépasse du cadre. Recadre sur la page',
     // A model tried and not answering — never silent.
     readerFallback: (model: string) => `Lecteur de secours : ${model}`,
-    structuringFallback: 'L’IA n’a pas organisé ce texte — lecture de forme seulement',
-    weakRead: 'Lecture de secours sans IA — des lignes peuvent être fausses ou manquer.',
+    structuringFallback: 'L’IA n’a pas organisé ce texte. Lecture de forme seulement',
+    weakRead: 'Lecture de secours sans IA : des lignes peuvent être fausses ou manquer.',
     aiReasonBudget: 'budget IA du jour de la maisonnée atteint',
     aiReasonQuota: 'quota IA gratuit du jour épuisé (tout le service)',
     aiReasonError: 'erreur du modèle',
     aiReasonEmpty: 'n’a rien lu',
     aiReasonBlind: 'n’a pas vu l’image',
-    columnsNudge: 'Page en colonnes ? Vérifie le bas de chaque colonne — c’est là qu’une étape peut manquer.',
+    columnsNudge: 'Page en colonnes ? Vérifie le bas de chaque colonne. C’est là qu’une étape peut manquer.',
     // Verify-against-the-photo panel
     reviewTitle: 'Vérifier la lecture',
     reviewHint: 'Compare avec la photo. Les nombres et les mots incertains sont surlignés.',
@@ -1489,24 +1489,24 @@ export const FR = {
     reviewConfirm: 'à vérifier',
     // Le chip se touche : vu sur la photo, c'est bon → « vérifié » (et retour).
     reviewVerified: 'vérifié',
-    reviewVerifiedTip: 'Marqué vérifié — touche pour revenir.',
+    reviewVerifiedTip: 'Marqué vérifié : touche pour revenir.',
     reviewCheckNumber: 'Vérifie ce nombre (ex. ¾ et non ¼).',
     reviewCheckMismatch: 'Les deux mesures ne concordent pas (ex. 1,25 ml = ¼ c. à thé). Vérifie sur la photo.',
-    reviewCheckWord: 'Mot lu avec hésitation — vérifie-le.',
+    reviewCheckWord: 'Mot lu avec hésitation : vérifie-le.',
     reviewNone: 'Rien lu ici.',
     reviewPhotoAlt: 'La photo lue',
     reviewRetake: 'Annuler',
     reviewConfirmBtn: 'C’est bon',
     reviewSaving: 'Un instant…',
     // L'audit avant la fiche (functions/_lib/recipeAudit) : ce qu'une lecture a pu manquer.
-    reviewCheckAudit: 'La relecture signale cette ligne — vérifie-la.',
+    reviewCheckAudit: 'La relecture signale cette ligne. Vérifie-la.',
     auditStepCount: (s: string) => `La page compte plus d’étapes (${s}).`,
-    auditStepGap: (n: string) => `La numérotation de la page saute l’étape ${n} — une ligne a pu être perdue.`,
+    auditStepGap: (n: string) => `La numérotation de la page saute l’étape ${n} : une ligne a pu être perdue.`,
     auditMissing: (l: string) => `« ${l} » est dans les étapes, pas dans les ingrédients.`,
     auditTitle: 'Le titre ressemble à une étiquette du site.',
     auditDup: 'Une étape revient deux fois.',
-    auditNoSteps: 'Aucune étape trouvée sur cette page — à vérifier.',
-    auditNoIngredients: 'Aucun ingrédient trouvé sur cette page — à vérifier.',
+    auditNoSteps: 'Aucune étape trouvée sur cette page, à vérifier.',
+    auditNoIngredients: 'Aucun ingrédient trouvé sur cette page, à vérifier.',
     auditEmpty: 'Une partie n’a aucune ligne.',
     auditNoQty: 'La plupart des ingrédients n’ont pas de quantité.',
     // The « Rapport » tab: what read the photo, what organized the text, what was
@@ -1525,16 +1525,16 @@ export const FR = {
     // The grocery checklist's tag on an optional ingredient (it sits last).
     optionalTag: 'facultatif',
     reportReader: 'Lecture de la photo',
-    reportReaderDevice: 'Sur l’appareil (Tesseract) — rien n’a quitté la maison',
+    reportReaderDevice: 'Sur l’appareil (Tesseract) : rien n’a quitté la maison',
     reportReaderCloud: 'Haute précision (nuage)',
-    reportReaderVision: 'Modèle de vision (IA générative) — relis attentivement',
+    reportReaderVision: 'Modèle de vision (IA générative), relis attentivement',
     reportReaderNone: 'Aucune lecture n’a abouti',
     reportConfidence: 'confiance',
     reportPages: (n: number) => (n === 1 ? '1 photo' : `${n} photos`),
-    reportColumns: 'Colonnes détectées — relues séparément',
+    reportColumns: 'Colonnes détectées : relues séparément',
     reportStructuring: 'Organisation du texte',
-    reportStructHeadings: 'Sans IA — les titres de sections ont suffi',
-    reportStructAi: 'L’IA a choisi les lignes — les mots restent ceux de la source',
+    reportStructHeadings: 'Sans IA : les titres de sections ont suffi',
+    reportStructAi: 'L’IA a choisi les lignes : les mots restent ceux de la source',
     reportStructHeuristic: 'Heuristique, sans IA (au mieux)',
     reportStructVision: 'Le modèle de vision a lu et organisé d’un coup',
     reportModel: 'Modèle',
@@ -1544,7 +1544,7 @@ export const FR = {
     reportAudit: 'Relecture automatique',
     reportAuditNone: 'Rien à signaler',
     reportAttempts: 'Modèles qui n’ont pas répondu',
-    reportAttemptsNone: 'Aucun — le premier lecteur a répondu',
+    reportAttemptsNone: 'Aucun : le premier lecteur a répondu',
     reportPhoto: 'La photo',
     reportPhotoNone: 'Nette, sans ombre, bien cadrée',
     reportPhotoPage: (n: number) => `photo ${n}`,
@@ -1554,18 +1554,18 @@ export const FR = {
     reportTimingRead: 'lecture',
     reportTimingStructure: 'mise en ordre',
     reportShakyNone: 'Aucun',
-    reportShakyCount: (n: number) => (n === 1 ? '1 mot — surligné dans « Vérifier »' : `${n} mots — surlignés dans « Vérifier »`),
+    reportShakyCount: (n: number) => (n === 1 ? '1 mot : surligné dans « Vérifier »' : `${n} mots : surlignés dans « Vérifier »`),
     readFailEngine: 'Le lecteur n’a pas pu se charger (connexion ?). Réessaie, ou colle le texte.',
     // Every reader was tried and the day's AI allowance is spent — say THAT, not « connexion ».
-    readFailBudget: 'Le budget IA du jour de la maisonnée est atteint — il revient à minuit. Colle le texte en attendant.',
-    readFailQuota: (at: string) => `Le quota IA gratuit du jour est épuisé pour tout le service — il revient vers ${at}. Colle le texte en attendant.`,
+    readFailBudget: 'Le budget IA du jour de la maisonnée est atteint. Il revient à minuit. Colle le texte en attendant.',
+    readFailQuota: (at: string) => `Le quota IA gratuit du jour est épuisé pour tout le service. Il revient vers ${at}. Colle le texte en attendant.`,
     import: 'Importer un lien',
     importTitle: 'Importer une recette',
     importUrl: 'Coller un lien de recette',
     importPaste: 'Ou coller le texte d’une recette',
     importBtn: 'Importer',
     importing: 'Importation…',
-    importFail: 'Rien trouvé — essaie de coller le texte.',
+    importFail: 'Rien trouvé : essaie de coller le texte.',
     importBlocked: 'Ce site bloque l’importation. Copie le texte de la recette et colle-le ici.',
     // …ou la porte qui marche toujours : le navigateur de la personne (lib/recipeBookmarklet).
     importBlockedBookmarklet: 'Ou installe le signet « Envoyer à Babillard ».',
@@ -1604,10 +1604,10 @@ export const FR = {
     importDuplicateOpen: 'Ouvrir',
     importCandidates: (n: number) => `Cette page a ${n} recettes :`,
     // Which road read the page — one calm line under « Remplir vite » after an import.
-    importViaSite: 'Lu dans les données du site — sans IA.',
-    importViaHeadings: 'Lu dans le texte de la page — sans IA.',
-    importViaHeuristic: 'Lu au mieux, sans IA — relis les étapes.',
-    importViaAi: 'Organisé par l’IA — vérifié.',
+    importViaSite: 'Lu dans les données du site, sans IA.',
+    importViaHeadings: 'Lu dans le texte de la page, sans IA.',
+    importViaHeuristic: 'Lu au mieux, sans IA. Relis les étapes.',
+    importViaAi: 'Organisé par l’IA : vérifié.',
     importHint: 'Guider l’IA (facultatif)',
     importHintPlaceholder: 'ex. : c’est la 2e recette de la page',
     importHintNote: 'Sert quand l’IA doit organiser la page.',
@@ -1615,7 +1615,7 @@ export const FR = {
     reviewSourceText: 'Texte de la page',
     reportReaderPage: 'Lien ou texte collé',
     reviewHintText: 'Compare avec le texte de la page, puis confirme.',
-    reportStructSite: 'Données du site — sans IA',
+    reportStructSite: 'Données du site : sans IA',
     photo: 'Photo',
     addPhoto: 'Photo du plat',
     changePhoto: 'Changer la photo',
@@ -1646,7 +1646,7 @@ export const FR = {
     count: (n: number) => `${n} ingrédient${n > 1 ? 's' : ''}`,
     save: 'Enregistrer la recette',
     search: 'Chercher une recette…',
-    aiOff: 'IA indisponible — remplis à la main.',
+    aiOff: 'IA indisponible : remplis à la main.',
     servingsN: (n: number) => `${n} portion${n > 1 ? 's' : ''}`,
     scaleLess: 'Moins de portions',
     scaleMore: 'Plus de portions',
@@ -1693,10 +1693,10 @@ export const FR = {
     allTag: 'Toutes',
     hearMeasure: (m: string) => `Écouter : ${m}`,
     readStep: 'Touche pour réécouter l’étape',
-    autoReadOn: 'Lecture auto activée — touche pour couper',
-    autoReadOff: 'Lecture auto coupée — touche pour activer',
-    voiceCookOn: 'J’écoute — touche pour arrêter',
-    voiceCookOff: 'Mains libres — touche pour parler',
+    autoReadOn: 'Lecture auto activée : touche pour couper',
+    autoReadOff: 'Lecture auto coupée : touche pour activer',
+    voiceCookOn: 'J’écoute : touche pour arrêter',
+    voiceCookOff: 'Mains libres : touche pour parler',
     voiceCookHint: 'Dis « suivant », « retour », « répète » ou « minuteur ».',
     batch: 'Quantité',
     gathered: 'Pris ✓',
@@ -1719,8 +1719,8 @@ export const FR = {
     cookView: { full: 'Recette', split: 'Côte à côte', step: 'Focus' },
     cookDensityLabel: 'Taille du texte',
     cookDensity: { compact: 'Compact', normal: 'Normal', large: 'Grand' },
-    stepIngsShow: 'Ingrédients par étape affichés — touche pour masquer',
-    stepIngsHide: 'Ingrédients par étape masqués — touche pour afficher',
+    stepIngsShow: 'Ingrédients par étape affichés : touche pour masquer',
+    stepIngsHide: 'Ingrédients par étape masqués : touche pour afficher',
     // Per-step recipe photos (feature #17 B).
     stepPhotoAdd: 'Ajouter une photo',
     stepPhotoChange: 'Changer la photo',
@@ -1837,7 +1837,7 @@ export const FR = {
     phone: 'Téléphone',
     notes: 'Notes',
     giftIdeas: 'Idées-cadeaux',
-    giftIdeasHint: 'Ex. : vélo, casque, livre… — rappelé près de sa fête',
+    giftIdeasHint: 'Ex. : vélo, casque, livre…. Rappelé près de sa fête',
     tags: 'Étiquettes',
     photo: 'Photo',
     addPhoto: 'Ajouter une photo',
@@ -1865,7 +1865,7 @@ export const FR = {
     familyOf: (name: string) => `Famille ${name}`,
     familyGeneric: 'Famille',
     others: 'Autres personnes',
-    socialEmpty: 'Ajoute des amis, des voisins ou des collègues — et leurs familles — avec le bouton ＋.',
+    socialEmpty: 'Ajoute des amis, des voisins ou des collègues (et leurs familles) avec le bouton ＋.',
     // « Notre monde » — the big-picture overview scene (islands + bridges, narrated).
     world: {
       title: 'Notre monde',
@@ -1894,10 +1894,10 @@ export const FR = {
     focusSelf: 'Point de départ',
     focusNone: 'Aucun lien connu',
     egoHint: 'Touche un visage pour le mettre au centre',
-    webHint: 'Tes cercles : chaque famille, chaque groupe — touche un visage pour l’ouvrir',
-    forestHint: 'La famille de chaque ami, et les amitiés qui les relient — pince pour zoomer',
+    webHint: 'Tes cercles : chaque famille, chaque groupe. Touche un visage pour l’ouvrir',
+    forestHint: 'La famille de chaque ami, et les amitiés qui les relient, pince pour zoomer',
     treeEmpty: 'Ajoute des liens de parenté (parent, enfant…) pour dessiner l’arbre.',
-    socialTreeEmpty: 'Ajoute des amis, puis leur famille — l’arbre montrera qui est lié à qui.',
+    socialTreeEmpty: 'Ajoute des amis, puis leur famille. L’arbre montrera qui est lié à qui.',
     linksEmpty: 'Ajoute des liens pour explorer le cercle.',
     birthdaysSoon: 'Anniversaires à venir',
     birthdayToday: 'C’est sa fête aujourd’hui !',
@@ -1947,7 +1947,7 @@ export const FR = {
     photosHint: 'Ajoute une carte, une capture, une photo ensemble…',
     addPhotoToGallery: 'Ajouter une photo',
     photoCaption: 'Légende (facultatif)',
-    photoOnline: 'Hors ligne — branche-toi pour ajouter une photo',
+    photoOnline: 'Hors ligne : branche-toi pour ajouter une photo',
     removePhotoFromGallery: 'Retirer la photo',
     removePhotoConfirm: 'Retirer cette photo de la galerie ? Elle ne sera plus visible ici.',
     importContact: 'Importer un contact',
@@ -1967,7 +1967,7 @@ export const FR = {
     completeInferred: 'déduit des liens existants',
     completeGuess: 'lien de famille',
     completePrecise: 'préciser le lien',
-    completeHint: 'Reliez quelques personnes — ensuite, complétez les familles ici.',
+    completeHint: 'Reliez quelques personnes : ensuite, complétez les familles ici.',
     photoFromMaisonnee: 'Photo gérée dans la Maisonnée',
     photoFromMaisonneeTile: 'Maisonnée',
     // Family builder — define a whole family's relationships at once.
@@ -2007,7 +2007,7 @@ export const FR = {
     familySaveEdit: 'Enregistrer la famille',
     familySaveLinks: 'Enregistrer les liens',
     familyDefineLinks: 'Définir les liens de la maisonnée',
-    familyLinksOnlyHint: 'Dis qui est le parent, l’enfant, le frère ou la sœur de qui dans ta maisonnée. Aucun groupe créé — juste les liens.',
+    familyLinksOnlyHint: 'Dis qui est le parent, l’enfant, le frère ou la sœur de qui dans ta maisonnée. Aucun groupe créé. Juste les liens.',
     familyLinkCount: (n: number) => ` · +${n} lien${n > 1 ? 's' : ''}`,
     // Primary Social / Famille split (the new top-level segmented control).
     section: { social: 'Social', family: 'Famille', notes: 'Notes', business: 'Commerces', carnets: 'Carnets' },
@@ -2015,11 +2015,11 @@ export const FR = {
     business: {
       title: 'Commerces',
       servicedCarnets: 'A servi',
-      addHint: 'Tes commerces et services — pour les joindre vite, tout noter et y prendre rendez-vous',
+      addHint: 'Tes commerces et services : pour les joindre vite, tout noter et y prendre rendez-vous',
       add: 'Ajouter un commerce',
       deleteConfirm: (name: string) => `Supprimer ${name} ? Sa fiche disparaît du cercle.`,
       edit: 'Modifier le commerce',
-      empty: 'Aucun commerce encore. Ajoute le vétérinaire, le plombier, la clinique — pour les joindre d’un toucher.',
+      empty: 'Aucun commerce encore. Ajoute le vétérinaire, le plombier, la clinique, pour les joindre d’un toucher.',
       name: 'Nom',
       category: 'Catégorie (vét, plombier…)',
       phone: 'Téléphone',
@@ -2036,15 +2036,15 @@ export const FR = {
       importBtn: 'Importer',
       importHint: 'Partage un lieu depuis Maps et colle le lien : le nom, l’adresse et la photo se remplissent. Le téléphone s’ajoute à la main.',
       importing: 'Importation…',
-      importFailed: 'Lien introuvable — réessaie ou remplis à la main.',
-      importEmpty: 'Rien à importer de ce lien — remplis à la main.',
+      importFailed: 'Lien introuvable : réessaie ou remplis à la main.',
+      importEmpty: 'Rien à importer de ce lien. Remplis à la main.',
     },
     // Pets — an animal as a card in Le cercle (PersonKind 'pet').
     pet: {
       title: 'Animal',
       add: 'Ajouter un animal',
       deleteConfirm: (name: string) => `Supprimer ${name} ? Sa fiche disparaît du cercle.`,
-      addHint: 'Un animal de la maisonnée — vétérinaire, gamelle, micropuce et consignes pour la gardienne',
+      addHint: 'Un animal de la maisonnée : vétérinaire, gamelle, micropuce et consignes pour la gardienne',
       edit: 'Modifier l’animal',
       name: 'Nom',
       species: 'Espèce (chien, chat…)',
@@ -2060,7 +2060,7 @@ export const FR = {
       vetPick: 'Choisir un commerce…',
       // « Planifier un rendez-vous » from a pet peek — seeds the vet Business + a title.
       vetRdv: 'Rendez-vous vétérinaire',
-      vetRdvTitle: (name: string) => `Vétérinaire — ${name}`,
+      vetRdvTitle: (name: string) => `Vétérinaire : ${name}`,
       weight: 'Poids',
       weightAdd: 'Ajouter',
       weightDate: 'Date',
@@ -2075,15 +2075,15 @@ export const FR = {
       // Réglages ▸ Maison ▸ La maisonnée: the "our animals" subsection.
       householdTitle: 'Animaux de la maisonnée',
       householdHint: 'Vos animaux apparaissent dans la carte Maisonnée du cercle.',
-      none: 'Aucun animal. Ajoute-le avec le ＋ — il aura sa fiche, ses soins et sa fête.',
+      none: 'Aucun animal. Ajoute-le avec le ＋. Il aura sa fiche, ses soins et sa fête.',
     },
     // Famille → "Notes & recommandations" (durable quick notes; CercleNotes).
     familyNotes: {
       // Pas de `title` ici : la section n'affiche plus de titre à elle (l'en-tête de
       // l'onglet dit déjà « Les notes »). Pour nommer la section, c'est `nav.notes`.
-      addHint: 'Une note rapide — pour toi ou pour la Maisonnée',
+      addHint: 'Une note rapide : pour toi ou pour la Maisonnée',
       placeholder: 'Écris une note…',
-      empty: 'Aucune note. Touche le ＋ pour en écrire une — une recommandation, une adresse, un truc à ne pas oublier.',
+      empty: 'Aucune note. Touche le ＋ pour en écrire une : une recommandation, une adresse, un truc à ne pas oublier.',
       emptyMine: 'Aucune note personnelle pour l’instant.',
       scopeSelf: 'Moi',
       scopeFamily: 'Maisonnée',
@@ -2111,7 +2111,7 @@ export const FR = {
       // enregistré », ni, plus grave, « ça n'a pas marché » (le .catch avalait le
       // refus). L'éditeur se ferme, donc la barre de toasts est le seul canal.
       saved: 'Note enregistrée',
-      savedQueued: 'Note gardée — elle partira au retour du réseau',
+      savedQueued: 'Note gardée : elle partira au retour du réseau',
       saveFailed: 'La note n’a pas pu être enregistrée',
       editorNew: 'Nouvelle note',
       editorEdit: 'Modifier la note',
@@ -2196,7 +2196,7 @@ export const FR = {
     deleteConfirm: (name: string) => `Supprimer la routine « ${name} » ? Ses cartes seront effacées.`,
     // Parent-surface empty (distinct from the toddler `kid.none`, which points at
     // the réglages — here the create button is right in the tab).
-    parentEmpty: 'Aucune routine encore. Crée-en une avec le ＋ — « Matin », « Dodo » — et ton enfant la suivra seul, en images.',
+    parentEmpty: 'Aucune routine encore. Crée-en une avec le ＋ (« Matin », « Dodo ») et ton enfant la suivra seul, en images.',
     stepsN: (n: number) => `${n} étape${n > 1 ? 's' : ''}`,
     empty: 'Aucune carte',
     // Une routine sans étapes n’apparaît JAMAIS côté enfant (le picker saute les
@@ -2265,7 +2265,7 @@ export const FR = {
     clipRemove: 'Retirer le clip',
     clipPlay: 'Écouter le clip',
     clipStop: 'Arrêter',
-    clipOnline: 'Hors ligne — branche-toi pour enregistrer',
+    clipOnline: 'Hors ligne : branche-toi pour enregistrer',
     clipFail: 'L’enregistrement n’a pas fonctionné',
     cardPhotoAdd: 'Ajouter une photo',
     cardPhotoChange: 'Changer la photo',
@@ -2288,11 +2288,11 @@ export const FR = {
     email: 'Courriel',
     password: 'Mot de passe',
     submit: 'Entrer',
-    error: 'Connexion impossible — vérifie le courriel et le mot de passe.',
+    error: 'Connexion impossible : vérifie le courriel et le mot de passe.',
     nextStep: 'Tu atterriras sur le babillard.',
     // Le signet a envoyé une recette à un navigateur pas connecté (iPhone : Safari et
     // l'app de l'écran d'accueil ont chacun leur connexion). Rien n'est perdu.
-    importPending: 'Ton signet a envoyé une recette. Connecte-toi une fois ici aussi — sur iPhone, Safari et l’app de l’écran d’accueil ont chacun leur connexion.',
+    importPending: 'Ton signet a envoyé une recette. Connecte-toi une fois ici aussi : sur iPhone, Safari et l’app de l’écran d’accueil ont chacun leur connexion.',
     noAccount: 'Première fois ?',
     gotoSignup: 'Créer ma maisonnée',
   },
@@ -2307,7 +2307,7 @@ export const FR = {
     toBoard: 'Aller au babillard',
     resendThere: 'Ouvrir Réglages',
     // Réglages ▸ Système ▸ Appareils & accès.
-    pending: 'Ton courriel n’est pas encore confirmé. Tout fonctionne — sauf inviter quelqu’un et partager un lien d’invité.',
+    pending: 'Ton courriel n’est pas encore confirmé. Tout fonctionne, sauf inviter quelqu’un et partager un lien d’invité.',
     resend: 'Renvoyer le lien',
     resent: 'C’est parti. Regarde ta boîte (et les indésirables).',
     confirmed: 'Courriel confirmé.',
@@ -2318,25 +2318,25 @@ export const FR = {
     lead: 'Écris ton courriel : on t’envoie un lien pour en choisir un nouveau.',
     email: 'Courriel',
     submit: 'Envoyer le lien',
-    sent: 'Si un compte existe pour ce courriel, un lien vient de partir. Il est bon 30 minutes — regarde aussi les indésirables.',
+    sent: 'Si un compte existe pour ce courriel, un lien vient de partir. Il est bon 30 minutes. Regarde aussi les indésirables.',
     unavailable: 'L’envoi de courriels n’est pas encore branché sur ce Babillard. Écris à la personne qui le gère.',
-    error: 'Ça n’a pas marché — réessaie dans une minute.',
+    error: 'Ça n’a pas marché. Réessaie dans une minute.',
     back: 'Retour à la connexion',
   },
   reset: {
     title: 'Nouveau mot de passe',
-    lead: 'Choisis-en un — 8 caractères minimum — et tu atterriras sur le babillard.',
+    lead: 'Choisis-en un (8 caractères minimum) et tu atterriras sur le babillard.',
     password: 'Nouveau mot de passe',
     confirm: 'Confirme le mot de passe',
     submit: 'Enregistrer',
     mismatch: 'Les deux mots de passe ne sont pas pareils.',
-    expired: 'Ce lien ne fonctionne plus — il est passé date ou a déjà servi.',
+    expired: 'Ce lien ne fonctionne plus. Il est passé date ou a déjà servi.',
     again: 'Demander un nouveau lien',
     noToken: 'Il manque le lien. Ouvre celui du courriel, ou demande-en un nouveau.',
   },
   signup: {
     title: 'Créer ma maisonnée',
-    lead: 'Un nom, un courriel, un mot de passe — pis le babillard est à vous.',
+    lead: 'Un nom, un courriel, un mot de passe. Pis le babillard est à vous.',
     householdName: 'Nom de la maisonnée',
     householdPlaceholder: 'ex. Maison Tremblay',
     password: 'Mot de passe',
@@ -2361,15 +2361,15 @@ export const FR = {
   join: {
     title: 'Rejoindre une maisonnée',
     titleFor: (name: string) => `Rejoindre ${name}`,
-    lead: 'Choisis-toi un courriel pis un mot de passe. Tu auras le même accès que la personne qui t’a invité — pas de rôle, pas de rang.',
+    lead: 'Choisis-toi un courriel pis un mot de passe. Tu auras le même accès que la personne qui t’a invité : pas de rôle, pas de rang.',
     emailHint: 'Le tien, pas celui de l’autre parent : chaque personne a son propre accès.',
     submit: 'Rejoindre',
-    nextStep: 'Tu atterriras sur le babillard de la maisonnée — tout est déjà là.',
+    nextStep: 'Tu atterriras sur le babillard de la maisonnée. Tout est déjà là.',
     noToken: 'Il manque le lien d’invitation. Demande à la personne qui gère la maisonnée de t’en envoyer un.',
     badLink: 'Ce lien est invalide, expiré ou réinitialisé. Demandes-en un nouveau.',
     exists: 'Ce courriel a déjà accès à cette maisonnée.',
     tooMany: 'Trop d’essais. Réessaie dans une minute.',
-    elsewhere: 'Ce courriel gère déjà une autre maisonnée. Prends une autre adresse pour rejoindre celle-ci — un compte, une maisonnée.',
+    elsewhere: 'Ce courriel gère déjà une autre maisonnée. Prends une autre adresse pour rejoindre celle-ci : un compte, une maisonnée.',
     error: 'Ça n’a pas marché. Réessaie.',
   },
   // Réglages ▸ Système ▸ Appareils & accès — « L'autre parent ».
@@ -2389,7 +2389,7 @@ export const FR = {
       'Ce que ce compte ajoute portera ce visage-là sur un appareil qui n’en a pas encore choisi un. La tablette partagée ne change pas : c’est toujours la personne devant qui touche le sien.',
     remove: 'Retirer l’accès',
     removeConfirm: (email: string) =>
-      `Retirer l’accès de ${email} ? Cette personne ne pourra plus ouvrir la maisonnée. Tout ce qu’elle a ajouté reste — les repas, les notes, les virements : rien ne se perd.`,
+      `Retirer l’accès de ${email} ? Cette personne ne pourra plus ouvrir la maisonnée. Tout ce qu’elle a ajouté reste : les repas, les notes, les virements : rien ne se perd.`,
     rotate: 'Réinitialiser',
     rotateHint: 'Réinitialiser coupe tous les liens déjà envoyés. Les personnes qui ont déjà rejoint gardent leur accès.',
     rotateConfirm:
@@ -2427,10 +2427,10 @@ export const FR = {
     claimSubmit: 'Approuver',
     claimOk: 'Tablette jumelée.',
     label: 'Nom de la tablette',
-    firstTime: 'Première fois ? Crée d’abord ta maisonnée sur ton téléphone — ou directement ici :',
+    firstTime: 'Première fois ? Crée d’abord ta maisonnée sur ton téléphone, ou directement ici :',
     firstTimeCta: 'Créer ma maisonnée',
     lostTitle: 'Cet écran n’est plus jumelé',
-    lostLead: 'Le jumelage a été retiré. Re-jumelle l’écran — l’approbation se fait depuis le téléphone d’un parent.',
+    lostLead: 'Le jumelage a été retiré. Re-jumelle l’écran. L’approbation se fait depuis le téléphone d’un parent.',
     repair: 'Re-jumeler cet écran',
     retry: 'Réessayer',
   },
@@ -2441,14 +2441,14 @@ export const FR = {
     onPhone: 'Sur un téléphone',
     toTv: 'Au salon (téléviseur)',
     kindLabel: 'Type d’accès',
-    kindShowcase: 'Démo — tout, en lecture seule',
-    kindSitter: 'Gardienne — l’essentiel du jour',
-    kindWelcome: 'Accueil — pour un visiteur',
-    kindFamily: 'Famille — fenêtre des grands-parents',
-    kindPostbox: 'Boîte aux lettres — un mot, ou ses coordonnées',
+    kindShowcase: 'Démo : tout, en lecture seule',
+    kindSitter: 'Gardienne : l’essentiel du jour',
+    kindWelcome: 'Accueil : pour un visiteur',
+    kindFamily: 'Famille : fenêtre des grands-parents',
+    kindPostbox: 'Boîte aux lettres : un mot, ou ses coordonnées',
     kindShowcaseHint: 'Le babillard complet, en lecture seule, avec tes vraies données. Pour montrer l’appli.',
     kindShowcaseWarn:
-      'Ce lien montre TOUTE la maisonnée (cercle, photos, notes, voyages) en lecture seule. Ne le partage pas publiquement — pour une gardienne ou un proche, choisis plutôt un lien ciblé ci-dessus.',
+      'Ce lien montre TOUTE la maisonnée (cercle, photos, notes, voyages) en lecture seule. Ne le partage pas publiquement. Pour une gardienne ou un proche, choisis plutôt un lien ciblé ci-dessus.',
     kindSitterHint: 'Le plan du jour, les routines du soir, allergies, contacts d’urgence, Wi-Fi et règles.',
     kindWelcomeHint: 'Juste l’essentiel pour un visiteur : Wi-Fi, jour des poubelles, règles de la maison.',
     kindFamilyHint: 'Pour la parenté : les prochaines dates des enfants, les anniversaires et les dernières photos. Pas de réglages.',
@@ -2456,7 +2456,7 @@ export const FR = {
     // The doors that open this form already set (C, 2026-09-29).
     sitterTile: 'Lien pour la gardienne',
     sharedOut: 'Ce que j’ai partagé',
-    sharedOutHint: 'Les liens encore actifs et les copies envoyées — chacun se retire d’un toucher, et cesse aussitôt de fonctionner.',
+    sharedOutHint: 'Les liens encore actifs et les copies envoyées : chacun se retire d’un toucher, et cesse aussitôt de fonctionner.',
     intakeForLabel: 'Pour qui ?',
     intakeOpenPlaceholder: 'Tout le monde (lien ouvert)…',
     intakeOpenHint: 'Laisse vide pour un lien ouvert : n’importe qui peut s’ajouter.',
@@ -2477,7 +2477,7 @@ export const FR = {
     ttl2d: '2 jours',
     ttl7d: '7 jours',
     // D-18 (bmad/10) « Le pont » — a durable, named, revocable link (any kind).
-    ttlStanding: 'Durable — jusqu’à révocation',
+    ttlStanding: 'Durable : jusqu’à révocation',
     standingNameLabel: 'Pour qui ?',
     standingNamePlaceholder: 'Mamie, Rosalie la gardienne…',
     standingNameRequired: 'Un nom est requis pour un lien durable.',
@@ -2490,7 +2490,7 @@ export const FR = {
     guestLangDefault: 'Comme la maisonnée',
     generate: 'Générer le lien',
     generating: 'Création…',
-    linkReady: 'Lien prêt — partage-le. Il ouvre un accès en lecture seule.',
+    linkReady: 'Lien prêt : partage-le. Il ouvre un accès en lecture seule.',
     copy: 'Copier le lien',
     copied: 'Copié !',
     share: 'Partager',
@@ -2499,13 +2499,13 @@ export const FR = {
     linkExpiresPrefix: 'Expire',
     limitation:
       'Un lien s’éteint tout seul à la fin de sa durée, sans pouvoir être révoqué avant. Choisis « Durable » pour un lien nommé qui reste actif jusqu’à ce que tu le révoques.',
-    banner: 'Accès invité — lecture seule. Tu peux regarder, mais pas modifier.',
-    demoBadge: 'Démo — lecture seule',
+    banner: 'Accès invité : lecture seule. Tu peux regarder, mais pas modifier.',
+    demoBadge: 'Démo : lecture seule',
     // D-19 (bmad/10) « La carte de la gardienne se complète » — a quiet, non-blocking
     // notice at mint time (kind === 'sitter') showing what the card will actually
     // contain, plus the opt-in « Joindre un parent » target.
     sitterMissingLabel: 'Il manque :',
-    sitterMissingHint: 'Le lien fonctionne quand même — ces sections seront simplement vides pour la gardienne.',
+    sitterMissingHint: 'Le lien fonctionne quand même. Ces sections seront simplement vides pour la gardienne.',
     sitterMissingComplete: 'Compléter',
     missingEmergency: 'Contacts d’urgence',
     missingToKnow: 'Allergies / à savoir',
@@ -2549,14 +2549,14 @@ export const FR = {
     someone: 'Quelqu’un',
     // The sender typed a name identical to a member's, so the accepted note will be
     // tinted/attributed to that face — surface it so an impersonation is visible first.
-    willTintAs: (name: string) => `Nom identique à ${name} — sera affiché comme ${name}.`,
+    willTintAs: (name: string) => `Nom identique à ${name} : sera affiché comme ${name}.`,
     // D-18 reçu-✓ (bmad/10) — a quiet confirmation on the sender's NEXT visit that
     // their last message was accepted. Pull-only, no unread state. `snippet` is empty
     // for a media-only message (voice/drawing/photo, no written word).
     receivedAck: (snippet: string) =>
       snippet
-        ? `Reçu ✓ — ton dernier mot a été affiché sur le babillard : « ${snippet}… »`
-        : 'Reçu ✓ — ton dernier mot a été affiché sur le babillard.',
+        ? `Reçu ✓ : ton dernier mot a été affiché sur le babillard : « ${snippet}… »`
+        : 'Reçu ✓ : ton dernier mot a été affiché sur le babillard.',
   },
   // « Depuis ce matin » (A-3, bmad/10) — tap the board greeting for a cold, pull-only
   // peek at today's writes by face. Never a feed: no count, no badge, nothing kept
@@ -2610,7 +2610,7 @@ export const FR = {
     expiredLead: 'Il a peut-être expiré ou été désactivé. Demande un nouveau lien à la famille.',
     // Operator preview of a curated view + print
     preview: 'Aperçu',
-    previewNote: 'Aperçu — voici exactement ce que verra le visiteur.',
+    previewNote: 'Aperçu : voici exactement ce que verra le visiteur.',
     closePreview: 'Fermer l’aperçu',
     print: 'Imprimer',
   },
@@ -2621,12 +2621,12 @@ export const FR = {
     greeting: 'Bonjour !',
     greetingNamed: (name: string) => `Bonjour ${name} !`,
     intro:
-      'Remplis tes informations et, si tu veux, celles de ta maisonnée, puis envoie-les. Rien n’est public — ça revient à la famille qui t’a invité·e, qui pourra les ajouter à son cercle.',
+      'Remplis tes informations et, si tu veux, celles de ta maisonnée, puis envoie-les. Rien n’est public. Ça revient à la famille qui t’a invité·e, qui pourra les ajouter à son cercle.',
     yourInfo: 'Tes informations',
     notesLabel: 'Un mot (optionnel)',
     notesHint: 'Allergies, préférences, ce que tu veux qu’on sache…',
     householdTitle: 'Les gens de ta maison',
-    householdHint: 'Optionnel — ajoute ton conjoint·e, tes enfants… et dis-nous leur lien avec toi.',
+    householdHint: 'Optionnel : ajoute ton conjoint·e, tes enfants… et dis-nous leur lien avec toi.',
     personFallback: 'Nouvelle personne',
     relationToYou: 'Son lien avec toi',
     relSpouse: 'Mon conjoint·e',
@@ -2645,7 +2645,7 @@ export const FR = {
     photoChange: 'Changer la photo',
     photoRemove: 'Retirer',
     petsTitle: 'Tes animaux',
-    petsHint: 'Optionnel — ajoute tes animaux (nom, espèce).',
+    petsHint: 'Optionnel : ajoute tes animaux (nom, espèce).',
     petName: 'Nom',
     petSpecies: 'Espèce',
     petSpeciesHint: 'Chien, chat, lapin…',
@@ -2747,7 +2747,7 @@ export const FR = {
     // VoyagePage — promouvoir un voyage privé vers l’espace partagé (un DÉPLACEMENT).
     shareLive: 'Partager en direct',
     promoteConfirm:
-      'Partager ce voyage en direct ? Il quitte tes voyages privés pour un espace que chaque maisonnée peut modifier — sans retour en arrière.',
+      'Partager ce voyage en direct ? Il quitte tes voyages privés pour un espace que chaque maisonnée peut modifier, sans retour en arrière.',
     promote: 'Partager',
     // Le panneau « Inviter ».
     invite: 'Inviter',
@@ -2768,7 +2768,7 @@ export const FR = {
     resetLinkConfirm: 'Réinitialiser le lien ? Les liens déjà envoyés cesseront de fonctionner.',
     leave: 'Quitter le voyage',
     leaveConfirm:
-      'Quitter ce voyage partagé ? Tu n’y auras plus accès — il faudra un nouveau lien d’invitation pour y revenir.',
+      'Quitter ce voyage partagé ? Tu n’y auras plus accès. Il faudra un nouveau lien d’invitation pour y revenir.',
     keepCopyAsk: 'Avant de partir : garder une copie privée de ce voyage dans tes voyages ?',
     keepCopyYes: 'Garder une copie',
     keepCopyNo: 'Non merci',
@@ -2801,7 +2801,7 @@ export const FR = {
     // « Qui apporte quoi » — le matériel commun (0154).
     gearTitle: 'Qui apporte quoi',
     gearAdd: 'Matériel commun (tente-cuisine, réchaud, glacière…)',
-    gearEmpty: 'Rien encore. Ajoute ce qu’il faut au groupe — une seule maisonnée l’apporte.',
+    gearEmpty: 'Rien encore. Ajoute ce qu’il faut au groupe : une seule maisonnée l’apporte.',
     gearHint: 'Une maisonnée dit « Je l’apporte »; elle seule peut changer d’idée.',
     nobodyYet: 'Personne encore',
     bringsIt: (who: string) => `${who} l’apporte`,
@@ -2845,7 +2845,7 @@ export const FR = {
     emptyManage: 'Rien encore. Ajoute un item à suivre.',
     sourceStaple: 'Essentiel',
     sourceManual: 'Ajouté',
-    candidatesTitle: 'Achetés souvent — les suivre ? (un tap = suivi)',
+    candidatesTitle: 'Achetés souvent : les suivre ? (un tap = suivi)',
   },
   shop: {
     proofTitle: 'Preuve de prix',
@@ -2858,7 +2858,7 @@ export const FR = {
     error: 'Impossible de vérifier les circulaires pour le moment.',
     retry: 'Réessayer',
     // Recherche d’aubaines hors ligne : le bouton se désactive, une ligne dit pourquoi.
-    searchOffline: 'Hors ligne — la recherche d’aubaines a besoin d’Internet.',
+    searchOffline: 'Hors ligne : la recherche d’aubaines a besoin d’Internet.',
     was: 'avant',
     until: 'jusqu’au',
     // Le «! » sur la ligne de liste + l’aperçu zoomé / le peek : le jour validTo
@@ -2899,22 +2899,22 @@ export const FR = {
     // verbe : avec les rabais (et leurs photos), ou les mots seuls.
     toFlipp: 'Envoyer ma liste',
     sendToFlipp: 'Envoyer sans les rabais',
-    sendToFlippWhy: 'Les mots seulement, sans photo — aucun signet requis.',
+    sendToFlippWhy: 'Les mots seulement, sans photo, aucun signet requis.',
     // La TROISIÈME cargaison (Marc, 2026-09-12) : juste les rabais, sans les lignes
     // écrites — pour poser les aubaines dans Flipp sans y déverser toute l'épicerie.
     toFlippDeals: 'Les rabais seulement',
-    flippWillSendDeals: (deals: number) => deals + ' rabais avec sa photo — aucun article écrit',
+    flippWillSendDeals: (deals: number) => deals + ' rabais avec sa photo : aucun article écrit',
     sentToFlipp: (n: number) => `Envoyé à Flipp · ${n} ligne${n > 1 ? 's' : ''}`,
     // The checked lines stay home on purpose (in the cart / bought) — said, not guessed.
     sentKeptChecked: (n: number) => `${n} cochée${n > 1 ? 's' : ''} reste${n > 1 ? 'nt' : ''} ici (décoche pour envoyer)`,
     // « Ma liste Flipp » also COPIES the picks (lib/flippList) for the bookmark set up
     // in Réglages ▸ La liste ▸ Magasinage — said once, in the notice bar, so a phone
     // with the bookmark knows the paste is ready and one without loses nothing.
-    flippCopied: 'Ta liste est partie avec le lien ✓ — sur flipp.com, lance le signet, puis « Remplacer ma liste Flipp ».',
+    flippCopied: 'Ta liste est partie avec le lien ✓ : sur flipp.com, lance le signet, puis « Remplacer ma liste Flipp ».',
     // « Vider ma liste Flipp » (2026-09-11): the till copies a CLEAR request; the
     // bookmark, on flipp.com, asks before emptying the list (account or local).
     flippClearList: 'Vider ma liste Flipp',
-    flippClearCopied: 'Vidage prêt ✓ — dans Safari, lance « Coller de Babillard » : il demande avant de vider.',
+    flippClearCopied: 'Vidage prêt ✓ : dans Safari, lance « Coller de Babillard » : il demande avant de vider.',
     openFlipp: 'Ouvrir flipp.com',
     flippHow: 'Comment ça marche',
     // LA FEUILLE « Ma liste Flipp » (2026-09-12) — les gestes de LISTE, sortis de la
@@ -2935,7 +2935,7 @@ export const FR = {
       n > 1 ? n + ' rabais partent en mots, sans leur photo :' : '1 rabais part en mots, sans sa photo :',
     flippWhyEnded: 'l’aubaine est terminée',
     flippWhyNoId: 'Flipp ne connaît pas cet article',
-    flippNothingToSend: 'Rien à envoyer — tout est coché.',
+    flippNothingToSend: 'Rien à envoyer : tout est coché.',
     flippNeedPostal: 'Ajoute ton code postal pour envoyer ta liste à Flipp.',
     flippSetPostal: 'Ajouter mon code postal',
     flyerThisWeek: 'Cette semaine',
@@ -2967,7 +2967,7 @@ export const FR = {
     auto: 'Choisir les meilleurs',
     autoWorking: 'Je cherche les meilleurs prix…',
     cashierTitle: 'À la caisse',
-    cashierEmpty: 'Rien à montrer à la caisse — ajoute un rabais depuis les circulaires.',
+    cashierEmpty: 'Rien à montrer à la caisse. Ajoute un rabais depuis les circulaires.',
     next: 'Suivant',
     prev: 'Précédent',
     tapToShow: 'Touche l’article que la caissière scanne.',
@@ -2988,10 +2988,10 @@ export const FR = {
     byStore: 'Par magasin',
     share: 'Partager',
   },
-  common: { tooMany: 'Trop d’essais. Réessaie dans une minute.', loading: 'Chargement…', cancel: 'Annuler', save: 'Enregistrer', back: 'Retour', theme: 'Jour / Nuit', lang: 'EN', add: 'Ajouter', edit: 'Modifier', done: 'Terminé', delete: 'Supprimer', confirmTitle: 'Confirmer', deleteConfirm: 'Supprimer ? On ne pourra pas revenir en arrière.', saveFailed: 'Pas enregistré — réessaie.', close: 'Fermer', moreActions: 'Plus d’actions', zoomIn: 'Agrandir', zoomOut: 'Réduire', zoomReset: 'Réinitialiser le zoom', emojiChoose: 'Choisir un emoji', emojiChange: 'Changer', emojiSearch: 'Chercher un emoji… (ex. « eau », « outil »)', emojiClear: 'Retirer l’emoji', emojiNoResult: 'Aucun emoji trouvé.', tooLong: (max: number) => `Texte trop long — il serait coupé à ${max} caractères. Raccourcis-le avant d’enregistrer.` },
+  common: { tooMany: 'Trop d’essais. Réessaie dans une minute.', loading: 'Chargement…', cancel: 'Annuler', save: 'Enregistrer', back: 'Retour', theme: 'Jour / Nuit', lang: 'EN', add: 'Ajouter', edit: 'Modifier', done: 'Terminé', delete: 'Supprimer', confirmTitle: 'Confirmer', deleteConfirm: 'Supprimer ? On ne pourra pas revenir en arrière.', saveFailed: 'Pas enregistré : réessaie.', close: 'Fermer', moreActions: 'Plus d’actions', zoomIn: 'Agrandir', zoomOut: 'Réduire', zoomReset: 'Réinitialiser le zoom', emojiChoose: 'Choisir un emoji', emojiChange: 'Changer', emojiSearch: 'Chercher un emoji… (ex. « eau », « outil »)', emojiClear: 'Retirer l’emoji', emojiNoResult: 'Aucun emoji trouvé.', tooLong: (max: number) => `Texte trop long : il serait coupé à ${max} caractères. Raccourcis-le avant d’enregistrer.` },
   share: {
     title: 'Ajouter à Babillard',
-    lead: 'Partagé depuis une autre app. Ajuste le texte au besoin, puis ajoute — l’app le classe (rendez-vous, liste, repas, note).',
+    lead: 'Partagé depuis une autre app. Ajuste le texte au besoin, puis ajoute : l’app le classe (rendez-vous, liste, repas, note).',
     photoLead: 'Partagé depuis une autre app. La photo s’épingle sur le babillard ; ajoute une légende au besoin.',
     caption: 'Légende (optionnel)',
     done: 'Ajouté !',
@@ -3010,8 +3010,8 @@ export const FR = {
   // qui n'ont pas leur propre formulation (garde-manger, bassins de repas). Comme
   // « La liste » et « Les notes » : le nom dit vers quoi va la PROCHAINE touche.
   mode: {
-    toAdvanced: 'Mode avancé — modifier et supprimer sur chaque ligne',
-    toSimple: 'Mode simple — les rangées sans le crayon ni la poubelle',
+    toAdvanced: 'Mode avancé : modifier et supprimer sur chaque ligne',
+    toSimple: 'Mode simple : les rangées sans le crayon ni la poubelle',
   },
   // Le visage honnête d'une lecture RATÉE sans données (components/LoadError) —
   // « Chargement… » éternel mentait sur un wifi qui flanche: la requête avait déjà
@@ -3100,7 +3100,7 @@ export const FR = {
     // A task's one field. On the board the main button means « today », this one keeps it
     // for later, in the Tâches view: a someday task does not sit on the glance.
     addSomeday: 'Un jour',
-    empty: 'Rien pour l’instant. Les petits trucs à ne pas oublier — un formulaire, un appel — s’ajoutent ici.',
+    empty: 'Rien pour l’instant. Les petits trucs à ne pas oublier (un formulaire, un appel) s’ajoutent ici.',
     addPlaceholder: 'Ajouter une tâche…',
     check: 'Cocher',
     uncheck: 'Décocher',
@@ -3160,7 +3160,7 @@ export const FR = {
     dismiss: 'Fermer',
     // One-time reassurance (per device) shown with the very first undoable action:
     // the app's promise that nothing here is fragile. A-6, bmad/08.
-    firstHint: 'Tout se défait ici — tes derniers gestes restent dans « Récents ».',
+    firstHint: 'Tout se défait ici : tes derniers gestes restent dans « Récents ».',
     checked: (s: string) => `« ${s} » coché`,
     cleared: (s: string) => `« ${s} » retiré`,
     clearedN: (n: number) => `${n} article${n > 1 ? 's' : ''} retiré${n > 1 ? 's' : ''}`,
@@ -3174,7 +3174,7 @@ export const FR = {
     noteDeleted: (s: string) => `Note « ${s} » supprimée`,
     // A meal planned from a pool (Idées, Favoris, IA, 👧, Historique) — names the day,
     // because the planning row sits in a scene where the week grid is not visible.
-    mealPlanned: (s: string, day: string) => `« ${s} » planifié — ${day}`,
+    mealPlanned: (s: string, day: string) => `« ${s} » planifié : ${day}`,
     slotCleared: 'Repas retirés',
     dayCleared: 'Journée vidée',
     dayNoteCleared: 'Note du jour retirée',
@@ -3192,7 +3192,7 @@ export const FR = {
     title: 'Récents',
     open: 'Voir les récents',
     empty: 'Rien de récent. Tes dernières actions s’afficheront ici, jusqu’à ce que tu fermes l’app.',
-    note: 'Garde tes dernières actions — annule celles encore récentes. Rien n’est conservé quand l’app se recharge.',
+    note: 'Garde tes dernières actions : annule celles encore récentes. Rien n’est conservé quand l’app se recharge.',
   },
   // The entity-detail peek (lib/detail + components/detail): tap any board/kitchen
   // item to see a picture, a date, the relevant text + a couple of smart actions.
@@ -3234,13 +3234,13 @@ export const FR = {
     title: 'Les virements',
     add: 'Envoyer un virement',
     edit: 'Modifier le virement',
-    emptyPlans: 'Décris d’abord ce que vous vous partagez — le loyer, l’hypothèque, la garderie. Après, chaque virement se prépare tout seul.',
+    emptyPlans: 'Décris d’abord ce que vous vous partagez : le loyer, l’hypothèque, la garderie. Après, chaque virement se prépare tout seul.',
     emptyTransfers: 'Aucun virement noté pour l’instant.',
     addPlan: 'Ajouter une entente',
     editPlan: 'Modifier l’entente',
     planTitle: 'Ce qu’on se partage',
     planAmount: 'Montant complet',
-    planAmountHint: 'Ce que le compte doit payer au complet — ta part se met plus bas.',
+    planAmountHint: 'Ce que le compte doit payer au complet. Ta part se met plus bas.',
     planWhen: 'Première date',
     planShares: 'Qui envoie quoi',
     planShareOf: (name: string) => `Part de ${name}`,
@@ -3253,7 +3253,7 @@ export const FR = {
     addOtherDate: 'Une autre date',
     // L'écran vide ne se lisait pas : « Total 0,00 $ », un message vide, et rien qui
     // dise qu'il faut cocher quelque chose (Marc, 2026-09-12, capture du compositeur).
-    emptyDraft: 'Coche une date couverte, ou ajoute un montant — le total et le message se composent tout seuls.',
+    emptyDraft: 'Coche une date couverte, ou ajoute un montant : le total et le message se composent tout seuls.',
     emptyNoDue: 'Aucune date à cocher : la première date de l’entente est encore à venir. Utilise « Une autre date » pour noter un virement déjà fait.',
     sender: 'Qui envoie',
     sentOn: 'Envoyé le',
@@ -3273,10 +3273,10 @@ export const FR = {
     // seules parce qu'elles sont DUES, mais un montant glissé dans un champ sans
     // qu'on le remarque, c'est de l'argent envoyé qu'on n'a pas décidé. Ça marchait
     // pour le renflouement seulement ; ça marche pour n'importe quel nom maintenant.
-    extrasRecent: 'Déjà envoyés — un tap pour remettre :',
-    extraLikeLast: (label: string, amount: string) => `${label} — ${amount}`,
+    extrasRecent: 'Déjà envoyés : un tap pour remettre :',
+    extraLikeLast: (label: string, amount: string) => `${label} : ${amount}`,
     lastSent: (sent: string, who: string | null, amount: string, until: string) =>
-      `Dernier envoi : ${sent}${who ? ` par ${who}` : ''} — ${amount}, jusqu’au ${until}.`,
+      `Dernier envoi : ${sent}${who ? ` par ${who}` : ''}, ${amount}, jusqu’au ${until}.`,
     lastSentNone: 'Aucun envoi noté pour cette entente.',
     amount: 'Montant',
     addLine: 'Ajouter une ligne',
@@ -3286,7 +3286,7 @@ export const FR = {
     regenerate: 'Refaire le message',
     copyMemo: 'Copier le message',
     copied: 'Copié !',
-    copyRefused: 'Le presse-papiers est bloqué — sélectionne le texte et copie-le à la main.',
+    copyRefused: 'Le presse-papiers est bloqué. Sélectionne le texte et copie-le à la main.',
     reference: 'Numéro de référence',
     referenceHint: 'Colle-le en revenant de la banque : c’est ce qui relie la note au relevé.',
     // LA NOTE. La colonne existait depuis la migration 0126 et le coup d'œil l'affichait
@@ -3334,7 +3334,7 @@ export const FR = {
       daycare: { label: 'Garderie', example: 'La facture des enfants, chaque semaine.' },
       loan: { label: 'Prêt auto', example: 'Un paiement par mois sur un véhicule à deux noms.' },
       care: { label: 'Soins d’un proche', example: 'Ce que ça coûte de s’occuper d’un parent, séparé entre frères et sœurs.' },
-      shared: { label: 'Dépense partagée', example: 'Un abonnement, un chalet, une cagnotte de voyage — tout ce qui revient.' },
+      shared: { label: 'Dépense partagée', example: 'Un abonnement, un chalet, une cagnotte de voyage. Tout ce qui revient.' },
     },
 
     // ---- Ce que les deux formulaires expliquent d’eux-mêmes ----------------
@@ -3344,7 +3344,7 @@ export const FR = {
     planIntro:
       'Une entente, c’est une dépense qui revient et que vous vous partagez. Écris-la une fois : après, chaque virement se coche au lieu de se calculer.',
     planExample: 'Exemple : Hypothèque · 812,82 $ aux 2 semaines · 556,41 $ d’un bord, 256,41 $ de l’autre.',
-    planTitleHint: 'Le nom que vous lui donnez entre vous — c’est aussi ce qui apparaît dans le message à la banque.',
+    planTitleHint: 'Le nom que vous lui donnez entre vous. C’est aussi ce qui apparaît dans le message à la banque.',
     planWhenHint: 'N’importe quelle date où c’est dû. La répétition en dessous s’occupe de toutes les suivantes.',
     planSharesHint: 'Ce que chaque personne envoie à chaque fois. Laisse vide quelqu’un qui ne paie pas celle-là.',
     // LA NOTE DE L’ENTENTE (migration 0127). Tout le reste de cet écran est un
@@ -3352,13 +3352,13 @@ export const FR = {
     planNote: 'Note',
     planNoteHint: 'Ce qui ne rentre pas dans un montant : de quel compte ça part, jusqu’à quand, ce que vous vous êtes dit.',
     catchupIntro:
-      'À remplir seulement si une personne a payé plus que l’autre au départ et que vous rattrapez l’écart. Sinon, laisse fermé — la plupart des maisonnées n’en ont pas.',
+      'À remplir seulement si une personne a payé plus que l’autre au départ et que vous rattrapez l’écart. Sinon, laisse fermé : la plupart des maisonnées n’en ont pas.',
     catchupExample: 'Exemple : elle a mis 72 000 $ de plus au départ, il envoie 300 $ de plus par paiement jusqu’en août 2028.',
-    transferIntro: 'Coche ce que ce virement couvre — le total et le message se composent seuls.',
-    dueDatesHint: 'Coche les dates que ce virement paie. Ce qui est déjà envoyé n’est plus proposé — « Une autre date » retrouve une date plus ancienne.',
+    transferIntro: 'Coche ce que ce virement couvre : le total et le message se composent seuls.',
+    dueDatesHint: 'Coche les dates que ce virement paie. Ce qui est déjà envoyé n’est plus proposé : « Une autre date » retrouve une date plus ancienne.',
     dueOwed: 'À envoyer',
     dueAhead: 'Les prochaines',
-    dueNothingOwed: 'Rien en retard — tu es à jour.',
+    dueNothingOwed: 'Rien en retard : tu es à jour.',
 
     // ---- L’écart, dessiné --------------------------------------------------
     // Une quantité qui est censée disparaître, dessinée en train de disparaître.
@@ -3394,7 +3394,7 @@ export const FR = {
   remarks: {
     title: 'Les remarques',
     lead: 'Ce qui cloche, ce qui manque, ce qui gagnerait à être plus simple. Lu par la personne qui opère Babillard.',
-    empty: 'Rien à signaler. Quand ça accroche, dis-le ici — même à moitié formulé.',
+    empty: 'Rien à signaler. Quand ça accroche, dis-le ici, même à moitié formulé.',
     // Les trois genres.
     kindBug: 'Bogue',
     kindWish: 'Souhait',
@@ -3409,7 +3409,7 @@ export const FR = {
     shippedIn: (sha: string) => `Parti en production dans ${sha}`,
     confirmFix: 'C’est réglé',
     reopen: 'Pas réglé',
-    confirmed: 'Merci — c’est fermé.',
+    confirmed: 'Merci : c’est fermé.',
     deleteLabel: 'Supprimer',
     deleteConfirm: 'Supprimer cette remarque ? Le journal et les pièces jointes partent avec elle, et personne ne la reverra.',
     removed: 'Remarque supprimée.',
