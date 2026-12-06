@@ -29,14 +29,14 @@ describe('frictionRow', () => {
   })
 
   it('leaves the parenthesis off a car clash when nobody is known to hold the car', () => {
-    expect(row('car-clash', { label: 'Épicerie', sub: 'Travail' }).text).toBe('Épicerie — l’auto est déjà prise (Travail)')
-    expect(row('car-clash', { label: 'Épicerie' }).text).toBe('Épicerie — l’auto est déjà prise')
+    expect(row('car-clash', { label: 'Épicerie', sub: 'Travail' }).text).toBe('Épicerie : l’auto est déjà prise (Travail)')
+    expect(row('car-clash', { label: 'Épicerie' }).text).toBe('Épicerie : l’auto est déjà prise')
   })
 
   it('carries the label into the remaining lines, each with its own icon', () => {
-    expect(row('ride', { label: 'Soccer' })).toEqual({ icon: 'car-bold', text: 'Soccer — personne pour conduire' })
-    expect(row('birthday', { label: 'Léa' })).toEqual({ icon: 'cake-bold', text: 'Léa — fête bientôt, aucune idée de cadeau' })
-    expect(row('transfer-due', { label: 'Loyer' })).toEqual({ icon: 'receipt-bold', text: 'Loyer — un virement à envoyer' })
+    expect(row('ride', { label: 'Soccer' })).toEqual({ icon: 'car-bold', text: 'Soccer : personne pour conduire' })
+    expect(row('birthday', { label: 'Léa' })).toEqual({ icon: 'cake-bold', text: 'Léa : fête bientôt, aucune idée de cadeau' })
+    expect(row('transfer-due', { label: 'Loyer' })).toEqual({ icon: 'receipt-bold', text: 'Loyer : un virement à envoyer' })
     expect(row('meal-low', { label: 'Tacos', sub: 'limes' })).toEqual({ icon: 'carrot-bold', text: 'Tacos : il manque limes' })
   })
 

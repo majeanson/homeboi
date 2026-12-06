@@ -74,7 +74,7 @@ export function CercleGroupsSection({ help }: { help?: HelpMode }) {
               <Chip>{t.cercle.groupKinds[g.kind]}</Chip>
               <span className="mono">{o18n.cercleGroupMembers(g.memberKeys.size)}</span>
               {isHiddenFamily(g) && <span className="mono">· {o18n.cercleGroupHidden}</span>}
-              <RowActions onDelete={() => remove(g)} deleteLabel={`${t.cercle.deleteGroup} — ${g.name}`} />
+              <RowActions onDelete={() => remove(g)} deleteLabel={`${t.cercle.deleteGroup} · ${g.name}`} />
             </li>
           ))}
         </ul>

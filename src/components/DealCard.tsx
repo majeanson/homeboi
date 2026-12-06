@@ -109,7 +109,7 @@ export function DealCard({
                       label: t.shop.share,
                       onSelect: () => {
                         const lines = [
-                          `${deal.name} — ${money(deal.price, lang)}`,
+                          `${deal.name} · ${money(deal.price, lang)}`,
                           deal.merchant,
                           deal.validTo ? `${t.shop.until} ${fmtDate(deal.validTo)}` : '',
                         ].filter(Boolean)

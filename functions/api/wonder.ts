@@ -225,8 +225,8 @@ async function fetchEpic(key: string, lang: Lang): Promise<Wonder | null> {
       title: lang === 'en' ? 'Our planet, live' : 'Notre planète, en direct',
       explanation:
         lang === 'en'
-          ? 'A photo of the whole Earth taken today by NASA’s EPIC camera aboard the DSCOVR satellite — about 1.5 million kilometres away, where the pull of the Earth and the Sun balance out.'
-          : 'Une photo de la Terre entière prise aujourd’hui par la caméra EPIC de la NASA, à bord du satellite DSCOVR — à environ 1,5 million de kilomètres, là où les attractions de la Terre et du Soleil s’équilibrent.',
+          ? 'A photo of the whole Earth taken today by NASA’s EPIC camera aboard the DSCOVR satellite: about 1.5 million kilometres away, where the pull of the Earth and the Sun balance out.'
+          : 'Une photo de la Terre entière prise aujourd’hui par la caméra EPIC de la NASA, à bord du satellite DSCOVR : à environ 1,5 million de kilomètres, là où les attractions de la Terre et du Soleil s’équilibrent.',
       lang,
       imgUrl: `https://api.nasa.gov/EPIC/archive/natural/${y}/${m}/${d}/png/${a.image}.png?api_key=${key}`,
     }

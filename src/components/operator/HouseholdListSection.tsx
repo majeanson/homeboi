@@ -85,7 +85,7 @@ export function HouseholdListSection<T extends HouseholdListItem>({
                   <ColorPicker value={it.color ?? '#888888'} onChange={(col) => recolor(it.id, col)} label={labels.name} />
                 </div>
               )}
-              <RowActions onDelete={() => remove(it.id)} deleteLabel={`${t.common.delete} — ${it.name}`} />
+              <RowActions onDelete={() => remove(it.id)} deleteLabel={`${t.common.delete} · ${it.name}`} />
             </li>
           ))}
         </ul>

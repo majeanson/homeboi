@@ -117,7 +117,7 @@ export const onRequestGet = authed(async (ctx, actor) => {
   } else {
     postal = await householdPostal(ctx.env, actor.householdId)
   }
-  if (!postal) return badRequest('Code postal requis — réglez-le dans les réglages.')
+  if (!postal) return badRequest('Code postal requis : réglez-le dans les réglages.')
 
   const endpoint =
     `https://backflipp.wishabi.com/flipp/flyers/${encodeURIComponent(id)}` +

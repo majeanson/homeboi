@@ -54,7 +54,7 @@ export const onRequestPost = authed(async (ctx, actor) => {
   if (!inviteAccepted(ctx.env, body?.invite)) return forbidden('Code d’invitation invalide.')
 
   const existing = await ctx.env.DB.prepare('SELECT email FROM operators WHERE email = ?').bind(email).first()
-  if (existing) return conflict('Un compte existe déjà pour ce courriel — connecte-toi.')
+  if (existing) return conflict('Un compte existe déjà pour ce courriel. Connecte-toi.')
 
   const ts = nowSec()
   // Optional rename — the sandbox is born « La maisonnée démo », and making it
@@ -79,7 +79,7 @@ export const onRequestPost = authed(async (ctx, actor) => {
     // (the TTL kill switch) — the session is already structurally dead.
     if ((opUpdate?.meta?.changes ?? 0) === 0) return unauthorized()
   } catch {
-    return conflict('Un compte existe déjà pour ce courriel — connecte-toi.')
+    return conflict('Un compte existe déjà pour ce courriel. Connecte-toi.')
   }
   // A trial KEPT. From here on the household reads exactly like a signup, so this is the
   // only place the difference is ever known (0141).

@@ -71,7 +71,7 @@ export function HeartButton({ recipeId, name }: { recipeId: string; name?: strin
         className={'hearts__btn' + (mine ? ' is-mine' : '')}
         onClick={() => toggle(recipeId, mine)}
         aria-pressed={mine}
-        aria-label={name ? `${t.loves.love} — ${name}` : t.loves.love}
+        aria-label={name ? `${t.loves.love} · ${name}` : t.loves.love}
         title={mine ? t.loves.unlove : t.loves.love}
       >
         <Icon name={loved ? 'heart-fill' : 'heart-bold'} size={18} color={loved ? TERRA : 'currentColor'} />

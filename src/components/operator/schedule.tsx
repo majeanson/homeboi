@@ -133,8 +133,8 @@ export function ScheduleSection({ help }: { help?: HelpMode }) {
                       setEditing(b)
                     }}
                     onDelete={() => remove(b)}
-                    editLabel={`${t.common.edit} — ${nameOf(b.memberId)}`}
-                    deleteLabel={`${t.common.delete} — ${nameOf(b.memberId)}`}
+                    editLabel={`${t.common.edit} · ${nameOf(b.memberId)}`}
+                    deleteLabel={`${t.common.delete} · ${nameOf(b.memberId)}`}
                   />
                 )}
               </li>

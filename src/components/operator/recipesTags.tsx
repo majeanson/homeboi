@@ -197,7 +197,7 @@ export function RecipeTagsSection({ help }: { help?: HelpMode }) {
                       maxLength={24}
                       autoFocus
                       submitIcon="check-bold"
-                      ariaLabel={`${o18n.tagRename} — ${tg}`}
+                      ariaLabel={`${o18n.tagRename} · ${tg}`}
                       className="tag-admin__rename"
                     />
                   ) : (

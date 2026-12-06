@@ -39,7 +39,7 @@ export const FR_OPERATOR = {
   // « La maison, adressable » — le serveur MCP (functions/api/mcp.ts).
   agentTitle: 'Agent IA (MCP)',
   agentLead:
-    'Donne à Claude — ou à un autre agent — une fenêtre en LECTURE SEULE sur la maisonnée : les repas, la liste, le calendrier, les recettes. Rien ne peut être modifié d’ici.',
+    'Donne à Claude (ou à un autre agent) une fenêtre en LECTURE SEULE sur la maisonnée : les repas, la liste, le calendrier, les recettes. Rien ne peut être modifié d’ici.',
   agentMint: 'Créer un jeton',
   agentLabel: 'Agent MCP',
   agentOnce:
@@ -65,12 +65,12 @@ export const FR_OPERATOR = {
   diaryTab: 'Cette année',
   diaryTitle: 'La maison cette année',
   diaryHint:
-    'Ce que la maison a vécu, mois par mois — les soins notés, les tâches faites, les voyages terminés, les dessins gardés. Des noms et des dates, jamais des comptes.',
+    'Ce que la maison a vécu, mois par mois : les soins notés, les tâches faites, les voyages terminés, les dessins gardés. Des noms et des dates, pas de comptes.',
   diaryEmpty: 'L’année s’écrira ici, un moment à la fois.',
   diaryDrawing: 'Un dessin gardé',
   editRoutine: 'Modifier la routine',
   deleteRoutine: 'Supprimer la routine',
-  noRoutines: 'Aucune routine encore. Crée-en une avec le ＋ — « Matin », « Dodo » — et ton enfant la suivra seul, en images.',
+  noRoutines: 'Aucune routine encore. Crée-en une avec le ＋ (« Matin », « Dodo ») et ton enfant la suivra seul, en images.',
   editEvent: 'Modifier le rendez-vous',
   deleteEvent: 'Supprimer le rendez-vous',
   renameDevice: 'Renommer la tablette',
@@ -105,7 +105,7 @@ export const FR_OPERATOR = {
   // D-21 (bmad/10) « Sortir le bac » — opt-in per-chore evening announce (only
   // meaningful with a schedule; sits right under LeadPicker in the same form).
   announceEveningLabel: 'Annoncer la veille au soir',
-  announceEveningHint: 'Le babillard affichera une ligne calme le soir d’avant (« Ce soir » — pas une notification).',
+  announceEveningHint: 'Le babillard affichera une ligne calme le soir d’avant (« Ce soir ». Pas une notification).',
   // Projets & Entretien — the longer-horizon home work under Corvées (#home-projects).
   home: {
     // A-4 (bmad/09) — les rituels de saison offerts (pneus, gouttières, abris).
@@ -113,7 +113,7 @@ export const FR_OPERATOR = {
     // « comme n'importe quelle tâche » disait le mot d'une AUTRE chose : la section
     // ajoute des entretiens, et « tâche » est la forme perdante de « corvée ». Dit
     // sans répéter « entretien » deux fois dans la même phrase (UNIFY, 2026-09-09).
-    seedsHint: 'Les grands rituels d’ici, prêts à ajouter — un toucher les met dans l’Entretien, comme si tu l’avais inscrit toi-même. Le ✕ les cache pour de bon.',
+    seedsHint: 'Les grands rituels d’ici, prêts à ajouter : un toucher les met dans l’Entretien, comme si tu l’avais inscrit toi-même. Le ✕ les cache pour de bon.',
     seedDismiss: 'Cacher cette idée',
     // A starter pack (phase 3): the seeds of one subject and one season, added in one tap.
     packName: (kind: 'home' | 'auto' | null, s: 'winter' | 'spring' | 'summer' | 'autumn') =>
@@ -168,7 +168,7 @@ export const FR_OPERATOR = {
   keepAwakeLabel: 'Garder l’écran allumé',
   keepAwakeOn: 'Allumé',
   keepAwakeOff: 'Veille normale',
-  keepAwakeHint: 'Garde cet écran allumé tant que le babillard est affiché — pour la tablette du mur. Sur un téléphone, laisse la veille normale.',
+  keepAwakeHint: 'Garde cet écran allumé tant que le babillard est affiché, pour la tablette du mur. Sur un téléphone, laisse la veille normale.',
   // « Diffuser au salon » — un lien TV (lecture seule) pour montrer le babillard sur
   // le téléviseur via Chromecast (diffuser l’onglet depuis Chrome sur l’ordinateur).
   castTitle: 'Diffuser au salon',
@@ -178,12 +178,12 @@ export const FR_OPERATOR = {
   // visitor welcome window. Mirrors the per-kind picker on the phone-link side.
   castSceneLabel: 'Écran',
   castSceneBoard: 'Le babillard',
-  castSceneAmbient: 'L’ambiance — horloge & photos',
-  castSceneWelcome: 'L’accueil — wifi & consignes',
+  castSceneAmbient: 'L’ambiance : horloge & photos',
+  castSceneWelcome: 'L’accueil : wifi & consignes',
   castSceneHint: {
-    board: 'Le babillard complet, en lecture seule. Écran permanent — révocable depuis Réglages ▸ Système ▸ Appareils & accès.',
+    board: 'Le babillard complet, en lecture seule. Écran permanent. Révocable depuis Réglages ▸ Système ▸ Appareils & accès.',
     ambient:
-      'L’écran de veille : grande horloge, date et cadre photo qui défile. Écran permanent — révocable depuis Réglages ▸ Système ▸ Appareils & accès.',
+      'L’écran de veille : grande horloge, date et cadre photo qui défile. Écran permanent. Révocable depuis Réglages ▸ Système ▸ Appareils & accès.',
     welcome:
       'La fenêtre d’accueil pour les visiteurs : wifi, jour des poubelles et consignes. Lien temporaire (24 h).',
   },
@@ -191,14 +191,14 @@ export const FR_OPERATOR = {
   castDisplayLabel: 'Téléviseur du salon',
   castGenerate: 'Générer le lien TV',
   // The short /tv/<code> link — the one to actually type on a TV remote.
-  castShortReady: 'Lien court — tape-le dans le navigateur du téléviseur (facile à la télécommande) :',
+  castShortReady: 'Lien court : tape-le dans le navigateur du téléviseur (facile à la télécommande) :',
   castShortLink: 'Lien TV court',
   castShortHint: 'Tape ce lien une fois sur la télé, puis garde-le en favori. Pour le révoquer : Réglages ▸ Système ▸ Appareils & accès.',
   castFullLink: 'Lien complet (à copier-coller) :',
-  castReady: 'Lien TV prêt — ouvre-le dans le navigateur du téléviseur, ou diffuse-le depuis Chrome :',
+  castReady: 'Lien TV prêt : ouvre-le dans le navigateur du téléviseur, ou diffuse-le depuis Chrome :',
   castStep1: 'Ouvre ce lien dans Google Chrome sur l’ordinateur.',
   castStep2: 'Menu ⋮ ▸ Caster… ▸ choisis le Chromecast.',
-  castStep3: 'Sources ▸ « Caster l’onglet » — le babillard s’affiche au salon.',
+  castStep3: 'Sources ▸ « Caster l’onglet » : le babillard s’affiche au salon.',
   castCaveat:
     'Diffusé depuis Chrome, l’ordinateur doit rester allumé ; ouvert sur la télé, non. Le lien reste actif jusqu’à ce que tu le révoques ici.',
   // Stage 2 — le bouton « Diffuser maintenant » (Chrome seulement) lance le récepteur.
@@ -213,11 +213,11 @@ export const FR_OPERATOR = {
   ocrDevice: 'Sur l’appareil',
   ocrVisionHint: 'Lecture par l’IA de Cloudflare (en réseau, palier gratuit) : rapide et fidèle sur une page imprimée. La photo est envoyée pour être lue.',
   ocrCloud: 'Haute précision',
-  ocrDeviceHint: 'Lecture gratuite et privée, directement sur l’appareil — rien n’est envoyé ailleurs. Idéal pour le texte imprimé.',
-  ocrCloudHint: 'Lecture par le nuage (Mistral), bien meilleure sur les petits chiffres. La photo est envoyée pour être lue — gratuit à l’essai, puis moins d’un sou par recette.',
+  ocrDeviceHint: 'Lecture gratuite et privée, directement sur l’appareil. Rien n’est envoyé ailleurs. Idéal pour le texte imprimé.',
+  ocrCloudHint: 'Lecture par le nuage (Mistral), bien meilleure sur les petits chiffres. La photo est envoyée pour être lue : gratuit à l’essai, puis moins d’un sou par recette.',
   // « Disposition du babillard » — per-device show/hide + reorder of the Grille cards.
   boardLayout: 'Disposition du babillard',
-  boardLayoutHint: 'Choisis quelles cartes afficher, leur largeur et leur ordre — propre à cet appareil. Glisse une poignée pour réordonner, ou même pour déplacer une carte d’un groupe à l’autre.',
+  boardLayoutHint: 'Choisis quelles cartes afficher, leur largeur et leur ordre. Propre à cet appareil. Glisse une poignée pour réordonner, ou même pour déplacer une carte d’un groupe à l’autre.',
   boardLayoutReset: 'Réinitialiser',
   // Shared by every « Réinitialiser » / « par défaut » button that discards
   // customization in one tap (disposition, allées, repas, couleurs) — added
@@ -270,7 +270,7 @@ export const FR_OPERATOR = {
   aiTitle: 'Intelligence artificielle',
   aiDisabled: 'IA : désactivée',
   aiSaving: 'Enregistrement…',
-  aiUnavailableHint: 'Aucune IA n’est configurée sur ce déploiement — il n’y a rien à activer ici.',
+  aiUnavailableHint: 'Aucune IA n’est configurée sur ce déploiement. Il n’y a rien à activer ici.',
   aiToggleHintOn: 'L’IA est active. Touche pour la couper pour toute la maisonnée.',
   aiToggleHintOff:
     'L’IA est coupée. Les fonctions IA sont masquées et rien n’est envoyé pour analyse. Touche pour la réactiver.',
@@ -283,10 +283,10 @@ export const FR_OPERATOR = {
   // The Flipp APP's language (2026-09-11): Flipp publishes each flyer once per
   // language with different ids; its app only recognizes a clipping from its own.
   flippLangLabel: 'Langue de ton app Flipp',
-  flippLangHint: 'Flipp existe en français et en anglais, et ses rabais n’ont pas les mêmes numéros dans les deux. Mets la langue de ton app Flipp — sinon elle affiche tes rabais « non disponibles ».',
+  flippLangHint: 'Flipp existe en français et en anglais, et ses rabais n’ont pas les mêmes numéros dans les deux. Mets la langue de ton app Flipp, sinon elle affiche tes rabais « non disponibles ».',
   flippLangFr: 'Français',
   flippLangEn: 'English',
-  flippLangRestaging: 'Langue enregistrée — je rebascule les rabais de ta liste…',
+  flippLangRestaging: 'Langue enregistrée : je rebascule les rabais de ta liste…',
   flippLangSaved: (found: number, dropped: number) =>
     `Langue Flipp enregistrée · ${found} rabais rebasculé${found > 1 ? 's' : ''}${dropped ? ` · ${dropped} sans rabais cette semaine` : ''}`,
   storeFilter: 'Mes magasins',
@@ -303,18 +303,18 @@ export const FR_OPERATOR = {
   // Le même bloc, une fois que CET appareil a copié le signet. « Refaire » et non
   // « fait » : on a vu le tap sur Copier, jamais le signet posé dans Safari.
   flippRedoTitle: 'Refaire la mise en place',
-  flippOnce0: 'Choisis la langue de ton app Flipp, juste au-dessus — sinon Flipp affiche tes rabais comme « non disponibles ».',
+  flippOnce0: 'Choisis la langue de ton app Flipp, juste au-dessus, sinon Flipp affiche tes rabais comme « non disponibles ».',
   flippOnce1: 'Touche « Copier le signet », plus bas.',
-  flippOnce2: 'Ouvre Safari, va sur flipp.com et connecte-toi (l’icône de personne, en haut à droite) — le même compte que ton app Flipp.',
+  flippOnce2: 'Ouvre Safari, va sur flipp.com et connecte-toi (l’icône de personne, en haut à droite) : le même compte que ton app Flipp.',
   flippOnce3: 'Toujours sur flipp.com : Partage ▸ « Ajouter un signet ». Nomme-le « Coller de Babillard ».',
   flippOnce4: 'Signets ▸ Modifier ▸ « Coller de Babillard » ▸ remplace l’adresse par ce que tu as copié. C’est fait pour toujours.',
   flippEachTitle: 'À chaque épicerie',
   flippEach1: 'Dans La liste, touche « Ma liste Flipp ».',
   flippEach2: 'Touche « Envoyer ma liste ». Safari s’ouvre sur flipp.com, ta liste voyage dans l’adresse.',
   flippEach3: 'Lance le signet « Coller de Babillard », puis « Remplacer ma liste Flipp ». Rien à coller : il trouve ta liste tout seul.',
-  flippEach4: 'C’est fait : tes rabais sont dans ton compte Flipp, avec leur photo, par magasin. L’app Flipp la montre — quitte-la et rouvre-la si elle tarde.',
+  flippEach4: 'C’est fait : tes rabais sont dans ton compte Flipp, avec leur photo, par magasin. L’app Flipp la montre. Quitte-la et rouvre-la si elle tarde.',
   flippWhat: 'Ce qui part : ce qu’il te reste à acheter. Les lignes cochées restent ici. Les rabais voyagent avec leur photo, le reste en articles écrits.',
-  flippWords: 'Pas de signet sous la main ? « Envoyer sans les rabais » envoie les mêmes lignes en texte, droit dans l’app Flipp — mais sans les photos.',
+  flippWords: 'Pas de signet sous la main ? « Envoyer sans les rabais » envoie les mêmes lignes en texte, droit dans l’app Flipp, mais sans les photos.',
   flippDealsOnly: '« Les rabais seulement » envoie les aubaines de la semaine sans y déverser le reste de l’épicerie.',
   // The way back, and the other phones.
   flippBackTitle: 'De Flipp vers Babillard',
@@ -322,7 +322,7 @@ export const FR_OPERATOR = {
   // Every convenience the phone offers (Marc, 2026-09-11: « clear up all we can do for
   // convenience in the how to »). Folded: read once, then muscle memory.
   flippTipsTitle: 'Plus pratique',
-  flippTip1: 'Mets « Coller de Babillard » dans tes Favoris Safari : sur flipp.com, touche la barre d’adresse, il est là — un tap.',
+  flippTip1: 'Mets « Coller de Babillard » dans tes Favoris Safari : sur flipp.com, touche la barre d’adresse, il est là, un tap.',
   flippTip2: 'Ou tape « Coller » dans la barre d’adresse : Safari le propose.',
   flippTip3: 'Lancé ailleurs que depuis Babillard, le signet propose « Coller ma liste Babillard » (Safari demande la permission de coller : accepte), « Vider ma liste Flipp » et « Rapporter Flipp → Babillard ».',
   flippTip4: 'Si l’app Flipp marque tes rabais « non disponibles », le signet te le dit et pointe le réglage de langue. Tu n’as jamais à refaire le signet : il se met à jour tout seul.',
@@ -334,7 +334,7 @@ export const FR_OPERATOR = {
   flippBookmarkletLabel: 'Adresse du signet',
   recipeBookmarkletTitle: 'Signet « Envoyer à Babillard »',
   storeFilterNoPostal: 'Règle d’abord ton code postal ci-dessus pour voir les magasins du coin.',
-  storeFilterError: 'Service de circulaires indisponible — réessaie plus tard.',
+  storeFilterError: 'Service de circulaires indisponible : réessaie plus tard.',
   storeFilterEmpty: 'Aucun magasin trouvé près de chez toi.',
   // Grocery aisle order — drag the aisles into YOUR store's layout; La liste's
   // « Par allée » then groups + sorts your items to follow that walk.
@@ -348,7 +348,7 @@ export const FR_OPERATOR = {
   storeCashierOn: 'Oui',
   storeCashierOff: 'Non',
   storeCashierHint:
-    'Cache les rabais de ce magasin dans « Montrer à la caisse » — pratique pour le magasin où tu fais ton épicerie.',
+    'Cache les rabais de ce magasin dans « Montrer à la caisse ». Pratique pour le magasin où tu fais ton épicerie.',
   history: 'Articles déjà achetés',
   historyEmpty: 'Rien encore : l’historique se remplit à mesure que tu coches des articles, et il nourrit l’Ajout rapide ⚡.',
   historyRename: 'Renommer',
@@ -370,7 +370,7 @@ export const FR_OPERATOR = {
     'Glisse les repas dans l’ordre de ta journée. L’étoile marque le repas vedette ; l’heure décide lequel cuisiner ensuite.',
   mealReset: 'Ordre et heures de départ',
   mealHero: 'Vedette',
-  mealHeroHint: 'Le repas vedette de la journée — celui qui fait la manchette du babillard.',
+  mealHeroHint: 'Le repas vedette de la journée. Celui qui fait la manchette du babillard.',
   mealHeroHidden: 'Le repas vedette est masqué : le babillard n’affichera pas de manchette « Ce soir ».',
   mealHourEarlier: 'Plus tôt',
   mealHourLater: 'Plus tard',
@@ -382,7 +382,7 @@ export const FR_OPERATOR = {
   carDefaultName: 'L’auto',
   carName: 'Nom du véhicule',
   carAdd: 'Ajouter un véhicule…',
-  carsEmpty: 'Aucun véhicule — « Prend l’auto » n’apparaît plus sur les rendez-vous.',
+  carsEmpty: 'Aucun véhicule : « Prend l’auto » n’apparaît plus sur les rendez-vous.',
   eventPeople: 'Pour qui ?',
   eventTakesCar: 'Prend l’auto',
   eventCarWho: 'Quelle auto ?',
@@ -406,7 +406,7 @@ export const FR_OPERATOR = {
   schedTitle: 'Horaires',
   schedEmpty: 'Aucun horaire. Ajoute les heures de travail pour savoir quand l’auto est prise.',
   schedAdd: 'Ajouter un horaire',
-  schedNoMembers: 'Ajoute d’abord une personne à la maisonnée — un horaire appartient à quelqu’un. Réglages ▸ Maison ▸ La maisonnée.',
+  schedNoMembers: 'Ajoute d’abord une personne à la maisonnée : un horaire appartient à quelqu’un. Réglages ▸ Maison ▸ La maisonnée.',
   schedLabel: 'Étiquette (Travail, Garderie…)',
   schedFrom: 'De',
   schedTo: 'à',
@@ -420,7 +420,7 @@ export const FR_OPERATOR = {
   schedEveryNWeeks: (n: number) => `Aux ${n} semaines`,
   schedEveryNWeeksShort: (n: number) => `aux ${n} sem.`,
   cercleGroupsTitle: 'Groupes du cercle',
-  cercleGroupsEmpty: 'Aucun groupe. Un groupe, c’est « Les cousins » ou « L’équipe de soccer » — crée-le dans Maison ▸ Famille avec le ＋.',
+  cercleGroupsEmpty: 'Aucun groupe. Un groupe, c’est « Les cousins » ou « L’équipe de soccer ». Crée-le dans Maison ▸ Famille avec le ＋.',
   cercleGroupMembers: (n: number) => `${n} ${n === 1 ? 'personne' : 'personnes'}`,
   cercleGroupHidden: 'Masqué du répertoire',
   // Recipe-tab pills config (migration 0045) — Réglages ▸ La cuisine ▸ Apparence.
@@ -456,7 +456,7 @@ export const FR_OPERATOR = {
     }) as Record<string, string>)[f] ?? f,
   tagsTitle: 'Étiquettes de recettes',
   tagAddPill: 'Ajouter une pastille…',
-  tagNoneUsed: 'Aucune étiquette encore. Ajoute « Végé », « Rapide »… — elles classent tes recettes en collections.',
+  tagNoneUsed: 'Aucune étiquette encore. Ajoute « Végé », « Rapide »…. Elles classent tes recettes en collections.',
   tagOnN: (n: number) => `${n} recette${n > 1 ? 's' : ''}`,
   tagUnusedHint: 'Proposée',
   tagRename: 'Renommer',
@@ -499,12 +499,12 @@ export const FR_OPERATOR = {
   schoolYearRemoveBreak: 'Retirer cette relâche',
   schoolYearClear: 'Effacer l’année scolaire',
   schoolYearClearConfirm: 'Effacer la rentrée, le dernier jour et toutes les relâches tapées ? Rien ne se récupère.',
-  schoolYearBad: 'Dates invalides — vérifie que la rentrée précède le dernier jour.',
+  schoolYearBad: 'Dates invalides : vérifie que la rentrée précède le dernier jour.',
   recapTitle: 'Bilan de la semaine',
   recapGen: 'Générer le bilan',
   recapThinking: 'Je résume…',
   thisWeekTitle: 'Cette semaine ensemble',
-  thisWeekHint: 'Un coup d’œil calme sur la semaine — ce qui s’en vient, et ce qu’on a fait ensemble. Des visages, jamais des pointages.',
+  thisWeekHint: 'Un coup d’œil calme sur la semaine. Ce qui s’en vient, et ce qu’on a fait ensemble. Des visages, pas de pointages.',
   thisWeekAhead: 'Cette semaine',
   thisWeekBehind: 'Ce qu’on a fait ensemble',
   thisWeekMeals: 'Repas',
@@ -518,7 +518,7 @@ export const FR_OPERATOR = {
   rotationHint: 'Touche les visages dans l’ordre : cocher la tâche passe au suivant.',
   thisWeekRoutines: 'Routines',
   thisWeekAheadEmpty: 'Rien de prévu cette semaine.',
-  thisWeekBehindEmpty: 'La semaine commence — rien à montrer encore.',
+  thisWeekBehindEmpty: 'La semaine commence : rien à montrer encore.',
   thisWeekYears: (n: number) => `${n} ans`,
   photo: 'Photo',
   removePhoto: 'Retirer la photo',
@@ -544,14 +544,14 @@ export const FR_OPERATOR = {
   // button reads as "not configured", never as a mystery bug.
   healthTitle: 'État des services',
   healthHint:
-    'Ce qui est branché sur cette installation. Quand un service est absent, les fonctions qui en dépendent se cachent — tout le reste marche normalement.',
+    'Ce qui est branché sur cette installation. Quand un service est absent, les fonctions qui en dépendent se cachent. Tout le reste marche normalement.',
   healthOn: 'Actif',
   healthOff: 'Non configuré',
   healthDisabled: 'Désactivé pour la maisonnée',
   healthAi: 'Assistant IA',
   healthAiWhen: 'Sans lui : la capture demande le type à la main, et les idées de repas et le récap se cachent.',
   healthPhotos: 'Photos & fichiers',
-  healthPhotosWhen: 'Sans eux : pas de photos, de mémos audio, de dessins ni de documents — les notes en texte marchent toujours.',
+  healthPhotosWhen: 'Sans eux : pas de photos, de mémos audio, de dessins ni de documents. Les notes en texte marchent toujours.',
   healthRealtime: 'Temps réel',
   healthRealtimeWhen: 'Sans lui : les écrans se rafraîchissent aux quelques secondes au lieu d’instantanément. Rien d’autre ne change.',
   healthCloudOcr: 'Lecture haute précision',
@@ -587,15 +587,15 @@ export const FR_OPERATOR = {
   ambientReturnAfter: 'Délai avant le retour',
   // A-2 (bmad/09) — les fêtes dérivées au calendrier.
   fetesLabel: 'Les fêtes au calendrier',
-  fetesHint: 'Les fêtes du Québec et du Canada s’annoncent d’elles-mêmes sur le babillard (Saint-Jean, Action de grâce, Noël…). Juste une ligne calme — rien à gérer, rien à créer.',
+  fetesHint: 'Les fêtes du Québec et du Canada s’annoncent d’elles-mêmes sur le babillard (Saint-Jean, Action de grâce, Noël…). Juste une ligne calme. Rien à gérer, rien à créer.',
   // D-21 (bmad/10) « Sortir le bac » — the flagged-chore evening announce, per-device opt-out.
   binAnnounceLabel: 'L’annonce du soir (tâches)',
-  binAnnounceHint: 'Une tâche cochée « Annoncer la veille au soir » se rappelle d’elle-même le soir d’avant — « c’est le soir du bac bleu ».',
+  binAnnounceHint: 'Une tâche cochée « Annoncer la veille au soir » se rappelle d’elle-même le soir d’avant : « c’est le soir du bac bleu ».',
   // E-35 — « Emporter mes données » (Réglages ▸ Système ▸ Appareils & accès).
   takeoutTitle: 'Emporter mes données',
-  takeoutHint: 'Tout ce que Babillard garde pour ta maisonnée, en un seul fichier JSON — à toi. Une copie de secours se fait aussi chaque nuit, automatiquement.',
+  takeoutHint: 'Tout ce que Babillard garde pour ta maisonnée, en un seul fichier JSON, à toi. Une copie de secours se fait aussi chaque nuit, automatiquement.',
   householdTz: 'Fuseau horaire',
-  householdTzHint: 'Où commence la journée de la maisonnée. Tout ce qui a une date s’y range — sur le babillard, sur les téléphones, partout. Un téléphone en voyage garde la journée de la maison.',
+  householdTzHint: 'Où commence la journée de la maisonnée. Tout ce qui a une date s’y range : sur le babillard, sur les téléphones, partout. Un téléphone en voyage garde la journée de la maison.',
   takeoutBtn: 'Télécharger mes données (JSON)',
   takeoutReadableBtn: 'Version lisible (Markdown)',
   takeoutReadableHint: 'Tes recettes, la liste, le souper, les gens et les notes dans un fichier texte qu’on peut lire, imprimer ou garder ailleurs. Le JSON reste la copie fidèle, celle qu’on peut restaurer.',
@@ -605,7 +605,7 @@ export const FR_OPERATOR = {
   restoreHint: 'Une copie de nuit, ou le fichier ci-dessus. Le contenu de la maisonnée est remplacé ; les appareils jumelés et les comptes restent.',
   restoreGo: 'Restaurer',
   restoreFromFile: 'Depuis un fichier…',
-  restoreNoCopies: 'Aucune copie de nuit pour l’instant — la première arrive cette nuit.',
+  restoreNoCopies: 'Aucune copie de nuit pour l’instant : la première arrive cette nuit.',
   restoreBadFile: 'Ce fichier n’est pas une copie Babillard.',
   restoreConfirm: (when: string) =>
     `Remplacer tout le contenu de la maisonnée par la copie du ${when} ? Ce qui a été ajouté depuis disparaît. Les appareils jumelés et les comptes restent.`,
@@ -613,7 +613,7 @@ export const FR_OPERATOR = {
   // « Repartir à neuf » (2026-09-23) — le petit frère de « Supprimer » : tout le contenu
   // part, le compte reste. Mêmes verrous (mot de passe + nom retapé, leaveName*).
   startOverTitle: 'Repartir à neuf',
-  startOverHint: 'Tout le contenu part : les exemples, ce que tu as essayé, les repas, la liste, les recettes, les personnes, les photos. Le compte, les appareils jumelés et les réglages restent. Emporte tes données d’abord — le bouton est juste au-dessus.',
+  startOverHint: 'Tout le contenu part : les exemples, ce que tu as essayé, les repas, la liste, les recettes, les personnes, les photos. Le compte, les appareils jumelés et les réglages restent. Emporte tes données d’abord. Le bouton est juste au-dessus.',
   startOverGo: 'Tout vider',
   startOverConfirm: 'Tout vider et repartir à neuf ? Le contenu au complet et les photos disparaissent ; le compte, les appareils et les réglages restent.',
   startOverDone: 'C’est vidé. Le babillard est à toi, tout neuf.',
@@ -621,7 +621,7 @@ export const FR_OPERATOR = {
   // demander à un inconnu de l'essayer. Volontairement sous l'export : la première
   // chose à offrir à quelqu'un qui s'en va, c'est ses affaires.
   leaveTitle: 'Supprimer la maisonnée',
-  leaveHint: 'Tout part : les repas, la liste, les recettes, les personnes, les photos, les appareils jumelés et le compte. Rien ne se récupère. Emporte tes données d’abord — le bouton est juste au-dessus.',
+  leaveHint: 'Tout part : les repas, la liste, les recettes, les personnes, les photos, les appareils jumelés et le compte. Rien ne se récupère. Emporte tes données d’abord. Le bouton est juste au-dessus.',
   leaveNameLabel: (name: string) => `Écris le nom de la maisonnée pour confirmer : ${name}`,
   leaveNamePlaceholder: 'Le nom de la maisonnée',
   leaveGo: 'Supprimer pour de bon',
@@ -630,7 +630,7 @@ export const FR_OPERATOR = {
   ambientPreview: 'Aperçu maintenant',
   // F-47 — le souffle de l'heure (l'anti-notification).
   ambientBreath: 'Le souffle de l’heure',
-  ambientBreathHint: 'Au sommet de l’heure, l’horloge de veille respire une fois — sans son, sans pastille. Le battement de cœur de la maison.',
+  ambientBreathHint: 'Au sommet de l’heure, l’horloge de veille respire une fois, sans son, sans pastille. Le battement de cœur de la maison.',
   ambientOnWord: 'Activé',
   ambientOffWord: 'Désactivé',
   // « Mes habitudes » — quand « Le point du jour » s'ouvre de lui-même (C-15 :
@@ -641,14 +641,14 @@ export const FR_OPERATOR = {
   habitCheckinReminders: 'Rappels d’habitudes',
   habitCheckinDefi: 'Le défi du jour',
   habitCheckinDefiHint: 'Une petite idée à essayer en famille, chaque jour. Éteint tant que tu ne le demandes pas ; un défi déjà pris aujourd’hui reste visible.',
-  habitCheckinRemindersHint: 'Aux heures que tu as choisies, sur l’écran allumé — jamais dans ta poche, jamais pendant une routine ou un formulaire.',
+  habitCheckinRemindersHint: 'Aux heures que tu as choisies, sur l’écran allumé. Pas dans ta poche, et pas pendant une routine ou un formulaire.',
   habitCheckinReplay: 'Rejouer l’ouverture du jour',
   ambientMinutes: (n: number) => (n === 1 ? '1 minute' : `${n} minutes`),
   // Rendered under the screensaver toggle. It USED to say « seulement sur un
   // kiosque » and was never rendered anywhere — both wrong: HubLayout arms the
   // idle cycle on every surface (a wall tablet signed in as operator reads as
   // surface=mobile), so a phone really does fade to the clock after idleMin.
-  ambientNote: 'L’économiseur s’affiche sur CET appareil — tablette murale comme téléphone. Touche l’écran pour le réveiller ; rien n’est jamais perdu.',
+  ambientNote: 'L’économiseur s’affiche sur CET appareil. Tablette murale comme téléphone. Touche l’écran pour le réveiller ; rien n’est jamais perdu.',
   aiTestTitle: 'État de l’IA',
   aiTestBtn: 'Tester l’IA',
   aiTestRunning: 'Test en cours…',

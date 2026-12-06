@@ -130,7 +130,7 @@ export function ThisWeekTogetherSection({ help }: { help?: HelpMode }) {
                   className="tidy-btn a-regler__snooze"
                   onClick={() => snooze(f)}
                   title={t.aRegler.snooze}
-                  aria-label={`${t.aRegler.snooze} — ${r.text}`}
+                  aria-label={`${t.aRegler.snooze} · ${r.text}`}
                 >
                   <Icon name="clock-counter-clockwise-bold" size={15} />
                 </button>

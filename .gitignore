@@ -48,3 +48,6 @@ functions/test/fixtures/recipes/corpus/*/expected.proposed.json
 # Recipe corpus drafts: a proposal is never the truth (scripts/recipe-corpus.mjs, recipe-photos.mjs)
 functions/test/fixtures/recipes/**/expected.proposed.json
 functions/test/fixtures/recipes/**/*.transcript.proposed.txt
+
+# copy lint scratch (scripts/copy-lint.mjs)
+.copylint

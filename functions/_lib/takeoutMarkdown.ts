@@ -167,7 +167,7 @@ export function takeoutMarkdown(data: Takeout, lang: Lang = 'fr'): string {
     out.push(`## ${t.supper}`, '')
     for (const m of meals) {
       const { iso, dow } = dayOf(num(m.date) ?? 0)
-      out.push(`- **${t.days[dow]} ${iso}** — ${inline(str(m.title))}`)
+      out.push(`- **${t.days[dow]} ${iso}** · ${inline(str(m.title))}`)
     }
     out.push('')
   }
@@ -189,7 +189,7 @@ export function takeoutMarkdown(data: Takeout, lang: Lang = 'fr'): string {
       if (bday) bits.push(`${t.birthday} ${bday.replace(/^0000-/, '')}`)
       if (str(c.email)) bits.push(str(c.email))
       if (str(c.phone)) bits.push(str(c.phone))
-      out.push(`- ${inline(full)}${bits.length ? ` — ${bits.join(' · ')}` : ''}`)
+      out.push(`- ${inline(full)}${bits.length ? ` · ${bits.join(' · ')}` : ''}`)
     }
     out.push('')
   }
@@ -199,7 +199,7 @@ export function takeoutMarkdown(data: Takeout, lang: Lang = 'fr'): string {
     out.push(`## ${t.notes}`, '')
     for (const n of notes.sort((a, b) => (num(a.created_at) ?? 0) - (num(b.created_at) ?? 0))) {
       const when = dayOf(num(n.created_at) ?? 0).iso
-      out.push(`- _${when}_ — ${inline(str(n.text))}`)
+      out.push(`- _${when}_ · ${inline(str(n.text))}`)
     }
     out.push('')
   }
@@ -211,7 +211,7 @@ export function takeoutMarkdown(data: Takeout, lang: Lang = 'fr'): string {
       const cards = jsonArray(r.cards_json)
         .map((c) => (c && typeof c === 'object' ? str((c as Row).label) : ''))
         .filter(Boolean)
-      out.push(`- **${inline(str(r.name))}**${cards.length ? ` — ${cards.map(inline).join(' → ')}` : ''}`)
+      out.push(`- **${inline(str(r.name))}**${cards.length ? ` · ${cards.map(inline).join(' → ')}` : ''}`)
     }
     out.push('')
   }

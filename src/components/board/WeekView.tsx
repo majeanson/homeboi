@@ -82,8 +82,8 @@ export function WeekView({
   const lastDay = addLocalDays(to, -1)
   const sameMonth = localYMD(from).month === localYMD(lastDay).month
   const weekLabel = sameMonth
-    ? `${dayNum(from, lang)} – ${formatDayShort(lastDay, lang)}`
-    : `${formatDayShort(from, lang)} – ${formatDayShort(lastDay, lang)}`
+    ? `${dayNum(from, lang)}–${formatDayShort(lastDay, lang)}`
+    : `${formatDayShort(from, lang)}–${formatDayShort(lastDay, lang)}`
 
   const byDay = useMemo(() => bucketByDay(data, face), [data, face])
   const tripsByDay = useMemo(() => tripSpansByDay(data?.trips, from, to), [data, from, to])

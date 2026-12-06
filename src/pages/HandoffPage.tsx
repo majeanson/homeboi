@@ -261,7 +261,7 @@ export function HandoffPage() {
                 {wifi?.ssid && <WifiBlock ssid={wifi.ssid} password={wifi.password} />}
                 {data?.binDay && (
                   <p className="handoff__line">
-                    <Icon name="sparkle-bold" size={16} /> {t.shareMode.binDay} — <strong>{data.binDay}</strong>
+                    <Icon name="sparkle-bold" size={16} /> {t.shareMode.binDay} · <strong>{data.binDay}</strong>
                   </p>
                 )}
                 {data?.houseRules && <p className="handoff__rules">{data.houseRules}</p>}
@@ -288,7 +288,7 @@ export function WifiBlock({ ssid, password }: { ssid: string; password: string |
   return (
     <div className="handoff__wifi">
       <p className="handoff__line">
-        <InlineIcon name="wifi-high-bold" /> {t.shareMode.wifi} — <strong>{ssid}</strong>
+        <InlineIcon name="wifi-high-bold" /> {t.shareMode.wifi} · <strong>{ssid}</strong>
       </p>
       {password && (
         <button type="button" className="btn btn--ghost mono handoff__wifi-pw" onClick={copy} aria-label={t.shareMode.copy}>

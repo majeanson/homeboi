@@ -630,7 +630,7 @@ function GhostRow({
             value={days}
             onChange={(e) => setDays(e.target.value)}
             onBlur={commit}
-            aria-label={`${item.label} — ${t.ghost.every}`}
+            aria-label={`${item.label} · ${t.ghost.every}`}
           />
         )}
         {t.ghost.days}

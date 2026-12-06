@@ -46,7 +46,7 @@ export function ColorPicker({
             className={'colorpick__dot' + (sel ? ' is-sel' : '') + (isTaken ? ' is-taken' : '')}
             style={{ background: c }}
             onClick={() => onChange(c)}
-            aria-label={isTaken && takenLabel ? `${c} — ${takenLabel}` : c}
+            aria-label={isTaken && takenLabel ? `${c} · ${takenLabel}` : c}
             aria-pressed={sel}
             title={isTaken ? takenLabel : undefined}
           />

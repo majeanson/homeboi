@@ -134,7 +134,7 @@ export const onRequestGet = authed(async (ctx, actor) => {
   } else {
     postal = await householdPostal(ctx.env, actor.householdId)
   }
-  if (!postal) return badRequest('Code postal requis — réglez-le dans les réglages.')
+  if (!postal) return badRequest('Code postal requis : réglez-le dans les réglages.')
 
   // Only the stores the operator kept in the settings allowlist make it onto the
   // list. An empty allowlist means no filter — every store is considered.

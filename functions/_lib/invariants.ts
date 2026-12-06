@@ -178,7 +178,7 @@ export const INVARIANTS: readonly Invariant[] = [
   {
     key: 'media-pair',
     title: 'media_key est mis ssi media_kind est mis',
-    why: "Une clé sans genre est un blob R2 que rien ne sait afficher et que la sweep ne libère pas ; un genre sans clé rend une pièce jointe vide. CLAUDE.md l'écrit comme un invariant — personne ne le vérifiait.",
+    why: "Une clé sans genre est un blob R2 que rien ne sait afficher et que la sweep ne libère pas ; un genre sans clé rend une pièce jointe vide. CLAUDE.md l'écrit comme un invariant · personne ne le vérifiait.",
     run: async (db, schema, hh) => {
       const tables = mediaPairTables(schema)
       if (tables.length === 0) return { status: 'skipped', reason: 'aucune table ne porte la paire' }
@@ -264,7 +264,7 @@ export const INVARIANTS: readonly Invariant[] = [
                    OR json_type("${table}"."${column}") <> '${kind}')`,
               hh,
               table,
-              (r) => `${column} : ${r.v == null ? 'NULL' : r.v === '' ? 'vide' : `pas un ${kind} JSON — « ${String(r.v).slice(0, 60)} »`}`,
+              (r) => `${column} : ${r.v == null ? 'NULL' : r.v === '' ? 'vide' : `pas un ${kind} JSON · « ${String(r.v).slice(0, 60)} »`}`,
             )),
           )
         } catch (err) {
@@ -281,7 +281,7 @@ export const INVARIANTS: readonly Invariant[] = [
   {
     key: 'member-refs',
     title: 'Une réf membre pointe vers un membre DE CETTE maisonnée',
-    why: "Une FK ne connaît pas les maisonnées : `REFERENCES members(id)` accepte parfaitement le membre de quelqu'un d'autre. C'est la moitié que seule une vérification comme celle-ci peut voir — et c'est une frontière de locataire déguisée en clé étrangère valide.",
+    why: "Une FK ne connaît pas les maisonnées : `REFERENCES members(id)` accepte parfaitement le membre de quelqu'un d'autre. C'est la moitié que seule une vérification comme celle-ci peut voir · et c'est une frontière de locataire déguisée en clé étrangère valide.",
     run: async (db, schema, hh) => {
       // TWO DIFFERENT BUGS, AND ONLY ONE OF THEM IS A DANGLING REF.
       //
@@ -336,7 +336,7 @@ export const INVARIANTS: readonly Invariant[] = [
   {
     key: 'expired-deals',
     title: 'Une aubaine encore sur la liste est encore valide',
-    why: "Une aubaine périmée qui reste à cocher envoie quelqu'un à l'épicerie avec un prix qui n'existe plus — la caisse est le pire endroit pour l'apprendre.",
+    why: "Une aubaine périmée qui reste à cocher envoie quelqu'un à l'épicerie avec un prix qui n'existe plus · la caisse est le pire endroit pour l'apprendre.",
     run: async (db, schema, hh, now) => {
       if (!has(schema.get('list_items'), 'id', 'deal_json', 'checked_at', 'household_id')) {
         return { status: 'skipped', reason: 'list_items sans deal_json/checked_at' }
@@ -361,7 +361,7 @@ export const INVARIANTS: readonly Invariant[] = [
           continue // a malformed deal_json is the json-columns check's business, not this one
         }
         if (dealEnded(validTo, now)) {
-          out.push({ table: 'list_items', id: row.id, detail: `« ${row.text} » — aubaine finie le ${validTo}` })
+          out.push({ table: 'list_items', id: row.id, detail: `« ${row.text} » · aubaine finie le ${validTo}` })
         }
       }
       return capped(out, `${results.length} ligne(s) avec une aubaine`)
@@ -371,7 +371,7 @@ export const INVARIANTS: readonly Invariant[] = [
   {
     key: 'list-positions',
     title: 'Deux lignes de la liste ne partagent pas une position',
-    why: "Sur la liste, `position` EST l'ordre à la main (mig 0078). Deux lignes à la même position rendent l'ordre dépendant du tri de secours — donc l'épicerie se réordonne toute seule entre deux chargements.",
+    why: "Sur la liste, `position` EST l'ordre à la main (mig 0078). Deux lignes à la même position rendent l'ordre dépendant du tri de secours · donc l'épicerie se réordonne toute seule entre deux chargements.",
     run: async (db, schema, hh) => {
       if (!has(schema.get('list_items'), 'position', 'household_id')) {
         return { status: 'skipped', reason: 'list_items sans position' }
@@ -428,7 +428,7 @@ export const INVARIANTS: readonly Invariant[] = [
   {
     key: 'table-scope',
     title: 'Toute table vivante appartient à une maisonnée ou dit pourquoi non',
-    why: "Une table sans portée n'est ni balayée par le bac à sable, ni exportée par la sauvegarde, ni isolée entre locataires. C'est la seule vérification ici qui regarde le SCHÉMA plutôt que les lignes — et elle double le garde de build, contre la vraie base.",
+    why: "Une table sans portée n'est ni balayée par le bac à sable, ni exportée par la sauvegarde, ni isolée entre locataires. C'est la seule vérification ici qui regarde le SCHÉMA plutôt que les lignes · et elle double le garde de build, contre la vraie base.",
     run: async (_db, schema) => {
       const out: Violation[] = []
       for (const t of schema.values()) {
@@ -492,10 +492,10 @@ export function summarize(report: { at: number; reports: InvariantReport[] }): s
       : `${bad.length} invariant(s) brisé(s) sur ${report.reports.length}.`,
   )
   for (const r of report.reports) {
-    if (r.outcome.status === 'ok') lines.push(`✓ ${r.title} — ${r.outcome.checked}`)
-    else if (r.outcome.status === 'skipped') lines.push(`· ${r.title} — NON VÉRIFIÉ : ${r.outcome.reason}`)
+    if (r.outcome.status === 'ok') lines.push(`✓ ${r.title} · ${r.outcome.checked}`)
+    else if (r.outcome.status === 'skipped') lines.push(`· ${r.title} · NON VÉRIFIÉ : ${r.outcome.reason}`)
     else {
-      lines.push(`✗ ${r.title} — ${r.outcome.total} ligne(s)`)
+      lines.push(`✗ ${r.title} · ${r.outcome.total} ligne(s)`)
       lines.push(`    pourquoi : ${r.why}`)
       for (const v of r.outcome.violations) lines.push(`    ${v.table} ${v.id} : ${v.detail}`)
       if (r.outcome.total > r.outcome.violations.length) {

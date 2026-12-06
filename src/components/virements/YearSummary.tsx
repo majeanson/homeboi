@@ -53,13 +53,13 @@ export function YearSummary({
   const nameOf = (id: string | null) => (id ? (members.find((m) => m.id === id)?.displayName ?? '?') : v.yearNobody)
   const money = (cents: number) => formatMoneyExact(cents, lang)
   const who = (row: YearMemberTotal) =>
-    row.payments > 0 ? `${nameOf(row.memberId)} — ${v.yearPayments(row.payments, money(row.cents))}` : `${nameOf(row.memberId)} — ${money(row.cents)}`
+    row.payments > 0 ? `${nameOf(row.memberId)} · ${v.yearPayments(row.payments, money(row.cents))}` : `${nameOf(row.memberId)} · ${money(row.cents)}`
 
   // THE COPYABLE BLOCK. Built from the same rows the panel renders, so what lands on
   // the clipboard is what the reader was looking at — never a second rendering that
   // can drift from the first.
   const text = () => {
-    const out: string[] = [`${v.yearFold} — ${summary.year}`, '']
+    const out: string[] = [`${v.yearFold} · ${summary.year}`, '']
     for (const p of summary.plans) {
       out.push(p.title || v.yearUnknownPlan)
       for (const row of p.byMember) out.push(`  ${who(row)}`)
@@ -69,10 +69,10 @@ export function YearSummary({
     // de maman » is a line of this household's year, not a footnote to one.
     for (const x of summary.extras) {
       out.push(x.label || v.yearUnnamed)
-      for (const row of x.byMember) out.push(`  ${nameOf(row.memberId)} — ${money(row.cents)}`)
+      for (const row of x.byMember) out.push(`  ${nameOf(row.memberId)} · ${money(row.cents)}`)
     }
     out.push('', `${v.yearTotal} : ${money(summary.totalCents)}`)
-    for (const row of summary.byMember) out.push(`  ${nameOf(row.memberId)} — ${money(row.cents)}`)
+    for (const row of summary.byMember) out.push(`  ${nameOf(row.memberId)} · ${money(row.cents)}`)
     if (summary.firstSentAt != null && summary.lastSentAt != null) {
       out.push(
         '',
@@ -123,7 +123,7 @@ export function YearSummary({
               <ul>
                 {x.byMember.map((row) => (
                   <li className="mono" key={row.memberId ?? ''}>
-                    {nameOf(row.memberId)} — {money(row.cents)}
+                    {nameOf(row.memberId)} · {money(row.cents)}
                   </li>
                 ))}
               </ul>
@@ -137,7 +137,7 @@ export function YearSummary({
             <ul>
               {summary.byMember.map((row) => (
                 <li className="mono" key={row.memberId ?? ''}>
-                  {nameOf(row.memberId)} — {money(row.cents)}
+                  {nameOf(row.memberId)} · {money(row.cents)}
                 </li>
               ))}
             </ul>

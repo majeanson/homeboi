@@ -40,7 +40,7 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
   if (!inviteAccepted(ctx.env, body?.invite)) return forbidden('Code d’invitation invalide.')
 
   const existing = await ctx.env.DB.prepare('SELECT email FROM operators WHERE email = ?').bind(email).first()
-  if (existing) return conflict('Un compte existe déjà pour ce courriel — connecte-toi.')
+  if (existing) return conflict('Un compte existe déjà pour ce courriel. Connecte-toi.')
   // Counted HERE, once the request is a real account about to exist (a typo above costs
   // nothing): each new household brings its own AI and upload budget (0159, P0 #6).
   if (await overIpDailyCap(ctx.env, ctx.request, 'account')) return tooManyRequests()
@@ -64,7 +64,7 @@ export const onRequestPost: PagesFunction<Env> = async (ctx) => {
       ).bind(email, householdId, ts, await hashPassword(password), mailEnabled(ctx.env) ? null : ts),
     ])
   } catch {
-    return conflict('Un compte existe déjà pour ce courriel — connecte-toi.')
+    return conflict('Un compte existe déjà pour ce courriel. Connecte-toi.')
   }
   // Counted once the account exists — never the weekly walk's Resend test inbox (0141).
   if (!isWalkerEmail(email)) await countDoor(ctx.env, 'signup')

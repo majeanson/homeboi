@@ -50,7 +50,7 @@ export function AislePicker({
   // never a mystery glyph (and stays honest about auto vs. a set override).
   const title =
     current === 'auto'
-      ? `${t.list.aisleLabel} · ${t.list.aisleAuto} — ${shown.label[lang]}`
+      ? `${t.list.aisleLabel} · ${t.list.aisleAuto} · ${shown.label[lang]}`
       : `${t.list.aisleLabel} · ${shown.label[lang]}`
   const select = (
     <select
@@ -61,7 +61,7 @@ export function AislePicker({
       aria-label={title}
       title={title}
     >
-      <option value="auto">{`${t.list.aisleAuto} — ${AISLE_BY_ID[guess].emoji} ${AISLE_BY_ID[guess].label[lang]}`}</option>
+      <option value="auto">{`${t.list.aisleAuto} · ${AISLE_BY_ID[guess].emoji} ${AISLE_BY_ID[guess].label[lang]}`}</option>
       {AISLES.map((a) => (
         <option key={a.id} value={a.id}>{`${a.emoji} ${a.label[lang]}`}</option>
       ))}

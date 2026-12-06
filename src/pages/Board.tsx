@@ -1636,7 +1636,7 @@ export function Board() {
           door; each thing it names is already one tap away on the board below. */}
       {me && pourToi.length > 0 && (
         <p className="pourtoi" style={{ '--tint': me.colour, '--tint-ink': tintInk(me.colour) } as CSSProperties}>
-          <span className="pourtoi__name">{greetName(me.display_name)}</span> — {pourToi.join(' · ')}
+          <span className="pourtoi__name">{greetName(me.display_name)}</span> · {pourToi.join(' · ')}
         </p>
       )}
       {help.hint && <HelpHint card="board" />}

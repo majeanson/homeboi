@@ -101,7 +101,7 @@ export const onRequestPost = authed(async (ctx, actor) => {
         .bind(guestId, actor.householdId, kind, targetKey, label, lang, now, expiresAt)
         .run()
     } catch {
-      return serverError('Impossible de créer le lien durable — réessaie.')
+      return serverError('Impossible de créer le lien durable. Réessaie.')
     }
   } else {
     // Record the link so it can be listed + revoked (§509). MANDATORY like the standing
@@ -115,7 +115,7 @@ export const onRequestPost = authed(async (ctx, actor) => {
         .bind(guestId, actor.householdId, kind, targetKey, label || null, lang, now, expiresAt)
         .run()
     } catch {
-      return serverError('Impossible de créer le lien — réessaie.')
+      return serverError('Impossible de créer le lien. Réessaie.')
     }
   }
 

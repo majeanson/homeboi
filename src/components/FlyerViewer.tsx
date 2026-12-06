@@ -442,7 +442,7 @@ export function FlyerViewer({
                   className={`flyer-grid__cell${selectedIdx === idx ? ' is-hit' : ''}`}
                   style={ratio ? { aspectRatio: ratio } : undefined}
                   onClick={() => setSelectedIdx(idx)}
-                  aria-label={it.price != null ? `${it.name} — ${money(it.price, lang)}` : it.name}
+                  aria-label={it.price != null ? `${it.name} · ${money(it.price, lang)}` : it.name}
                 >
                   <FlyerImg src={it.image} alt={it.name} />
                 </button>
@@ -491,7 +491,7 @@ export function FlyerViewer({
                         className={`flyer-item${isHit ? ' is-hit' : ''}`}
                         style={style}
                         onClick={() => setSelectedIdx(idx)}
-                        aria-label={it.price != null ? `${it.name} — ${money(it.price, lang)}` : it.name}
+                        aria-label={it.price != null ? `${it.name} · ${money(it.price, lang)}` : it.name}
                       >
                         {it.image && <FlyerImg src={it.image} alt={it.name} />}
                         {isHit && (

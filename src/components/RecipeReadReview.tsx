@@ -379,12 +379,12 @@ export function RecipeReadReview({
             the photo itself was blurred / shaded / cut at the edge. */}
         {report?.readerAttempts.length ? (
           <p className="read-review__hint read-review__audit mono" data-testid="read-review-fallback">
-            <Icon name="warning-bold" size={14} /> {t.recipes.readerFallback(report.readerModel ? modelLabel(report.readerModel) : t.recipes.reportReaderDevice)} — {attemptsText(report.readerAttempts, t)}
+            <Icon name="warning-bold" size={14} /> {t.recipes.readerFallback(report.readerModel ? modelLabel(report.readerModel) : t.recipes.reportReaderDevice)} · {attemptsText(report.readerAttempts, t)}
           </p>
         ) : null}
         {report?.structuringAttempts.length ? (
           <p className="read-review__hint read-review__audit mono" data-testid="read-review-structuring-fallback">
-            <Icon name="warning-bold" size={14} /> {t.recipes.structuringFallback} — {attemptsText(report.structuringAttempts, t)}
+            <Icon name="warning-bold" size={14} /> {t.recipes.structuringFallback} · {attemptsText(report.structuringAttempts, t)}
           </p>
         ) : null}
         {report?.photoWarnings.length ? (
@@ -686,7 +686,7 @@ function ReadReportPanel({ report, fromText }: { report: ReadReport; fromText: b
         report.photoWarnings.length ? (
           report.photoWarnings.map((w, i) => (
             <p key={i}>
-              ⚠ {report.pages > 1 ? `${t.recipes.reportPhotoPage(w.page + 1)} — ` : ''}
+              ⚠ {report.pages > 1 ? `${t.recipes.reportPhotoPage(w.page + 1)} · ` : ''}
               {photoWarnText(w.kind, t)}
             </p>
           ))

@@ -24,8 +24,8 @@ export const KITCHEN_TAB_HELP = {
     card: 'kitchen',
     point: 2,
     body: {
-      fr: 'Ce qui manque et La réserve — des drapeaux « il en manque », jamais un inventaire.',
-      en: 'What’s running low and The stash — “running low” flags, never an inventory.',
+      fr: 'Ce qui manque et La réserve : des drapeaux « il en manque », pas un inventaire.',
+      en: 'What’s running low and The stash: “running low” flags, not an inventory.',
     },
   },
   recipes: {
@@ -65,16 +65,16 @@ export const KITCHEN_TAB_HELP = {
     card: 'kitchen',
     point: 2,
     body: {
-      fr: 'Marque un aliment « il en manque » ; coche-le pour l’envoyer sur la liste d’épicerie. Un simple drapeau, jamais un inventaire à compter.',
-      en: 'Flag a food “running low”; check it to send it to the grocery list. Just a flag, never an inventory to count.',
+      fr: 'Marque un aliment « il en manque » ; coche-le pour l’envoyer sur la liste d’épicerie. Un simple drapeau, rien à compter.',
+      en: 'Flag a food “running low”; check it to send it to the grocery list. Just a flag, with nothing to count.',
     },
   },
   useSoon: {
     card: 'kitchen',
     point: 8,
     body: {
-      fr: 'Ce qui est à utiliser bientôt avant que ça se perde. Ça n’achète rien — ça nourrit plutôt l’idée « finis ce que tu as » de « Qu’est-ce qu’on mange ? ».',
-      en: 'What to use up soon before it spoils. It buys nothing — it feeds the “use what you have” idea in “What’s for supper?” instead.',
+      fr: 'Ce qui est à utiliser bientôt avant que ça se perde. Ça n’achète rien. Ça nourrit plutôt l’idée « finis ce que tu as » de « Qu’est-ce qu’on mange ? ».',
+      en: 'What to use up soon before it spoils. It buys nothing. It feeds the “use what you have” idea in “What’s for supper?” instead.',
     },
   },
   reserve: {
@@ -91,8 +91,8 @@ export const KITCHEN_TAB_HELP = {
     card: 'recipes',
     point: 5,
     body: {
-      fr: '« Filtrer » ouvre les pastilles (Quoi cuisiner ?, Favoris, ≤ 30 min…) et tes étiquettes : elles se cumulent, et le chiffre sur le bouton dit combien sont actives. Fermé, c’est le livre au complet — touche une recette pour l’ouvrir ou la planifier comme repas.',
-      en: '« Filter » pops the pills (What can I cook?, Favorites, ≤ 30 min…) and your tags: they stack, and the number on the button says how many are on. Closed, it’s the whole book — tap a recipe to open it or plan it as a meal.',
+      fr: '« Filtrer » ouvre les pastilles (Quoi cuisiner ?, Favoris, ≤ 30 min…) et tes étiquettes : elles se cumulent, et le chiffre sur le bouton dit combien sont actives. Fermé, c’est le livre au complet. Touche une recette pour l’ouvrir ou la planifier comme repas.',
+      en: '« Filter » pops the pills (What can I cook?, Favorites, ≤ 30 min…) and your tags: they stack, and the number on the button says how many are on. Closed, it’s the whole book. Tap a recipe to open it or plan it as a meal.',
     },
   },
   collections: {
@@ -108,8 +108,8 @@ export const KITCHEN_TAB_HELP = {
     card: 'board',
     point: 4,
     body: {
-      fr: 'La loupe : une seule recherche pour tout — recettes, personnes, listes, rendez-vous… et le guide.',
-      en: 'The magnifier: one search for everything — recipes, people, lists, appointments… and the guide.',
+      fr: 'La loupe : une seule recherche pour tout. Recettes, personnes, listes, rendez-vous… et le guide.',
+      en: 'The magnifier: one search for everything. Recipes, people, lists, appointments… and the guide.',
     },
   },
 } satisfies Record<string, HelpEntry>

@@ -260,7 +260,7 @@ function ListItemRow({
             // (PARITY.md ¹³, the desktop-reachability rule). preventDefault so
             // an arrow moves the ROW, not the page scroll.
             tabIndex={0}
-            aria-label={`${t.list.reorderHint} — ${text}`}
+            aria-label={`${t.list.reorderHint} · ${text}`}
             title={t.list.reorderHint}
             onPointerDown={(e) => dnd!.start(zoneId, text, e)}
             onKeyDown={(e) => {
@@ -284,7 +284,7 @@ function ListItemRow({
             </span>
           </span>
         ) : (
-        <button type="button" className="list-row__img" onClick={onName} aria-label={`${nameLabel} — ${text}`}>
+        <button type="button" className="list-row__img" onClick={onName} aria-label={`${nameLabel} · ${text}`}>
           {picto ? (
             // The item's own picture (milk/bread/apple…) so the list reads as
             // distinct things, not a column of identical carts.
@@ -358,14 +358,14 @@ function ListItemRow({
           <RowActions
             className="list-row__acts"
             onEdit={onName}
-            editLabel={`${nameLabel} — ${text}`}
+            editLabel={`${nameLabel} · ${text}`}
             onDelete={onDelete}
-            deleteLabel={`${deleteLabel} — ${text}`}
+            deleteLabel={`${deleteLabel} · ${text}`}
             size={16}
           />
         )}
         {!readOnly && (
-          <CheckDisc className="list-row__toggle" done={checked} onClick={onToggle} label={`${toggleLabel} — ${text}`} />
+          <CheckDisc className="list-row__toggle" done={checked} onClick={onToggle} label={`${toggleLabel} · ${text}`} />
         )}
       </div>
     </div>

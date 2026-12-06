@@ -64,7 +64,7 @@
 
 ## 2. The document map
 
-**Nine** root `.md` files beside this one and `README.md`. They are **not**
+**Ten** root `.md` files beside this one and `README.md`. They are **not**
 interchangeable. Read this table before opening any of them.
 
 > **The checkbox convention** (repo-wide, adopted 2026-08-28 — this is the canonical
@@ -99,7 +99,7 @@ interchangeable. Read this table before opening any of them.
 | **STATE.md** | ← you are here | The front door. Start here. §4 is what is open. |
 | `CLAUDE.md` | **Law** | Build-by-reuse rules, conventions, the primitive table. Read before writing code. |
 | `PARITY.md` | **Playbook** | The dimensions D1–D17, the door taxonomy, the undo tiers and the new-entity/new-action checklist (merged with `ACTIONS.md` in review #42; the old matrices are in git). A template: copy, don't tick. |
-| `LEAN.md` · `DISCOVERY.md` · `COMPONENTS.md` · `OFFLINE.md` · `DEPLOY.md` | Reference | Consult when touching their concern. |
+| `LEAN.md` · `DISCOVERY.md` · `COMPONENTS.md` · `OFFLINE.md` · `DEPLOY.md` · `VOICE.md` | Reference | Consult when touching their concern. |
 | `PLAN-mots-and-lifecycle-followups.md` | ⚪ Idea pool | 12 designed features, walked with Marc 2026-09-25: 7 accepted and shipped, 4 dismissed. Closed. |
 | ~~`bmad/`~~ | **Deleted 2026-09-17** | The planning folder and the archive: brief, PRD, architecture, the idea pools, every finished ledger, and this file's own past. ~10 000 lines of documents about an app that is built. **In git, not in the tree** — `git log --diff-filter=D -- bmad/` finds the deleting commit; `git show <sha>^:bmad/<file>` reads any of it. Code comments still cite its tags (`NFR-CALM-1`, `PRD C5`, `bmad/08 E-36`); they are labels now, not pointers (see CLAUDE.md ▸ Requirement tags). |
 

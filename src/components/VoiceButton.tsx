@@ -32,7 +32,7 @@ export function VoiceButton({ voice, label }: { voice: VoiceInput; label: string
       className={'capture__voice' + (voice.listening ? ' is-listening' : '') + (blocked ? ' is-blocked' : '')}
       onClick={voice.start}
       disabled={!online}
-      label={title ? `${label} — ${title}` : label}
+      label={title ? `${label} · ${title}` : label}
       pressed={voice.listening}
       title={title ?? null}
     />

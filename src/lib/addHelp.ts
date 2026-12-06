@@ -106,7 +106,7 @@ export const ADD_HELP = {
   pantry: {
     card: 'kitchen',
     point: 2,
-    body: { fr: 'Marque un article « il en manque » — un drapeau, jamais un inventaire.', en: 'Mark an item “running low” — a flag, never an inventory.' },
+    body: { fr: 'Marque un article « il en manque » : un drapeau, pas un inventaire.', en: 'Mark an item “running low”: a flag, not an inventory.' },
   },
   reserve: {
     // The reserve card merged into `kitchen` point 11 (2026-08-27) — registries
@@ -210,8 +210,8 @@ export const ADD_HELP = {
     card: 'notes',
     point: 0,
     body: {
-      fr: 'Écris une note et appuie sur Entrée — c’est noté. Le micro et le 📎 (mémo vocal, dessin, photo) vivent ici : la boîte de la page, elle, ne garde que le texte.',
-      en: 'Write a note and press Enter — it’s written. The mic and the 📎 (voice memo, drawing, photo) live here: the page’s own box keeps nothing but the text.',
+      fr: 'Écris une note et appuie sur Entrée. C’est noté. Le micro et le 📎 (mémo vocal, dessin, photo) vivent ici : la boîte de la page, elle, ne garde que le texte.',
+      en: 'Write a note and press Enter. It’s written. The mic and the 📎 (voice memo, drawing, photo) live here: the page’s own box keeps nothing but the text.',
     },
   },
   // ── The eight tiles that had no entry ──────────────────────────────────────
@@ -263,8 +263,8 @@ export const ADD_HELP = {
   mot: {
     card: 'mots',
     body: {
-      fr: 'Laisse un mot à quelqu’un de la maison — écrit, dicté, dessiné ou en photo. Il attend sa face, et n’apparaît que pour elle.',
-      en: 'Leave a message for someone in the house — typed, spoken, drawn or a photo. It waits for their face, and shows up only for them.',
+      fr: 'Laisse un mot à quelqu’un de la maison : écrit, dicté, dessiné ou en photo. Il attend sa face, et n’apparaît que pour elle.',
+      en: 'Leave a message for someone in the house: typed, spoken, drawn or a photo. It waits for their face, and shows up only for them.',
     },
   },
   habit: {
@@ -274,8 +274,8 @@ export const ADD_HELP = {
   'habit-pick': {
     card: 'habits',
     body: {
-      fr: 'Crée une habitude, ou touche une habitude existante pour la modifier — celles en pause et celles qui ne sont pas dues aujourd’hui comprises.',
-      en: 'Create a habit, or tap an existing one to edit it — including paused ones and the ones not due today.',
+      fr: 'Crée une habitude, ou touche une habitude existante pour la modifier. Celles en pause et celles qui ne sont pas dues aujourd’hui comprises.',
+      en: 'Create a habit, or tap an existing one to edit it, including paused ones and the ones not due today.',
     },
   },
 } satisfies Record<string, AddHelp>

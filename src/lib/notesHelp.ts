@@ -25,8 +25,8 @@ export const NOTES_HELP = {
     card: 'notes',
     point: 2,
     body: {
-      fr: 'Touche une note pour l’ouvrir : titre, mise en forme, listes à cocher — et le 📎 pour un mémo vocal, un dessin ou une photo.',
-      en: 'Tap a note to open it: title, formatting, checklists — and the 📎 for a voice memo, a drawing or a photo.',
+      fr: 'Touche une note pour l’ouvrir : titre, mise en forme, listes à cocher, et le 📎 pour un mémo vocal, un dessin ou une photo.',
+      en: 'Tap a note to open it: title, formatting, checklists, and the 📎 for a voice memo, a drawing or a photo.',
     },
   },
   // The two faces of the tab. The word « virement » is the one thing here a reader
@@ -36,8 +36,8 @@ export const NOTES_HELP = {
     card: 'notes',
     point: 6,
     body: {
-      fr: 'Deux choses qui durent : tes notes, et ce que tu envoies au compte commun. Décris une fois ce que vous vous partagez, et chaque virement se prépare tout seul — avec le message à coller dans ta banque.',
-      en: 'Two things that last: your notes, and what you send to the shared account. Describe once what you split, and every transfer fills itself in — with the message to paste into your bank.',
+      fr: 'Deux choses qui durent : tes notes, et ce que tu envoies au compte commun. Décris une fois ce que vous vous partagez, et chaque virement se prépare tout seul, avec le message à coller dans ta banque.',
+      en: 'Two things that last: your notes, and what you send to the shared account. Describe once what you split, and every transfer fills itself in, with the message to paste into your bank.',
     },
   },
   // The header magnifier (A-9 soft icon label — armed help explains the loupe
@@ -47,8 +47,8 @@ export const NOTES_HELP = {
     card: 'board',
     point: 4,
     body: {
-      fr: 'La loupe : une seule recherche pour tout — recettes, personnes, listes, rendez-vous… et le guide.',
-      en: 'The magnifier: one search for everything — recipes, people, lists, appointments… and the guide.',
+      fr: 'La loupe : une seule recherche pour tout. Recettes, personnes, listes, rendez-vous… et le guide.',
+      en: 'The magnifier: one search for everything. Recipes, people, lists, appointments… and the guide.',
     },
   },
 } satisfies Record<string, HelpEntry>

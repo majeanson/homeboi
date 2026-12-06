@@ -341,7 +341,7 @@ export function FamilyBuilder({
           stopped so opening the menu does not also start the drag. */}
       <span className="cercle-fam__chip-menu" onPointerDown={(e) => e.stopPropagation()}>
         <ActionMenu
-          label={`${t.cercle.familyPlace} — ${p.firstName}`}
+          label={`${t.cercle.familyPlace} · ${p.firstName}`}
           items={[
             ...FAMILY_BANDS.filter((b) => band[p.key] !== b).map((b) => ({ label: t.cercle.familyBand[b], onSelect: () => moveTo(p.key, b) })),
             ...(band[p.key] ? [{ label: t.cercle.familyTray, onSelect: () => moveTo(p.key, 'tray' as Slot), separated: true }] : []),

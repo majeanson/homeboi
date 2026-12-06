@@ -327,7 +327,7 @@ export function SchoolYearSection({ help }: { help?: HelpMode }) {
             actions={
               <RowActions
                 onEdit={() => toggleBreak(b.key)}
-                editLabel={`${t.common.edit} — ${name}`}
+                editLabel={`${t.common.edit} · ${name}`}
                 onDelete={() => removeBreak(b.key)}
                 deleteLabel={o18n.schoolYearRemoveBreak}
               />

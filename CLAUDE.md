@@ -117,7 +117,7 @@ of truth for deployment. Node 26.
   only *nudges* invalidation; polling owns correctness); routing in `src/router.tsx` (six hub tabs
   in `HubLayout`; `/cercle/*` and `/routine/*` scene paths are frozen, shared links use them).
   **Surface** (`kiosk`/`mobile`) and **audience** (`parent`/`toddler`; `?kid=1` locks a kiosk) are
-  presentation, never permissions. i18n: `typeof FR` is the parity contract; Réglages copy lives in
+  presentation, never permissions. i18n: `typeof FR` is the parity contract, no em dash (VOICE.md); Réglages copy lives in
   `i18n.operator.ts`; `scripts/check-bundle.mjs` caps the eager FR chunk (it only comes down).
 - **Demo**: `POST /api/demo` mints a per-visitor throwaway **sandbox** household (`households.is_sandbox`,
   TTL-swept; past the cap it falls back to a read-only showcase guest link). « Garder ma

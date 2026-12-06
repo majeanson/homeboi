@@ -215,7 +215,7 @@ export function alertFor(report: NightlyReport, weekday: number): Omit<Mail, 'to
     ...(d
       ? [
           `La porte (7 j) : ${d.newHouseholds} nouvelle(s) maisonnée(s) · ${d.newConfirmed} confirmée(s) · ${d.active} active(s) · ${d.stuckEmpty} restée(s) vide(s) après 3 jours`,
-          `Essais (7 j) : ${d.demos} ouvert(s) · ${d.kept} gardé(s) · ${d.demosFull} refusé(s), plafond plein · ${d.signups} inscription(s) directe(s) — le passage du robot du lundi compte dans les essais`,
+          `Essais (7 j) : ${d.demos} ouvert(s) · ${d.kept} gardé(s) · ${d.demosFull} refusé(s), plafond plein · ${d.signups} inscription(s) directe(s). Le passage du robot du lundi compte dans les essais`,
         ]
       : []),
     ...report.failed.map((f) => `ÉCHEC ${f.id} : ${f.error}`),
@@ -225,19 +225,19 @@ export function alertFor(report: NightlyReport, weekday: number): Omit<Mail, 'to
   const remarks = n ? `\n\nRemarques d’ailleurs (24 h) :\n\n${report.remarks.map(remarkLine).join('\n\n')}` : ''
   if (wrong) {
     return {
-      subject: `Babillard — la nuit a mal tourné (${report.failed.length} échec${report.failed.length > 1 ? 's' : ''}${report.sandboxesStale ? `, ${report.sandboxesStale} bac(s) périmé(s)` : ''})`,
-      text: `Le cron de ${new Date(report.at * 1000).toISOString()} rapporte :\n\n${lines.join('\n')}\n\nUn bac périmé qui survit au balayage veut dire que le balayage échoue en silence — voir demoHousehold.ts (SCOPE_COLUMN) et worker/demo.d1.test.ts.${remarks}`,
+      subject: `Babillard : la nuit a mal tourné (${report.failed.length} échec${report.failed.length > 1 ? 's' : ''}${report.sandboxesStale ? `, ${report.sandboxesStale} bac(s) périmé(s)` : ''})`,
+      text: `Le cron de ${new Date(report.at * 1000).toISOString()} rapporte :\n\n${lines.join('\n')}\n\nUn bac périmé qui survit au balayage veut dire que le balayage échoue en silence. Voir demoHousehold.ts (SCOPE_COLUMN) et worker/demo.d1.test.ts.${remarks}`,
     }
   }
   if (poolFull) {
     return {
-      subject: 'Babillard — la réserve des inconnus s’est remplie',
-      text: `Les bacs à sable et les maisonnées non confirmées ont épuisé leur réserve commune des dernières 24 h — les nouveaux venus ont vu l’IA ou les téléversements refusés jusqu’à minuit. Les familles confirmées n’y touchent pas.\n\n${lines.join('\n')}\n\nUne journée chargée de vrais visiteurs ? Monte STRANGER_POOL_PER_DAY (_lib/usage.ts), avec ce chiffre comme preuve. Des inscriptions en rafale ? Regarde les courriels récents dans operators.${remarks}`,
+      subject: 'Babillard : la réserve des inconnus s’est remplie',
+      text: `Les bacs à sable et les maisonnées non confirmées ont épuisé leur réserve commune des dernières 24 h · les nouveaux venus ont vu l’IA ou les téléversements refusés jusqu’à minuit. Les familles confirmées n’y touchent pas.\n\n${lines.join('\n')}\n\nUne journée chargée de vrais visiteurs ? Monte STRANGER_POOL_PER_DAY (_lib/usage.ts), avec ce chiffre comme preuve. Des inscriptions en rafale ? Regarde les courriels récents dans operators.${remarks}`,
     }
   }
   if (n) {
     return {
-      subject: `Babillard — ${n} remarque${n > 1 ? 's' : ''} d’ailleurs`,
+      subject: `Babillard · ${n} remarque${n > 1 ? 's' : ''} d’ailleurs`,
       text: `D’autres maisonnées ont écrit dans « Les remarques ». Personne d’autre ne les lit : c’est ici qu’elles arrivent.${remarks}\n\n${lines.join('\n')}`,
     }
   }

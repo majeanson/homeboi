@@ -110,8 +110,8 @@ export function TodoTemplatesSection({ help }: { help?: HelpMode }) {
                   <RowActions
                     onEdit={() => open(tpl)}
                     onDelete={() => removeTemplate(tpl)}
-                    editLabel={`${t.common.edit} — ${tpl.title}`}
-                    deleteLabel={`${t.common.delete} — ${tpl.title}`}
+                    editLabel={`${t.common.edit} · ${tpl.title}`}
+                    deleteLabel={`${t.common.delete} · ${tpl.title}`}
                   />
                 }
               />

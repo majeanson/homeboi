@@ -155,7 +155,7 @@ export function buildEvent(
 // drop the time; a timed one shows « <date> · <heure> — <titre> ».
 function rdvBlock(label: string, r: NextRdv, lang: Lang): DetailBlock {
   const when = r.allDay ? formatDayMaybeYear(r.at, lang) : `${formatDayMaybeYear(r.at, lang)} · ${formatTime(r.at, lang)}`
-  return { kind: 'list', label, items: [`${when} — ${r.title}`] }
+  return { kind: 'list', label, items: [`${when} · ${r.title}`] }
 }
 
 // — A « Le cercle » Business (vet, plumber, hospital…) — a standalone service card.
@@ -512,7 +512,7 @@ export function buildListItem(
     dealTones.push(undefined)
   }
   if (opts.dealEnded) {
-    dealChips.push(opts.dealUntil ? `${t.shop.dealEnded} — ${opts.dealUntil}` : t.shop.dealEnded)
+    dealChips.push(opts.dealUntil ? `${t.shop.dealEnded} · ${opts.dealUntil}` : t.shop.dealEnded)
     dealTones.push('#c2563a') // --terracotta-deep, the warn tone
   } else if (opts.dealUntil) {
     dealChips.push(opts.dealUntil)
@@ -888,10 +888,10 @@ export function buildTransfer(
     const amount = formatMoneyExact(l.amountCents, lang)
     if (l.kind === 'plan') {
       const title = plans.find((p) => p.id === l.planId)?.title ?? '?'
-      return `${title} · ${formatDayMaybeYear(l.dueAt, lang)} — ${amount}`
+      return `${title} · ${formatDayMaybeYear(l.dueAt, lang)} · ${amount}`
     }
-    if (l.kind === 'topup') return `${v.topup} — ${amount}`
-    return `${l.label || v.amount} — ${amount}`
+    if (l.kind === 'topup') return `${v.topup} · ${amount}`
+    return `${l.label || v.amount} · ${amount}`
   })
 
   const blocks: DetailBlock[] = []

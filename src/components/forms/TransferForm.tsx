@@ -276,7 +276,7 @@ export function TransferForm({
         return (
           <fieldset key={p.id}>
             <legend className="mono">
-              {p.title} — {v.dueDates}
+              {p.title} · {v.dueDates}
             </legend>
             {/* WHERE WE ARE, on the screen that asks: the last transfer that paid this
                 agreement, so nobody opens the history to find out. Not while editing
@@ -324,7 +324,7 @@ export function TransferForm({
                   const at = localDayFromInput(e.target.value)
                   if (at != null && !list.includes(at)) toggleDate(p.id, at)
                 }}
-                aria-label={`${p.title} — ${v.addOtherDate}`}
+                aria-label={`${p.title} · ${v.addOtherDate}`}
               />
             </Field>
           </fieldset>
@@ -353,7 +353,7 @@ export function TransferForm({
               placeholder={v.amount}
               // Named after its OWN row once the row has a name: several amount fields
               // all announcing « Montant » is a screen read in the dark.
-              aria-label={x.label.trim() ? `${x.label.trim()} — ${v.amount}` : v.amount}
+              aria-label={x.label.trim() ? `${x.label.trim()} · ${v.amount}` : v.amount}
               onChange={(e) => setExtras((cur) => cur.map((y, j) => (j === i ? { ...y, amount: e.target.value } : y)))}
             />
             <RowActions onDelete={() => setExtras((cur) => cur.filter((_, j) => j !== i))} deleteLabel={t.common.delete} />

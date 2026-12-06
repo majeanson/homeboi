@@ -224,7 +224,7 @@ function ReserveItemRow({
       item={row.item}
       onCheck={onClear}
       checkLabel={t.kitchen.reserveCheck}
-      editLabel={`${t.common.edit} — ${locName(row.location_id)}`}
+      editLabel={`${t.common.edit} · ${locName(row.location_id)}`}
       renderEdit={advanced ? (close) => <ReserveEditForm row={row} onSave={onSave} onClose={close} /> : undefined}
       onExtra={onAddToList}
       extraIcon="shopping-bag-bold"

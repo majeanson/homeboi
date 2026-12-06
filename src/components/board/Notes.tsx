@@ -304,7 +304,7 @@ export function Notes({
           // Attribution for a « boîte aux lettres » message (#postbox) — « — Papi ».
           // Absent on ordinary household notes, so nothing changes for those.
           const from = n.author_label ? (
-            <span className="note-card__from mono">— {n.author_label}</span>
+            <span className="note-card__from mono">{n.author_label}</span>
           ) : null
           // How long it has been on the fridge (bmad/12 #25) — but ONLY once it has
           // been there a full day. A stamp on every note would be noise on a surface
@@ -442,7 +442,7 @@ export function Notes({
                 type="button"
                 className="note-card__tap"
                 onClick={() => (waiting ? openMot(n) : dismiss(n))}
-                aria-label={waiting ? `${n.text} — ${t.mots.forYou}` : `${n.text} — ${t.notes.clear}`}
+                aria-label={waiting ? `${n.text} · ${t.mots.forYou}` : `${n.text} · ${t.notes.clear}`}
               >
                 <span className="note-card__text">{n.text}</span>
                 <span className="note-card__clear" aria-hidden="true">
