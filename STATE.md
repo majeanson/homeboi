@@ -111,6 +111,8 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
+**2026-12-05**: scanner probes (`/phpinfo.php~`, `/.git/config`, `/_environment`) get a plain 404 instead of the SPA shell (`worker/neverARoute.ts`, beside the `/assets/*` 404; bare words like `/phpinfo` keep the SPA's not-found view).
+
 ### Les habitudes sur la carte, la chaîne d'outils, le contrat des recettes — 2026-11-19 → 11-27
 « Mes habitudes » on the board is checked off where it sits (Marc: « not go to point du jour everytime »): each row carries `HabitControls compact`, icon-only `IconButton`s on the habit's own line (a ✓ toggle for a « do » and for « Tenu », − and ＋ for a tally, − only disabled at zero so ＋ never moves), through the same `useMarkHabit` write; a row marked on the card stays pinned until tomorrow (`usePinnedAsking`), hidden for a guest, and « Le point du jour » keeps the history and the words. The build stamps `/version.json` with its commit (emitted after the SW lists the bundle, so never precached). Dependabot's minor/patch group (18 bumps) and the toolchain at the kit targets: TypeScript 7.0.2, Vite 8.3.8 (8.4 on 11-30), Playwright 1.65.1. The recipe live contract (issue #43): a site's structured data held only its five main ingredients, so the printed list now wins when it repeats the site's lines word for word and only adds whole headed groups (`pageListAddsGroups`, « Prévoir aussi »); three sites now refuse the datacenter fetch and their fixtures are `reach: blocked` (the bookmark is the door). The fix landed; the next weekly run confirms it. knip's stale `cloudflare` ignore is gone (it treats `cloudflare:*` as built-ins now).
 

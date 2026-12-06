@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import worker from './index'
+import { isNeverARoute } from './neverARoute'
 
 // A hashed chunk under /assets/ must never answer with the SPA shell.
 //
@@ -37,13 +38,13 @@ const env = {
   ASSETS: assetsStub({
     '/index.html': { body: SHELL, type: 'text/html' },
     '/assets/index-LIVE.js': { body: 'export const live = 1', type: 'text/javascript' },
+    '/manifest.webmanifest': { body: '{"name":"Babillard"}', type: 'application/manifest+json' },
   }),
 } as never
 
 const ctx = { waitUntil: () => {}, passThroughOnException: () => {} } as never
 
-const get = (path: string) =>
-  worker.fetch(new Request(`http://localhost${path}`) as never, env, ctx)
+const get = (path: string) => worker.fetch(new Request(`http://localhost${path}`) as never, env, ctx)
 
 describe('static asset serving', () => {
   it('serves a hashed chunk that exists', async () => {
@@ -71,5 +72,78 @@ describe('static asset serving', () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('text/html')
     expect(await res.text()).toContain('id="root"')
+  })
+})
+
+// Scanner probes (Cloudflare analytics showed them on the live site) must not get the shell.
+describe('scanner probes', () => {
+  const probes = ['/phpinfo.php~', '/phpinfo.php.old', '/config.env', '/README.md', '/.git/config', '/_environment', '/_profiler/phpinfo', '/webroot/index.php/_environment']
+  for (const p of probes) {
+    it(`404s ${p} instead of serving the SPA shell`, async () => {
+      const res = await get(p)
+      expect(res.status).toBe(404)
+      expect(res.headers.get('content-type')).toContain('text/plain')
+      expect(await res.text()).not.toContain('<!doctype html')
+    })
+  }
+
+  it('404s a HEAD probe too', async () => {
+    const res = await worker.fetch(new Request('http://localhost/.env', { method: 'HEAD' }) as never, env, ctx)
+    expect(res.status).toBe(404)
+  })
+
+  for (const p of ['/', '/board', '/kitchen', '/cercle/x', '/phpinfo', '/index.html']) {
+    it(`still serves the shell for ${p}`, async () => {
+      const res = await get(p)
+      expect(res.status).toBe(200)
+      expect(res.headers.get('content-type')).toContain('text/html')
+      expect(await res.text()).toContain('id="root"')
+    })
+  }
+
+  it('serves a real non-html file that matched', async () => {
+    const res = await get('/manifest.webmanifest')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toContain('manifest')
+  })
+})
+
+describe('isNeverARoute', () => {
+  it('flags paths no client route can have', () => {
+    for (const p of [
+      'phpinfo.php~',
+      'phpinfo.php.old',
+      'config.env',
+      'README.md',
+      'backup.sql',
+      'docker-compose.yml',
+      '.env',
+      '.git/config',
+      '_environment',
+      '_profiler/phpinfo',
+      'webroot/index.php/_environment',
+      'foo~/bar',
+    ]) {
+      expect(isNeverARoute(p), p).toBe(true)
+    }
+  })
+
+  it('leaves client routes and bare words alone', () => {
+    for (const p of [
+      '',
+      'board',
+      'board/',
+      'kitchen/day/2026-12-05',
+      'kitchen/recipe/AbCd23xyZq9k/edit',
+      'liste/item/0f8c2b1e-4a5d-4c3b-9e2f-1a2b3c4d5e6f',
+      'cercle/x',
+      'dev/kit',
+      'phpinfo',
+      'wp-admin',
+      'index.html',
+      'page.htm',
+    ]) {
+      expect(isNeverARoute(p), p).toBe(false)
+    }
   })
 })

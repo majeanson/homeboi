@@ -20,6 +20,7 @@ import { resolveTvCode } from '../functions/_lib/tvLink'
 import { readLiveShare } from '../functions/_lib/shareStore'
 import { shareOgMeta } from '../functions/_lib/shareOg'
 import { matchRoute, guestKindAllows, type RouteMod } from './routes'
+import { isNeverARoute } from './neverARoute'
 import { nightly } from '../functions/_lib/nightly'
 import { withSecurityHeaders } from '../functions/_lib/securityHeaders'
 
@@ -284,6 +285,12 @@ const app = {
       // a .js URL — after which the entry module never parses and the app boots
       // blank forever. A missing chunk must fail as a missing chunk.
       if (path.startsWith('assets/') && res.headers.get('content-type')?.includes('text/html')) {
+        return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain' } })
+      }
+      // Same seam for scanner probes (/phpinfo.php~, /.git/config, /_environment): the
+      // fallback answered them 200 + the shell, which reads as « something is here »
+      // (Cloudflare analytics showed them hitting the live site). See neverARoute.ts.
+      if (isNeverARoute(path) && res.headers.get('content-type')?.includes('text/html')) {
         return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain' } })
       }
       return res
