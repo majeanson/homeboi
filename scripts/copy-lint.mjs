@@ -10,7 +10,8 @@
 // to its file and line. In every .ts/.tsx file under DIRS it reads:
 //   - objects named FR / EN (or FR_x, x_FR, MONTHS_EN…): the dictionaries
 //     and the per-feature copy files;
-//   - `{ fr: …, en: … }` objects and `bi('fr…', 'en…')` calls;
+//   - `{ fr: …, en: … }` objects, `bi('fr…', 'en…')` and
+//     `pick(lang, 'fr…', 'en…')` calls;
 //   - `lang === 'fr' ? … : …` and `isEn ? … : …` ternaries;
 //   - JSX text inside components named …Fr / …En.
 // Inline code, paths, addresses and English UI labels quoted in French text
@@ -176,6 +177,12 @@ for (const abs of DIRS.flatMap((d) => files(d))) {
     if (ts.isCallExpression(n) && n.expression.getText(sf) === 'bi' && n.arguments.length === 2) {
       eachText(n.arguments[0], (t) => add('fr', file, sf, t, 'bi'))
       eachText(n.arguments[1], (t) => add('en', file, sf, t, 'bi'))
+      return
+    }
+    // pick(lang, 'fr…', 'en…')
+    if (ts.isCallExpression(n) && n.expression.getText(sf) === 'pick' && n.arguments.length === 3) {
+      eachText(n.arguments[1], (t) => add('fr', file, sf, t, 'pick'))
+      eachText(n.arguments[2], (t) => add('en', file, sf, t, 'pick'))
       return
     }
     // lang === 'fr' ? A : B
