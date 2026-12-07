@@ -23,7 +23,10 @@ describe('link previews', () => {
     expect(share.status).toBe(200)
     const { id } = (await share.json()) as { id: string }
 
-    const html = await (await anon(`/partage/${id}`)).text()
+    const page = await anon(`/partage/${id}`)
+    // The per-share page is a household's own data: unfurl it, never index it.
+    expect(page.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
+    const html = await page.text()
     const ogTitles = html.match(/property="og:title"/g) ?? []
     expect(ogTitles.length, 'one og:title, not the baseline plus the share').toBe(1)
     expect(html).toContain('Pâté chinois du dimanche')

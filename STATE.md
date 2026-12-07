@@ -111,6 +111,8 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
+**2026-12-06**: `/partage/<id>` answers carry `X-Robots-Tag: noindex, nofollow` (Worker and `_headers`; still crawlable for link previews), `/api/*` carries `noindex`, and `public/robots.txt` + `sitemap.xml` exist.
+
 **2026-12-05**: scanner probes (`/phpinfo.php~`, `/.git/config`, `/_environment`) get a plain 404 instead of the SPA shell (`worker/neverARoute.ts`, beside the `/assets/*` 404; bare words like `/phpinfo` keep the SPA's not-found view).
 
 ### Les habitudes sur la carte, la chaîne d'outils, le contrat des recettes — 2026-11-19 → 11-27

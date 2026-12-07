@@ -30,6 +30,8 @@ describe('security headers', () => {
     const lines = src.split(/\r?\n/)
     expect(lines[1]).toBe('/*')
     for (const [name, value] of ENFORCED) expect(src, name).toContain(`  ${name}: ${value}`)
+    // A share page the assets router answers alone must stay out of search results too.
+    expect(src).toContain('/partage/*\n  X-Robots-Tag: noindex, nofollow')
     // Cloudflare's limits: 100 rules, 2000 characters a line.
     for (const line of lines) expect(line.length, line.slice(0, 40)).toBeLessThan(2000)
   })

@@ -112,6 +112,11 @@ export function headersFileSource(): string {
     // _headers only to static assets), so the wildcard cannot double-set anything.
     '/*',
     ...ENFORCED.map(([name, value]) => `  ${name}: ${value}`),
+    // A browser navigation to /partage/<id> can get the SPA fallback straight from the
+    // assets router, never reaching the Worker's X-Robots-Tag (worker/index.ts). Same tag
+    // here so no path to a share page is indexable.
+    '/partage/*',
+    '  X-Robots-Tag: noindex, nofollow',
     '',
   ]
   return lines.join('\n')

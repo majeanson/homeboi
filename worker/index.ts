@@ -472,12 +472,27 @@ const app = {
   },
 } satisfies ExportedHandler<WorkerEnv>
 
+// A /partage/<id> link shows a household's own data to whoever holds it, and real
+// visitors post them every day: a search engine must never index one. Set here, after
+// the app, so the per-share OG page AND the plain-shell fallthrough (unknown or dead
+// share) both carry it. Not a robots.txt Disallow: unfurl crawlers (Messenger, WhatsApp,
+// iMessage) must still fetch the page to read its OG tags. /api/* is JSON, never a page.
+function robotsTagFor(pathname: string): string | null {
+  const path = pathname.replace(/^\/+/, '') // the same normalisation app.fetch routes on
+  if (path.startsWith('partage/')) return 'noindex, nofollow'
+  if (path.startsWith('api/')) return 'noindex'
+  return null
+}
+
 // The deploy target. Every response — the SPA shell, a hashed asset, a JSON answer, a
 // redirect — leaves through withSecurityHeaders (STATE.md §4-L L6); the one exception
 // is the 101 of a WebSocket upgrade, which the helper returns untouched.
 export default {
   async fetch(request, env, ctx): Promise<Response> {
-    return withSecurityHeaders(await app.fetch(request, env, ctx))
+    const res = withSecurityHeaders(await app.fetch(request, env, ctx))
+    const robots = robotsTagFor(new URL(request.url).pathname)
+    if (robots && res.status !== 101) res.headers.set('X-Robots-Tag', robots)
+    return res
   },
   scheduled: app.scheduled,
 } satisfies ExportedHandler<WorkerEnv>

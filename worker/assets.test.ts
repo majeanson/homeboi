@@ -39,6 +39,8 @@ const env = {
     '/index.html': { body: SHELL, type: 'text/html' },
     '/assets/index-LIVE.js': { body: 'export const live = 1', type: 'text/javascript' },
     '/manifest.webmanifest': { body: '{"name":"Babillard"}', type: 'application/manifest+json' },
+    '/robots.txt': { body: 'User-agent: *', type: 'text/plain' },
+    '/sitemap.xml': { body: '<urlset/>', type: 'application/xml' },
   }),
 } as never
 
@@ -106,6 +108,40 @@ describe('scanner probes', () => {
     expect(res.status).toBe(200)
     expect(res.headers.get('content-type')).toContain('manifest')
   })
+})
+
+// Share links show a household's own data to whoever holds the link: search engines must
+// skip them. The OG-injected page is pinned in shareOg.d1.test.ts (it needs D1 and
+// HTMLRewriter); here, the fallthrough for an unknown or dead share.
+describe('search engines', () => {
+  it('a /partage/<id> the worker cannot resolve still carries noindex', async () => {
+    const res = await get('/partage/gone123')
+    expect(res.status).toBe(200)
+    expect(await res.text()).toContain('id="root"')
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex, nofollow')
+  })
+
+  it('the door stays indexable', async () => {
+    const res = await get('/')
+    expect(res.headers.get('X-Robots-Tag')).toBeNull()
+  })
+
+  it('an /api/* answer is noindex', async () => {
+    const res = await get('/api/no-such-route')
+    expect(res.headers.get('X-Robots-Tag')).toBe('noindex')
+  })
+
+  // The probe branch only replaces the html FALLBACK, so a real file wins.
+  for (const [p, type] of [
+    ['/robots.txt', 'text/plain'],
+    ['/sitemap.xml', 'application/xml'],
+  ] as const) {
+    it(`serves ${p} as the real file, not a probe 404`, async () => {
+      const res = await get(p)
+      expect(res.status).toBe(200)
+      expect(res.headers.get('content-type')).toContain(type)
+    })
+  }
 })
 
 describe('isNeverARoute', () => {
