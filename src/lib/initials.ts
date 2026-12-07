@@ -6,9 +6,10 @@
 // Shared so the same rule holds wherever a face appears (Avatar, ToddlerView, …).
 export function initialsFor(name?: string | null): string {
   const parts = (name ?? '').split(/[\s-]+/).filter(Boolean)
-  if (parts.length === 0) return '?'
-  if (parts.length === 1) return parts[0]![0]!.toUpperCase()
-  const first = parts[0]![0]!
-  const last = parts[parts.length - 1]![0]!
-  return (first + last).toUpperCase()
+  const first = parts[0]
+  if (first === undefined) return '?'
+  // Every part is non-empty (the filter above), so charAt(0) is the same letter as [0].
+  if (parts.length === 1) return first.charAt(0).toUpperCase()
+  const last = parts[parts.length - 1] ?? first
+  return (first.charAt(0) + last.charAt(0)).toUpperCase()
 }

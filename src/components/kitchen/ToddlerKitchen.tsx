@@ -70,20 +70,22 @@ export function ToddlerKitchen({
   // A planned supper that maps to a saved recipe is tappable: hear "Jeudi :
   // Spaghetti" first, then a second tap STARTS the recipe (Cook mode — big
   // read-aloud steps). Planned meals with no matching recipe stay read-aloud only.
-  const planned: Tile[] = days7
-    .filter((d) => d.meal)
-    .map((d) => {
-      const recipe = recipeFor(d.meal!)
-      return {
+  const planned: Tile[] = days7.flatMap((d): Tile[] => {
+    const meal = d.meal
+    if (!meal) return []
+    const recipe = recipeFor(meal)
+    return [
+      {
         key: String(d.date),
-        icon: pictoFor(d.meal!.title, '🍽'),
-        label: d.meal!.title,
+        icon: pictoFor(meal.title, '🍽'),
+        label: meal.title,
         sub: dayName(d.date),
-        narration: `${dayName(d.date)}: ${d.meal!.title}`,
+        narration: `${dayName(d.date)}: ${meal.title}`,
         confirmHint: recipe ? t.kid.tapToCook : undefined,
         onTap: recipe ? () => onStartRecipe(recipe) : undefined,
-      }
-    })
+      },
+    ]
+  })
   // The picker: tap a recipe to hear it (BigTiles speaks on tap) and choose it,
   // then tap a day to wish it for that day. A child's pick is an IDEA, not a plan —
   // it drops into the parent's "Idées de repas" pool as "<recipe> (Mardi)" rather

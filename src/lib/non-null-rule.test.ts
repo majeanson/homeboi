@@ -13,12 +13,13 @@ import { describe, expect, it } from 'vitest'
 // 2026-12-02: le Worker (functions, worker, shared), 76 de moins → 233. Il n'en reste aucun.
 // 2026-12-04 : SearchPage resserre `res` une fois au lieu de 67 `res!` → 166.
 // 2026-12-05 : ThisWeekTogetherSection, 16 de moins (`ahead`/`behind` resserrés dans leur garde) → 150.
+// 2026-12-06 : composantes du hub, 45 de moins (un resserrement par valeur) → 105.
 //
 // It counts with oxlint's own `typescript/no-non-null-assertion` (an AST, the same engine
 // as `npm run lint`), one hit per assertion. Planted red with a `!` added in format.ts.
 
 const ROOT = join(__dirname, '..', '..')
-const NON_NULL_MAX = 150
+const NON_NULL_MAX = 105
 const DIRS = ['src', 'functions', 'worker', 'shared']
 
 type Diag = { filename: string; labels: { span: { offset: number } }[] }

@@ -76,11 +76,11 @@ export function ConnectPeople({
   const canSave = !!a && !!b && !!type && a.key !== b.key
 
   async function save() {
-    if (!canSave || saving) return
+    if (!canSave || saving || !a || !b) return
     setSaving(true)
     try {
-      const A = parsePersonKey(a!.key)
-      const B = parsePersonKey(b!.key)
+      const A = parsePersonKey(a.key)
+      const B = parsePersonKey(b.key)
       await write('cercle-links', {
         method: 'POST',
         body: { aId: A.id, aKind: A.kind, bId: B.id, bKind: B.kind, type },

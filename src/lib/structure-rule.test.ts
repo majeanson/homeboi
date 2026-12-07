@@ -87,11 +87,12 @@ describe('a control glyph is an Icon', () => {
 // oxlint counted 337 in production, 73 of them the `res!` of SearchPage, safe by its own guard.
 // Making the rule an error would rewrite them for little, so the count only falls. Those `res!`
 // are gone (2026-12-04): SearchPage narrows `res` once, 283 → 214. 2026-12-05:
-// ThisWeekTogetherSection narrows `ahead`/`behind` in their gates, 16 fewer → 198. Scans
+// ThisWeekTogetherSection narrows `ahead`/`behind` in their gates, 16 fewer → 198. 2026-12-06:
+// the hub components narrow once per value, 48 fewer by this scan (oxlint: 45) → 150. Scans
 // comment-free src; a stray « ! » inside a string only makes the ceiling a little loose.
 // Planted red with one more in format.ts.
 describe('non-null assertions only fall', () => {
-  const NON_NULL_MAX = 198
+  const NON_NULL_MAX = 150
   it('src holds no more than the ceiling', () => {
     const bang = /[\w)\]]!(?=[.[(,;) ])/g
     const n = files.reduce((sum, { text }) => sum + (text.match(bang) ?? []).length, 0)

@@ -154,9 +154,11 @@ export function TourOverlay() {
     }
   }, [live, step])
 
-  if (!live || !step) return null
+  // A step only exists inside an active tour; naming both lets the JSX below read them narrowed.
+  if (!live || !step || !activeTour) return null
 
-  const total = activeTour!.steps.length
+  const { card: stepCard, branch } = step
+  const total = activeTour.steps.length
   const isFirst = stepIndex === 0
   const isLast = stepIndex === total - 1
   const cardStyle: React.CSSProperties = pos
@@ -219,15 +221,15 @@ export function TourOverlay() {
 
         <p className="tour__body">{renderRich(step.body[lang])}</p>
 
-        {step.card && (
-          <button type="button" className="tour__learn" onClick={() => learnMore(step.card!)}>
+        {stepCard && (
+          <button type="button" className="tour__learn" onClick={() => learnMore(stepCard)}>
             <span>{t.tour.learnMore}</span>
             <Icon name="arrow-right-bold" size={16} />
           </button>
         )}
 
         <div className="tour__dots" aria-hidden="true">
-          {activeTour!.steps.map((_, i) => (
+          {activeTour.steps.map((_, i) => (
             <span key={i} className={`tour__dot${i === stepIndex ? ' is-on' : ''}`} />
           ))}
         </div>
@@ -245,9 +247,9 @@ export function TourOverlay() {
             {/* « … or show me everything »: the welcome card's second door, which swaps
                 the quick tour for the full six-section one. Ghost, not primary — the
                 short tour stays the default answer for someone who just wants in. */}
-            {step.branch && (
-              <button type="button" className="btn btn--ghost tour__branch" onClick={() => branchTo(step.branch!.toTour)}>
-                {step.branch.label[lang]}
+            {branch && (
+              <button type="button" className="btn btn--ghost tour__branch" onClick={() => branchTo(branch.toTour)}>
+                {branch.label[lang]}
               </button>
             )}
             <button type="button" className="btn btn--primary" onClick={next}>

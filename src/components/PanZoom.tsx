@@ -119,9 +119,10 @@ export function PanZoom({
   function onPointerDown(e: React.PointerEvent) {
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (pointers.current.size === 2) {
-      const r = surfaceRef.current!.getBoundingClientRect()
+      const surface = surfaceRef.current
       const [a, b] = [...pointers.current.values()]
-      if (!a || !b) return
+      if (!surface || !a || !b) return
+      const r = surface.getBoundingClientRect()
       pinch.current = {
         dist: Math.hypot(a.x - b.x, a.y - b.y) || 1,
         cx: (a.x + b.x) / 2 - r.left,
@@ -139,13 +140,14 @@ export function PanZoom({
     if (!pointers.current.has(e.pointerId)) return
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
     if (pointers.current.size >= 2 && pinch.current) {
+      const surface = surfaceRef.current
       const [a, b] = [...pointers.current.values()]
-      if (!a || !b) return
+      if (!surface || !a || !b) return
       const s1 = clampScale(pinch.current.scale * (Math.hypot(a.x - b.x, a.y - b.y) / pinch.current.dist))
       // Scale about the pinch's starting midpoint, THEN follow the midpoint as the two
       // fingers travel — so two fingers also MOVE the content, with or without a
       // spread (Marc, 2026-10-30: « make sure we can two-finger move the picture »).
-      const r = surfaceRef.current!.getBoundingClientRect()
+      const r = surface.getBoundingClientRect()
       const mx = (a.x + b.x) / 2 - r.left
       const my = (a.y + b.y) / 2 - r.top
       tf.current.tx = pinch.current.cx - (pinch.current.cx - pinch.current.tx) * (s1 / pinch.current.scale) + (mx - pinch.current.cx)

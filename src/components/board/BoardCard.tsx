@@ -78,13 +78,15 @@ export function SecLabel({
   const t = useT()
   const lens = useCardLens()
   const helpable = !!help && !!helpKey && help.active
-  const reducible = !nested && !!lens?.expanded
+  // The lens only when THIS header owns the reduce, so both reduce doors below read it narrowed.
+  const reducer = !nested && lens?.expanded ? lens : null
+  const reducible = reducer != null
   const Heading = nested ? 'h3' : 'h2'
   return (
     <>
       <div
         className={'sec-label' + (reducible ? ' sec-label--reducible' : '')}
-        onClick={reducible ? lens!.collapse : undefined}
+        onClick={reducer ? reducer.collapse : undefined}
       >
         {(icon || iconNode) && (
           <span className="sec-label__ico" aria-hidden="true">
@@ -102,7 +104,7 @@ export function SecLabel({
               data-help={helpKey}
               onClick={(e) => {
                 e.stopPropagation()
-                help!.pick(helpKey!, () => {})()
+                if (help && helpKey) help.pick(helpKey, () => {})()
               }}
               title={t.help.learnMore}
             >
@@ -121,13 +123,13 @@ export function SecLabel({
             {action}
           </span>
         ) : null}
-        {reducible && (
+        {reducer && (
           <button
             type="button"
             className="sec-label__reduce"
             onClick={(e) => {
               e.stopPropagation()
-              lens!.collapse()
+              reducer.collapse()
             }}
             aria-expanded="true"
             aria-label={t.board.collapseCard(label)}
@@ -244,7 +246,7 @@ export function CardMini({
       // layout effect, so this happens before paint and React never sees the mutation.
       // Measuring the already-trimmed list would be measuring our own answer, and the
       // rows could then only ever shrink, never grow back.
-      const was = lis.map((li) => li.hidden)
+      const was = lis.map((li) => ({ li, hidden: li.hidden }))
       const wasMore = more?.hidden ?? true
       lis.forEach((li) => (li.hidden = false))
       if (more) more.hidden = false
@@ -258,7 +260,7 @@ export function CardMini({
       const avail = tile
         ? tile.getBoundingClientRect().bottom - parseFloat(getComputedStyle(tile).paddingBottom || '0') - top
         : ul.getBoundingClientRect().height
-      lis.forEach((li, i) => (li.hidden = was[i]!))
+      was.forEach(({ li, hidden }) => (li.hidden = hidden))
       if (more) more.hidden = wasMore
       // `capped`: the slice above may already have dropped rows, so a remainder exists
       // however well these fit — and the summary row has to be paid for either way.

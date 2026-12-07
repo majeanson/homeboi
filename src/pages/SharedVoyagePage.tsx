@@ -145,7 +145,8 @@ function SharedVoyageInner() {
   // foot (not buried in the share sheet): the way OUT must be as findable as the way
   // in. Two quick confirms: the leave itself (danger — access is lost, a new invite
   // link is needed to come back), then whether to export a private copy first.
-  async function leaveTrip() {
+  // Arrows, not hoisted declarations, so they read `trip` as narrowed by the guard above.
+  const leaveTrip = async () => {
     if (!(await confirm({ message: t.sharedVoyage.leaveConfirm, confirmLabel: t.sharedVoyage.leave, tone: 'danger' })))
       return
     const keep = await confirm({
@@ -157,7 +158,7 @@ function SharedVoyageInner() {
     try {
       await write('shared-trip-leave', {
         method: 'POST',
-        body: { sharedTripId: trip!.id, keepCopy: keep },
+        body: { sharedTripId: trip.id, keepCopy: keep },
         // keepCopy exports a private trip → refresh the household trip surfaces too.
         affectedKeys: [SHARED_TRIPS_KEY, TRIPS_KEY, BOARD_KEY, MONTH_KEY],
       })
@@ -169,13 +170,13 @@ function SharedVoyageInner() {
 
   // « Dissoudre » — the owner's way out (v1 has no ownership transfer): tears the trip
   // down for every household. Heavy + unrecoverable → danger confirm, never an undo.
-  async function dissolveTrip() {
+  const dissolveTrip = async () => {
     if (!(await confirm({ message: t.sharedVoyage.dissolveConfirm, confirmLabel: t.sharedVoyage.dissolve, tone: 'danger' })))
       return
     try {
       await write('shared-trip', {
         method: 'DELETE',
-        body: { id: trip!.id },
+        body: { id: trip.id },
         affectedKeys: [SHARED_TRIPS_KEY, TRIPS_KEY, BOARD_KEY, MONTH_KEY],
       })
       nav('/board')

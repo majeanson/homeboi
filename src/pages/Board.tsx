@@ -181,7 +181,8 @@ import { BOARD_HELP } from '../lib/boardHelp'
 const greetName = (name: string) => {
   if (name.length <= 10) return name
   const parts = name.split(/[\s-]+/).filter(Boolean)
-  if (parts.length > 1) return parts.map((p) => p[0]!.toUpperCase()).join('')
+  // Every part is non-empty (the filter above), so charAt(0) is the same letter as [0].
+  if (parts.length > 1) return parts.map((p) => p.charAt(0).toUpperCase()).join('')
   return name.slice(0, 9) + '…'
 }
 
@@ -1056,7 +1057,8 @@ export function Board() {
   // from different endpoints — /api/board vs useNextMeal — so a card that reports itself
   // empty must not draw a meal row), leftovers aren't cooked, and a meal already listed
   // below is never printed twice.
-  const prepMeal = dayClear || !cook.meal || cook.meal.is_leftover || liveMeals.some((x) => x.id === cook.meal!.id) ? null : cook.meal
+  const cookMeal = cook.meal
+  const prepMeal = dayClear || !cookMeal || cookMeal.is_leftover || liveMeals.some((x) => x.id === cookMeal.id) ? null : cookMeal
   // Today's line-crossed things, for the MINI (the grown card trails the same rows,
   // struck, at the foot of its list). Dimmed + struck, and always AFTER the live ones, so they
   // fill leftover room rather than take it — see `CompactRow.dim`.
@@ -1277,6 +1279,8 @@ export function Board() {
   // (« sortir le poulet »), and, when nothing else is on, the forecast as a row. The
   // tile could otherwise be summoned by a forecast alone (`hasTomorrowWx` opens the
   // card) and then render an empty body under its own temperature chip.
+  // Named once so the grown card's supper row and its handlers read it narrowed.
+  const tomorrowMeal = data.tomorrowMeal
   const tomorrowItems: CompactRow[] = [
     ...(showTomorrowSupper && data.tomorrowMeal ? [{ label: data.tomorrowMeal.title }] : []),
     ...otherTomorrowMeals.map((m) => ({ label: m.title })),
@@ -1363,21 +1367,21 @@ export function Board() {
       {data.tomorrowNote && (
         <DayNote note={data.tomorrowNote} members={data.members} label={t.board.prepTomorrow} />
       )}
-      {showTomorrowSupper && data.tomorrowMeal && (
+      {showTomorrowSupper && tomorrowMeal && (
         <Act
           cat="meal"
           icon={SLOT_ICON_NAME[heroSlot]}
           when={slotLabel(heroSlot)}
-          title={data.tomorrowMeal.title}
-          who={cookLine(data.tomorrowMeal)}
+          title={tomorrowMeal.title}
+          who={cookLine(tomorrowMeal)}
           color={supperColor}
           onOpen={() =>
-            openMeal(data.tomorrowMeal!, {
+            openMeal(tomorrowMeal, {
               color: supperColor,
               slotLabel: slotLabel(heroSlot),
               daySec: tomorrowDay,
-              onLeftover: ro ? undefined : () => leftoverFrom(data.tomorrowMeal!),
-              onRemove: ro ? undefined : () => removeMealFromPlan(data.tomorrowMeal!.id, data.tomorrowMeal!.title, heroSlot, tomorrowDay, data.tomorrowMeal!.recipe_id),
+              onLeftover: ro ? undefined : () => leftoverFrom(tomorrowMeal),
+              onRemove: ro ? undefined : () => removeMealFromPlan(tomorrowMeal.id, tomorrowMeal.title, heroSlot, tomorrowDay, tomorrowMeal.recipe_id),
             })
           }
         />

@@ -130,13 +130,14 @@ function VoyageInner() {
   // its blobs re-key to the share, so the confirm copy spells out that it's not undoable
   // (it stays on the calendar — /api/month reads shared trips too). Neutral tone: a
   // deliberate choice, not a delete. → the new shared scene.
-  async function shareLive() {
+  // An arrow, not a hoisted declaration, so it reads `trip` as narrowed by the guard above.
+  const shareLive = async () => {
     if (!(await confirm({ message: t.sharedVoyage.promoteConfirm, tone: 'default', confirmLabel: t.sharedVoyage.promote })))
       return
     try {
       const res = await write<{ id?: string }>('shared-trip', {
         method: 'POST',
-        body: { fromTripId: trip!.id },
+        body: { fromTripId: trip.id },
         affectedKeys: [TRIPS_KEY, SHARED_TRIPS_KEY, BOARD_KEY, MONTH_KEY],
       })
       const newId = res && !res.queued ? res.data?.id : undefined
@@ -260,8 +261,8 @@ function VoyageForm({ trip, faces, onClose }: { trip?: Trip; faces: MemberFace[]
     try {
       // MONTH too: /api/month draws each trip as a calendar band (title, colour,
       // span) — a TRIPS-only invalidate left the old band there until poll.
-      if (editing) {
-        await write('trips', { method: 'PATCH', body: { id: trip!.id, ...body }, affectedKeys: [TRIPS_KEY, MONTH_KEY] })
+      if (trip) {
+        await write('trips', { method: 'PATCH', body: { id: trip.id, ...body }, affectedKeys: [TRIPS_KEY, MONTH_KEY] })
         onClose()
       } else {
         const res = await write<{ id?: string }>('trips', { method: 'POST', body, affectedKeys: [TRIPS_KEY, MONTH_KEY] })

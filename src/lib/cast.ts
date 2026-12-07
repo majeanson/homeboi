@@ -51,10 +51,14 @@ function loadSender(): Promise<boolean> {
       __onGCastApiAvailable?: (isAvailable: boolean) => void
     }
     const init = (): boolean => {
+      // A missing SDK piece used to throw into the catch below; same outcome, said aloud.
+      const framework = w.cast?.framework
+      const chromeCast = w.chrome?.cast
+      if (!framework || !chromeCast) return false
       try {
-        w.cast!.framework!.CastContext.getInstance().setOptions({
+        framework.CastContext.getInstance().setOptions({
           receiverApplicationId: CAST_APP_ID,
-          autoJoinPolicy: w.chrome!.cast!.AutoJoinPolicy.ORIGIN_SCOPED,
+          autoJoinPolicy: chromeCast.AutoJoinPolicy.ORIGIN_SCOPED,
         })
         return true
       } catch {

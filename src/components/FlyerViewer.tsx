@@ -422,9 +422,9 @@ export function FlyerViewer({
             the view reads as complete even though the flyer page has gaps Flipp
             never clipped. Same index-based selection as the map, so tapping a cell
             opens the detail card (and the map can then locate it). */}
-        {state === 'ok' && view === 'offres' && (
+        {state === 'ok' && view === 'offres' && data && (
           <div className="flyer-grid">
-            {data!.items.map((it, idx) => {
+            {data.items.map((it, idx) => {
               if (!it.image) return null
               // Reserve each cell's height from the clipping's true box ratio so the
               // grid is laid out correctly on first paint — before any image loads.
@@ -453,11 +453,12 @@ export function FlyerViewer({
 
         {state === 'ok' &&
           view === 'plan' &&
-          data!.pages.map((page) => {
+          data &&
+          data.pages.map((page) => {
             const pageW = page.right - page.left
             const pageH = page.top - page.bottom
             if (pageW <= 0 || pageH <= 0) return null
-            const onPage = data!.items
+            const onPage = data.items
               .map((it, idx) => ({ it, idx }))
               .filter(({ it }) => {
                 const cx = (it.left + it.right) / 2
@@ -584,8 +585,8 @@ export function FlyerViewer({
                         priceText: selected.priceText ?? null,
                       }),
                     )
-                  } else {
-                    done(onAddToList!(nm))
+                  } else if (onAddToList) {
+                    done(onAddToList(nm))
                   }
                   setAddedName(nm)
                 }}

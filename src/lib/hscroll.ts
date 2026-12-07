@@ -99,11 +99,12 @@ export function useHScroll<T extends HTMLElement = HTMLDivElement>(): HScroll<T>
     let ro: ResizeObserver | undefined
     let mo: MutationObserver | undefined
     if (typeof ResizeObserver !== 'undefined') {
-      ro = new ResizeObserver(measure)
+      const observer = new ResizeObserver(measure)
+      ro = observer
       const watchAll = () => {
-        ro!.disconnect()
-        ro!.observe(el)
-        for (const child of Array.from(el.children)) ro!.observe(child)
+        observer.disconnect()
+        observer.observe(el)
+        for (const child of Array.from(el.children)) observer.observe(child)
       }
       watchAll()
       if (typeof MutationObserver !== 'undefined') {

@@ -160,9 +160,10 @@ export function CercleCarnetPage() {
     )
   }
 
-  async function removeCarnet() {
-    if (!(await confirm({ message: c.deleteConfirm(carnet!.name), confirmLabel: c.delete }))) return
-    await write('carnets', { method: 'DELETE', body: { id: carnet!.id }, affectedKeys: [CARNETS_KEY, BOARD_KEY] })
+  // An arrow, not a hoisted declaration, so it reads `carnet` as narrowed by the guard above.
+  const removeCarnet = async () => {
+    if (!(await confirm({ message: c.deleteConfirm(carnet.name), confirmLabel: c.delete }))) return
+    await write('carnets', { method: 'DELETE', body: { id: carnet.id }, affectedKeys: [CARNETS_KEY, BOARD_KEY] })
     nav('/maison?section=carnets')
   }
 

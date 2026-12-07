@@ -197,10 +197,11 @@ export function usePointerDnd(opts: {
     // Both setters bail when unchanged, so a held finger doesn't re-render per frame.
     const readZone = () => {
       const z = zoneAt(at.x, at.y)
-      const ok = z != null && (!cb.current.canDrop || cb.current.canDrop(session.id, z.key))
-      setOver((prev) => (prev === (ok ? z!.key : null) ? prev : ok ? z!.key : null))
+      const hit = z != null && (!cb.current.canDrop || cb.current.canDrop(session.id, z.key)) ? z : null
+      const key = hit ? hit.key : null
+      setOver((prev) => (prev === key ? prev : key))
       setOverEdge((prev) => {
-        const next = ok ? z!.edge : null
+        const next = hit ? hit.edge : null
         return prev === next ? prev : next
       })
     }
