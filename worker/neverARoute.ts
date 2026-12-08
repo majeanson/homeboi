@@ -5,13 +5,51 @@
  * static segment, and the params it takes (newId's alphanumerics, UUIDs, YYYY-MM-DD) never
  * carry one. A real file that matched (a .webmanifest, /.well-known/…) is not the html
  * fallback, so the caller leaves it be. `.html` is exempt so a real /index.html stays safe.
- * A bare word (/phpinfo, /wp-admin) is NOT caught: it looks like any unknown client route,
+ * A bare word in general (/phpinfo) is NOT caught: it looks like any unknown client route,
  * and the SPA's own not-found view answers it.
  */
 export function isNeverARoute(path: string): boolean {
   const segments = path.split('/').filter(Boolean)
+  if (PROBE_FIRST_SEGMENTS.has(segments[0]?.toLowerCase() ?? '')) return true
   const last = segments.at(-1) ?? ''
   const ext = /\.([^.]+)$/.exec(last)?.[1]?.toLowerCase()
   if (ext && ext !== 'html' && ext !== 'htm') return true
   return segments.some((s) => s.startsWith('.') || s.startsWith('_') || s.endsWith('~'))
 }
+
+/**
+ * 2026-12-08: bare-word probes still got the shell. Cloudflare's real-visitor page views
+ * showed /sidekiq, /id_rsa, /server-status, /actuator, /actuator/heapdump, /actuator/mappings.
+ * A DENYLIST of first segments, never an allowlist of routes: a route missed there would 404
+ * real people. Each word was checked against src/router.tsx, /tv/ and /partage/; none is a
+ * Babillard path. A new route must not start with one of these.
+ */
+const PROBE_FIRST_SEGMENTS = new Set([
+  'actuator',
+  'sidekiq',
+  'server-status',
+  'server-info',
+  'id_rsa',
+  'id_dsa',
+  'id_ecdsa',
+  'id_ed25519',
+  'jolokia',
+  'telescope',
+  'horizon',
+  'solr',
+  'cgi-bin',
+  'wp-admin',
+  'wp-login',
+  'wp-content',
+  'wp-includes',
+  'phpmyadmin',
+  'pma',
+  'adminer',
+  'owa',
+  'ecp',
+  'autodiscover',
+  'boaform',
+  'hudson',
+  'jenkins',
+  'manager',
+])

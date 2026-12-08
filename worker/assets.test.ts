@@ -94,7 +94,72 @@ describe('scanner probes', () => {
     expect(res.status).toBe(404)
   })
 
-  for (const p of ['/', '/board', '/kitchen', '/cercle/x', '/phpinfo', '/index.html']) {
+  // Bare-word probes seen 2026-12-08 (/sidekiq, /id_rsa, /actuator/heapdump…): the first
+  // segment is on the denylist in neverARoute.ts.
+  const words = [
+    'actuator',
+    'sidekiq',
+    'server-status',
+    'server-info',
+    'id_rsa',
+    'id_dsa',
+    'id_ecdsa',
+    'id_ed25519',
+    'jolokia',
+    'telescope',
+    'horizon',
+    'solr',
+    'cgi-bin',
+    'wp-admin',
+    'wp-login',
+    'wp-content',
+    'wp-includes',
+    'phpmyadmin',
+    'pma',
+    'adminer',
+    'owa',
+    'ecp',
+    'autodiscover',
+    'boaform',
+    'hudson',
+    'jenkins',
+    'manager',
+  ]
+  for (const w of words) {
+    for (const p of [`/${w}`, `/${w}/`, `/${w.toUpperCase()}`, `/${w}/heapdump`]) {
+      it(`404s the bare-word probe ${p}`, async () => {
+        const res = await get(p)
+        expect(res.status).toBe(404)
+        expect(res.headers.get('content-type')).toContain('text/plain')
+        expect(await res.text()).not.toContain('<!doctype html')
+      })
+    }
+    it(`404s a HEAD /${w}`, async () => {
+      const res = await worker.fetch(new Request(`http://localhost/${w}`, { method: 'HEAD' }) as never, env, ctx)
+      expect(res.status).toBe(404)
+    })
+  }
+  for (const p of ['/actuator/mappings', '/Actuator/HeapDump', '/SIDEKIQ', '/cgi-bin/luci']) {
+    it(`404s ${p}`, async () => {
+      expect((await get(p)).status).toBe(404)
+    })
+  }
+
+  for (const p of [
+    '/',
+    '/board',
+    '/kitchen',
+    '/liste',
+    '/notes',
+    '/maison',
+    '/settings',
+    '/cercle/x',
+    '/routine/x',
+    '/phpinfo',
+    '/index.html',
+    // A denylisted word deeper in the path is not a probe on its own.
+    '/kitchen/recipe/manager',
+  ]) {
     it(`still serves the shell for ${p}`, async () => {
       const res = await get(p)
       expect(res.status).toBe(200)
@@ -159,6 +224,10 @@ describe('isNeverARoute', () => {
       '_profiler/phpinfo',
       'webroot/index.php/_environment',
       'foo~/bar',
+      'actuator',
+      'actuator/heapdump',
+      'Server-Status',
+      'id_rsa',
     ]) {
       expect(isNeverARoute(p), p).toBe(true)
     }
@@ -175,7 +244,7 @@ describe('isNeverARoute', () => {
       'cercle/x',
       'dev/kit',
       'phpinfo',
-      'wp-admin',
+      'board/sidekiq',
       'index.html',
       'page.htm',
     ]) {
