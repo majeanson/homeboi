@@ -128,15 +128,16 @@ export function qtyKey(value: number): string {
 export function findMeasures(line: string): Measure[] {
   const out: Measure[] = []
   for (const m of line.matchAll(TOKEN)) {
-    const g = m.groups!
+    const g = m.groups
+    if (!g) continue // TOKEN names its groups, so every match has them
     const value = parseQty(g.qty ?? '')
     if (!isFinite(value) || value <= 0) continue
     const unit: MeasureUnit = g.tsp ? 'tsp' : g.tbsp ? 'tbsp' : 'cup'
     const qty = qtyKey(value)
     out.push({
       text: m[0],
-      start: m.index!,
-      end: m.index! + m[0].length,
+      start: m.index,
+      end: m.index + m[0].length,
       qty,
       unit,
       key: `${qty}|${unit}`,

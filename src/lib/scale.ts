@@ -221,7 +221,7 @@ export function scaleLine(line: string, factor: number): string {
   for (const m of line.matchAll(QTY_UNIT)) {
     const text = renderMeasure(m[1] ?? '', m[2] ?? '', m[3] ?? '', factor)
     if (text == null) continue
-    const start = m.index!
+    const start = m.index
     targets.push({ start, end: start + m[0].length, text })
     firstUnitStart = Math.min(firstUnitStart, start)
   }
@@ -229,10 +229,11 @@ export function scaleLine(line: string, factor: number): string {
   // 2. The leading quantity when it has NO unit (a bare count — "3 eggs", or a
   //    range "2-3 cloves"). Skipped when the leading amount is already a
   //    qty+unit measure handled above (no double-scaling).
-  const lead = line.match(LEADING)
+  // exec, not match: the same result for this non-global pattern, typed with its index.
+  const lead = LEADING.exec(line)
   if (lead) {
-    const leadStart = lead.index! + (lead[0].length - lead[0].trimStart().length)
-    const alreadyMeasure = firstUnitStart <= leadStart && firstUnitStart < lead.index! + lead[0].length
+    const leadStart = lead.index + (lead[0].length - lead[0].trimStart().length)
+    const alreadyMeasure = firstUnitStart <= leadStart && firstUnitStart < lead.index + lead[0].length
     const a = valueOf(lead[1] ?? '')
     if (!alreadyMeasure && isFinite(a)) {
       const rest = ''
@@ -243,7 +244,7 @@ export function scaleLine(line: string, factor: number): string {
       } else {
         text = `${formatQty(a * factor)}${rest}`
       }
-      if (text != null) targets.push({ start: lead.index!, end: lead.index! + lead[0].length, text })
+      if (text != null) targets.push({ start: lead.index, end: lead.index + lead[0].length, text })
     }
   }
 

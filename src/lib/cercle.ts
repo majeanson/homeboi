@@ -528,8 +528,9 @@ export const isFamilyRel = (type: RelationshipType): boolean => FAMILY_REL_TYPES
 export function petOwners(links: ContactLink[]): Map<string, Set<string>> {
   const m = new Map<string, Set<string>>()
   const add = (petKey: string, ownerKey: string) => {
-    if (!m.has(petKey)) m.set(petKey, new Set())
-    m.get(petKey)!.add(ownerKey)
+    let owners = m.get(petKey)
+    if (!owners) m.set(petKey, (owners = new Set()))
+    owners.add(ownerKey)
   }
   for (const l of links) {
     const aKey = personKey(l.personAKind, l.personAId)
@@ -561,8 +562,9 @@ export function familyReachableKeys(seedKeys: Set<string>, people: Person[], lin
   const present = new Set(people.map((p) => p.key))
   const adj = new Map<string, string[]>()
   const addEdge = (a: string, b: string) => {
-    if (!adj.has(a)) adj.set(a, [])
-    adj.get(a)!.push(b)
+    let next = adj.get(a)
+    if (!next) adj.set(a, (next = []))
+    next.push(b)
   }
   for (const l of links) {
     if (!isFamilyRel(l.type)) continue
@@ -643,8 +645,9 @@ export class UnionFind {
     const comp = new Map<string, string[]>()
     for (const key of this.parent.keys()) {
       const r = this.find(key)
-      if (!comp.has(r)) comp.set(r, [])
-      comp.get(r)!.push(key)
+      let keys = comp.get(r)
+      if (!keys) comp.set(r, (keys = []))
+      keys.push(key)
     }
     return comp
   }
@@ -671,8 +674,9 @@ export function detectFamilyGroups(
   const byRoot = new Map<string, Set<string>>()
   people.forEach((p) => {
     const root = uf.find(p.key)
-    if (!byRoot.has(root)) byRoot.set(root, new Set())
-    byRoot.get(root)!.add(p.key)
+    let keys = byRoot.get(root)
+    if (!keys) byRoot.set(root, (keys = new Set()))
+    keys.add(p.key)
   })
 
   const map = new Map(people.map((p) => [p.key, p]))
@@ -722,8 +726,9 @@ export function generationOf(people: Person[], links: ContactLink[]): Map<string
   const adj = new Map<string, { key: string; delta: number }[]>()
   const present = new Set(people.map((p) => p.key))
   const add = (from: string, to: string, delta: number) => {
-    if (!adj.has(from)) adj.set(from, [])
-    adj.get(from)!.push({ key: to, delta })
+    let next = adj.get(from)
+    if (!next) adj.set(from, (next = []))
+    next.push({ key: to, delta })
   }
   for (const l of links) {
     const d = GEN_DELTA[l.type]
@@ -855,8 +860,10 @@ export function bandsFromLinks(humanKeys: string[], links: ContactLink[]): Recor
       const aKey = personKey(l.personAKind, l.personAId)
       const bKey = personKey(l.personBKind, l.personBId)
       if (!present.has(aKey) || !present.has(bKey)) continue
-      if (level.has(aKey) && !level.has(bKey)) { level.set(bKey, level.get(aKey)!); changed = true }
-      else if (level.has(bKey) && !level.has(aKey)) { level.set(aKey, level.get(bKey)!); changed = true }
+      const aLevel = level.get(aKey)
+      const bLevel = level.get(bKey)
+      if (aLevel !== undefined && bLevel === undefined) { level.set(bKey, aLevel); changed = true }
+      else if (bLevel !== undefined && aLevel === undefined) { level.set(aKey, bLevel); changed = true }
     }
     if (!changed) break
   }
@@ -1202,8 +1209,9 @@ export function buildWorld(
 
   const byIsland = new Map<string, string[]>()
   for (const [k, id] of primary) {
-    if (!byIsland.has(id)) byIsland.set(id, [])
-    byIsland.get(id)!.push(k)
+    let keys = byIsland.get(id)
+    if (!keys) byIsland.set(id, (keys = []))
+    keys.push(k)
   }
 
   const islands: WorldIsland[] = []
@@ -1225,8 +1233,9 @@ export function buildWorld(
   const addVia = (a: string, b: string, via: string) => {
     if (a === b || !islandIds.has(a) || !islandIds.has(b)) return
     const pk = pairKey(a, b)
-    if (!bridgeVia.has(pk)) bridgeVia.set(pk, new Set())
-    bridgeVia.get(pk)!.add(via)
+    let vias = bridgeVia.get(pk)
+    if (!vias) bridgeVia.set(pk, (vias = new Set()))
+    vias.add(via)
   }
 
   // Shared membership: a person who RAWLY belongs to several (surviving) islands.
@@ -1234,8 +1243,9 @@ export function buildWorld(
   for (const { c, keys } of raw) {
     if (!islandIds.has(c.id)) continue
     for (const k of keys) {
-      if (!memberIslands.has(k)) memberIslands.set(k, new Set())
-      memberIslands.get(k)!.add(c.id)
+      let ids = memberIslands.get(k)
+      if (!ids) memberIslands.set(k, (ids = new Set()))
+      ids.add(c.id)
     }
   }
   for (const [k, ids] of memberIslands) {
@@ -1347,30 +1357,25 @@ export function layoutIslands(world: World, byKey: Map<string, Person>, o: Islan
   if (islands.length === 0) return null
 
   const slot = o.slot ?? o.face
-  const sized = new Map<string, { faces: { p: Person; x: number; y: number }[]; outerR: number }>()
-  for (const isl of islands) {
+  // Each island carries its own size and centre, so no lookup by id can come back empty.
+  // Every centre starts at (0, 0): where the household and a lone circle stay.
+  const sized = islands.map((isl) => {
     const ppl = isl.memberKeys.map((k) => byKey.get(k)).filter((p): p is Person => !!p)
     const fl = islandFaceLayout(ppl.length, slot)
     const faces = ppl.map((p, i) => ({ p, x: fl.offsets[i]?.x ?? 0, y: fl.offsets[i]?.y ?? 0 }))
-    sized.set(isl.id, { faces, outerR: fl.r + o.face / 2 + o.pad })
-  }
-  const outerR = (id: string) => sized.get(id)!.outerR
+    return { isl, faces, outerR: fl.r + o.face / 2 + o.pad, x: 0, y: 0 }
+  })
 
   // The Maisonnée sits at the centre; everything else orbits it. (No household — as in
   // Social, where you are not one of the circles — the ring just fills the circle.)
-  const centre = islands.find((i) => i.kind === 'household') ?? null
-  const ring = islands.filter((i) => i !== centre)
+  const centre = sized.find((s) => s.isl.kind === 'household') ?? null
+  const ring = sized.filter((s) => s !== centre)
 
-  const pos = new Map<string, { x: number; y: number }>()
-  if (centre) pos.set(centre.id, { x: 0, y: 0 })
-
-  const [lone] = ring
-  if (lone && ring.length === 1 && !centre) {
-    pos.set(lone.id, { x: 0, y: 0 }) // a lone circle centres rather than orbiting nothing
-  } else if (ring.length) {
-    const rs = ring.map((i) => outerR(i.id))
+  // A lone circle (no household) stays centred rather than orbiting nothing.
+  if (ring.length > 1 || (ring.length === 1 && centre)) {
+    const rs = ring.map((s) => s.outerR)
     const maxR = Math.max(...rs)
-    const centreR = centre ? outerR(centre.id) : 0
+    const centreR = centre ? centre.outerR : 0
     const arc = rs.reduce((s, r) => s + 2 * r + o.gap, 0)
     const RR = Math.max(arc / (2 * Math.PI), centreR + maxR + o.gap, maxR + o.gap)
     // Angular width per island, scaled to fill the full circle (spacing ∝ size).
@@ -1378,10 +1383,11 @@ export function layoutIslands(world: World, byKey: Map<string, Person>, o: Islan
     const sumW = widths.reduce((a, b) => a + b, 0) || 1
     const scale = (2 * Math.PI) / sumW
     let ang = -Math.PI / 2
-    ring.forEach((isl, idx) => {
+    ring.forEach((s, idx) => {
       const wid = (widths[idx] ?? 0) * scale
       const a = ang + wid / 2
-      pos.set(isl.id, { x: RR * Math.cos(a), y: RR * Math.sin(a) })
+      s.x = RR * Math.cos(a)
+      s.y = RR * Math.sin(a)
       ang += wid
     })
   }
@@ -1391,24 +1397,17 @@ export function layoutIslands(world: World, byKey: Map<string, Person>, o: Islan
   let minY = Infinity
   let maxX = -Infinity
   let maxY = -Infinity
-  for (const isl of islands) {
-    const c = pos.get(isl.id)!
-    const r = outerR(isl.id)
-    minX = Math.min(minX, c.x - r)
-    maxX = Math.max(maxX, c.x + r)
-    minY = Math.min(minY, c.y - r)
-    maxY = Math.max(maxY, c.y + r + o.labelH)
+  for (const { x, y, outerR: r } of sized) {
+    minX = Math.min(minX, x - r)
+    maxX = Math.max(maxX, x + r)
+    minY = Math.min(minY, y - r)
+    maxY = Math.max(maxY, y + r + o.labelH)
   }
   const M = 40
   const dx = M - minX
   const dy = M - minY
-  const placedById = new Map<string, PlacedIsland>()
-  for (const isl of islands) {
-    const c = pos.get(isl.id)!
-    const s = sized.get(isl.id)!
-    placedById.set(isl.id, { island: isl, cx: c.x + dx, cy: c.y + dy, outerR: s.outerR, faces: s.faces })
-  }
-  const placed = islands.map((i) => placedById.get(i.id)!)
+  const placed: PlacedIsland[] = sized.map((s) => ({ island: s.isl, cx: s.x + dx, cy: s.y + dy, outerR: s.outerR, faces: s.faces }))
+  const placedById = new Map(placed.map((p) => [p.island.id, p]))
   const bridges: PlacedBridge[] = world.bridges
     .map((b) => {
       const a = placedById.get(b.aId)
@@ -1541,15 +1540,17 @@ export function layoutFamilyForest(people: Person[], links: ContactLink[], o: Fo
   const byRoot = new Map<string, Person[]>()
   for (const p of members) {
     const r = compOf(p.key)
-    if (!byRoot.has(r)) byRoot.set(r, [])
-    byRoot.get(r)!.push(p)
+    let ms = byRoot.get(r)
+    if (!ms) byRoot.set(r, (ms = []))
+    ms.push(p)
   }
   const comps: Comp[] = [...byRoot.entries()].map(([root, ms]) => {
     const bands = new Map<number, Person[]>()
     for (const p of ms) {
       const b = bandOf(p.key)
-      if (!bands.has(b)) bands.set(b, [])
-      bands.get(b)!.push(p)
+      let row = bands.get(b)
+      if (!row) bands.set(b, (row = []))
+      row.push(p)
     }
     for (const row of bands.values()) row.sort((a, b) => orderOf(a.key) - orderOf(b.key) || a.name.localeCompare(b.name))
     const keys = [...bands.keys()]
@@ -1617,9 +1618,11 @@ export function layoutFamilyForest(people: Person[], links: ContactLink[], o: Fo
         const freshRoot = forward ? e.cb : e.ca
         const knownKey = forward ? e.a : e.b
         const freshKey = forward ? e.b : e.a
-        const c = compByRoot.get(freshRoot)!
+        const c = compByRoot.get(freshRoot)
+        const known = compByRoot.get(knownRoot)
+        if (!c || !known) continue
         // Put the two friends on one band: off[fresh] + band(fresh) === off[known] + band(known).
-        c.off = compByRoot.get(knownRoot)!.off + bandOf(knownKey) - bandOf(freshKey)
+        c.off = known.off + bandOf(knownKey) - bandOf(freshKey)
         fixed.add(freshRoot)
         order.push(c)
         grew = true
@@ -1731,7 +1734,11 @@ export function layoutFamilyForest(people: Person[], links: ContactLink[], o: Fo
     .filter((e): e is ForestEdge => !!e)
   const socialEdges = socialPairs.map((p) => edgeAt(p.a, p.b, `${p.a}|${p.b}`)).filter((e): e is ForestEdge => !!e)
 
-  const nodes = members.map((p) => ({ p, ...pos.get(p.key)! }))
+  // placeComp gave every member a spot; one without (none today) is left out, not drawn at NaN.
+  const nodes = members.flatMap((p) => {
+    const at = pos.get(p.key)
+    return at ? [{ p, ...at }] : []
+  })
   return { nodes, familyEdges, socialEdges, frames, seps, width: Math.max(width, o.colW), height }
 }
 
@@ -1760,8 +1767,9 @@ export function inferLinks(people: Person[], links: ContactLink[]): InferredLink
   const adj = new Map<string, { type: RelationshipType; otherKey: string }[]>()
   const present = new Set(people.map((p) => p.key))
   const addEdge = (from: string, type: RelationshipType, to: string) => {
-    if (!adj.has(from)) adj.set(from, [])
-    adj.get(from)!.push({ type, otherKey: to })
+    let next = adj.get(from)
+    if (!next) adj.set(from, (next = []))
+    next.push({ type, otherKey: to })
   }
   for (const l of links) {
     const aKey = personKey(l.personAKind, l.personAId)
@@ -2043,8 +2051,9 @@ function inferredFamilyMap(
     const bKey = personKey(l.personBKind, l.personBId)
     const [parentKey, childKey] = l.type === 'parent' ? [aKey, bKey] : l.type === 'child' ? [bKey, aKey] : [null, null]
     if (!parentKey || !childKey) continue
-    if (!childrenOf.has(parentKey)) childrenOf.set(parentKey, [])
-    childrenOf.get(parentKey)!.push(childKey)
+    let kids = childrenOf.get(parentKey)
+    if (!kids) childrenOf.set(parentKey, (kids = []))
+    kids.push(childKey)
   }
   for (const kids of childrenOf.values()) {
     const sorted = [...new Set(kids)].sort()

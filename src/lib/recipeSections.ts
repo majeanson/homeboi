@@ -87,7 +87,7 @@ const flatten = (groups: RecipeSection[]): string[] => groups.flatMap((g) => [..
 export function recipeVersions(ingredients: string[], steps: string[]): RecipeVersion[] {
   const ingGroups = groupSections(ingredients)
   const stepGroups = groupSections(steps)
-  const ingKeys = new Set(ingGroups.filter((g) => g.title).map((g) => key(versionOf(g.title!))))
+  const ingKeys = new Set(ingGroups.flatMap((g) => (g.title ? [key(versionOf(g.title))] : [])))
   const out: RecipeVersion[] = []
   const seen = new Set<string>()
   for (const g of stepGroups) {
@@ -97,12 +97,11 @@ export function recipeVersions(ingredients: string[], steps: string[]): RecipeVe
     if (seen.has(k) || !ingKeys.has(k)) continue
     seen.add(k)
     const lines = (groups: RecipeSection[]) =>
-      groups
-        .filter((x) => x.title && key(versionOf(x.title)) === k)
-        .flatMap((x) => {
-          const part = partOf(x.title!)
-          return [...(part ? [makeSectionHeading(part)] : []), ...x.items.map((i) => i.text)]
-        })
+      groups.flatMap((x) => {
+        if (!x.title || key(versionOf(x.title)) !== k) return []
+        const part = partOf(x.title)
+        return [...(part ? [makeSectionHeading(part)] : []), ...x.items.map((i) => i.text)]
+      })
     out.push({ title, ingredients: lines(ingGroups), steps: lines(stepGroups) })
   }
   return out
@@ -133,9 +132,9 @@ export function versionGroups(groups: RecipeSection[], kind: 'ingredients' | 'st
   const pk = pick == null ? null : key(pick)
   return groups.flatMap((g) => {
     const vk = g.title ? key(versionOf(g.title)) : null
-    if (vk == null || !keys.has(vk)) return kind === 'steps' && pk != null ? [] : [g]
+    if (!g.title || vk == null || !keys.has(vk)) return kind === 'steps' && pk != null ? [] : [g]
     if (vk !== pk) return []
-    return [{ ...g, title: partOf(g.title!) }]
+    return [{ ...g, title: partOf(g.title) }]
   })
 }
 

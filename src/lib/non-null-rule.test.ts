@@ -14,12 +14,13 @@ import { describe, expect, it } from 'vitest'
 // 2026-12-04 : SearchPage resserre `res` une fois au lieu de 67 `res!` → 166.
 // 2026-12-05 : ThisWeekTogetherSection, 16 de moins (`ahead`/`behind` resserrés dans leur garde) → 150.
 // 2026-12-06 : composantes du hub, 45 de moins (un resserrement par valeur) → 105.
+// 2026-12-08 : lib/cercle, lib/scale, lib/measure, lib/recipeSections, 33 de moins → 72.
 //
 // It counts with oxlint's own `typescript/no-non-null-assertion` (an AST, the same engine
 // as `npm run lint`), one hit per assertion. Planted red with a `!` added in format.ts.
 
 const ROOT = join(__dirname, '..', '..')
-const NON_NULL_MAX = 105
+const NON_NULL_MAX = 72
 const DIRS = ['src', 'functions', 'worker', 'shared']
 
 type Diag = { filename: string; labels: { span: { offset: number } }[] }
