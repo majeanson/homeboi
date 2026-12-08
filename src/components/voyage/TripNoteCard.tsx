@@ -36,7 +36,8 @@ export function TripNoteCard({
 }) {
   const t = useT()
   const [editing, setEditing] = useState(false)
-  const src = note.media_key ? imgUrl(note.media_key) : null
+  const mediaKey = note.media_key
+  const src = mediaKey ? imgUrl(mediaKey) : null
 
   if (editing && onSave) {
     return (
@@ -63,13 +64,14 @@ export function TripNoteCard({
           <audio className="trip-note__audio" controls preload="none" src={src} aria-label={t.voyage.voiceMemo} />
         )}
         {src &&
+          mediaKey &&
           (note.media_kind === 'drawing' || note.media_kind === 'image') &&
           // A document attached in a composer can be a PDF (stored as 'image', the
           // key self-describes — trip-doc-media's extFromType): render the CarnetDocs
           // tile + inline read sheet instead of a broken <img>. The head already
           // shows the file name (the note's label).
-          (isPdfKey(note.media_key!) ? (
-            <CarnetDocs keys={[note.media_key!]} variant="list" className="trip-note__doc" />
+          (isPdfKey(mediaKey) ? (
+            <CarnetDocs keys={[mediaKey]} variant="list" className="trip-note__doc" />
           ) : (
             <ZoomableImg src={src} alt={note.label ?? ''} className="trip-note__img" />
           ))}

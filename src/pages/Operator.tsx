@@ -202,7 +202,8 @@ function OperatorHub() {
   // (2026-09-30). The doors that open a settings card from elsewhere (the board ＋ « Lien
   // pour la gardienne », a contact's « Lui demander de compléter ») used to need the tab
   // spelled out, and one that forgot it landed on Découvrir with the URL still « working ».
-  const focusHome = !params.get('tab') && params.get('focus') ? tabOfFocus(params.get('focus')!) : undefined
+  const focusParam = params.get('focus')
+  const focusHome = !params.get('tab') && focusParam ? tabOfFocus(focusParam) : undefined
   if (focusHome && sectionIds.includes(focusHome)) tab = focusHome
   // ?card= homing: a guide-card deep-link (HelpDot / HelpBubble / EmptyState /
   // richText token / end-of-tour / search result) forces the card's home tab and
@@ -243,8 +244,8 @@ function OperatorHub() {
   // invisible with instant mocks, the whole story on a phone. Re-scroll a few beats
   // while the target is still not at the top; stop the moment the reader scrolls.
   useEffect(() => {
-    if (!params.get('focus')) return
-    const focus = params.get('focus')!
+    const focus = params.get('focus')
+    if (!focus) return
     let tries = 0
     const timer = window.setInterval(() => {
       // Tapped away first? Réglages stays MOUNTED while a lazy scene's chunk loads, so
@@ -506,7 +507,7 @@ function OperatorHub() {
   //   4. the tab's first pill.
   // A still-valid ?sub takes priority over all of these (useTabParam keeps it).
   const legacySub = rawSub ? (LEGACY_SUB[tab as SettingsTabId] as Record<string, string> | undefined)?.[rawSub] : undefined
-  const focusSub = params.get('focus') ? subOfFocus(tab, params.get('focus')!) : undefined
+  const focusSub = focusParam ? subOfFocus(tab, focusParam) : undefined
   const subFallback =
     legacySub && subKeys.includes(legacySub)
       ? legacySub

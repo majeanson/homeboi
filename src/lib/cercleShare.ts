@@ -87,7 +87,6 @@ export function familyToShare(memberKeys: Iterable<string>, data: FamilyShareDat
   if (!self) return null
 
   const indexByKey = new Map(humanKeys.map((k, i) => [k, i]))
-  const inFamily = new Set(humanKeys)
 
   // Relationship edges between two included humans (drop owner/pet — those are pet
   // ownership, handled below). Dedupe by unordered pair so a stored edge isn't
@@ -98,9 +97,10 @@ export function familyToShare(memberKeys: Iterable<string>, data: FamilyShareDat
     if (l.type === 'owner' || l.type === 'pet') continue
     const aKey = `${l.personAKind}:${l.personAId}`
     const bKey = `${l.personBKind}:${l.personBId}`
-    if (!inFamily.has(aKey) || !inFamily.has(bKey)) continue
-    const aIndex = indexByKey.get(aKey)!
-    const bIndex = indexByKey.get(bKey)!
+    // A key outside the shared family has no index: skip the edge.
+    const aIndex = indexByKey.get(aKey)
+    const bIndex = indexByKey.get(bKey)
+    if (aIndex === undefined || bIndex === undefined) continue
     if (aIndex === bIndex) continue
     const pair = aIndex < bIndex ? `${aIndex}-${bIndex}` : `${bIndex}-${aIndex}`
     if (seenPair.has(pair)) continue
@@ -110,9 +110,10 @@ export function familyToShare(memberKeys: Iterable<string>, data: FamilyShareDat
 
   // Pets → their owner's human index (first owner that's in the family), else self (0).
   const owners = petOwners(data.links)
-  const pets: IntakePetInput[] = petKeys.map((petKey) => {
+  const pets: IntakePetInput[] = petKeys.flatMap((petKey) => {
     const { id } = parsePersonKey(petKey)
-    const p = petById.get(id)!
+    const p = petById.get(id)
+    if (!p) return []
     let ownerIndex = 0
     const ownerKeys = owners.get(petKey)
     if (ownerKeys) {
@@ -124,7 +125,7 @@ export function familyToShare(memberKeys: Iterable<string>, data: FamilyShareDat
         }
       }
     }
-    return { name: p.name, species: p.species ?? '', photoKey: p.photoKey, ownerIndex }
+    return [{ name: p.name, species: p.species ?? '', photoKey: p.photoKey, ownerIndex }]
   })
 
   return { self, household, links, pets }

@@ -81,8 +81,9 @@ export function BoardLayoutSection({ help }: { help?: HelpMode }) {
     const list = prefs[zone]
     const i = list.indexOf(id)
     if (dir === 'up') {
-      if (i <= 0) return
-      setCardPrefs(moveCard(prefs, id, zone, list[i - 1]!))
+      const before = list[i - 1]
+      if (i <= 0 || before === undefined) return
+      setCardPrefs(moveCard(prefs, id, zone, before))
     } else {
       if (i < 0 || i >= list.length - 1) return
       setCardPrefs(moveCard(prefs, id, zone, list[i + 2] ?? 'end'))
@@ -106,7 +107,7 @@ export function BoardLayoutSection({ help }: { help?: HelpMode }) {
       <button
         type="button"
         className={`btn btn--sm${mode !== 'never' ? ' btn--primary' : ''} board-layout__toggle`}
-        onClick={() => setMode(id, MODE_CYCLE[(MODE_CYCLE.indexOf(mode) + 1) % MODE_CYCLE.length]!)}
+        onClick={() => setMode(id, MODE_CYCLE[(MODE_CYCLE.indexOf(mode) + 1) % MODE_CYCLE.length] ?? 'always')}
         aria-label={`${o18n.boardLayoutMode(t.boardCard[id])} — ${label}`}
       >
         <InlineIcon name={MODE_ICON[mode]} size={15} /> {label}

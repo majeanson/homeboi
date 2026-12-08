@@ -231,7 +231,7 @@ export function SharedMealPlan({
                       {row?.text ? <span className="shared-claims__menu"> — {row.text}</span> : null}
                     </>
                   }
-                  subtitle={free ? t.sharedVoyage.nobodyCooks : t.sharedVoyage.cooks(holderName(row!, faces))}
+                  subtitle={free || !row ? t.sharedVoyage.nobodyCooks : t.sharedVoyage.cooks(holderName(row, faces))}
                   actions={
                     ro ? undefined : (
                       <>
@@ -240,7 +240,7 @@ export function SharedMealPlan({
                             icon={mine ? 'check-bold' : 'cooking-pot-bold'}
                             selected={mine}
                             onClick={() =>
-                              mine ? void patch({ id: row!.id, claim: false }).catch(writeFailed) : cook(d, slot, row)
+                              mine && row ? void patch({ id: row.id, claim: false }).catch(writeFailed) : cook(d, slot, row)
                             }
                           >
                             {mine ? t.sharedVoyage.weCook : t.sharedVoyage.wellCook}

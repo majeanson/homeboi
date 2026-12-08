@@ -586,8 +586,8 @@ export function RoutinePlayer({
                 onClick={() => readAloud(curIdx)}
                 aria-label={stepLabel(curIdx, t.kid.stepNow)}
               >
-                {routine.cards[curIdx]?.photoKey ? (
-                  <Img className="tdl-illus-photo" src={imgUrl(routine.cards[curIdx].photoKey!)} alt="" />
+                {cur?.photoKey ? (
+                  <Img className="tdl-illus-photo" src={imgUrl(cur.photoKey)} alt="" />
                 ) : (
                   <span className="tdl-illus-emoji">{cur?.icon || '○'}</span>
                 )}
@@ -646,8 +646,8 @@ export function RoutinePlayer({
                       aria-label={armed ? t.kid.backTo(c.label) : stepLabel(k, word)}
                     >
                       <span className="tdl-step__pic">
-                        {routine.cards[k]?.photoKey ? (
-                          <Img src={imgUrl(routine.cards[k].photoKey!)} alt="" />
+                        {c.photoKey ? (
+                          <Img src={imgUrl(c.photoKey)} alt="" />
                         ) : (
                           <span className="tdl-step__emoji">{c.icon || '○'}</span>
                         )}

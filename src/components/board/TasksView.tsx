@@ -99,15 +99,15 @@ export function TasksView({ members, todayDay }: { members: Member[]; todayDay: 
     .filter((x) => findable(x, effort, when, todayDay))
   const finding = effort != null || when != null
 
-  const nameOfSubject = (key: string, sample: TaskItem) =>
-    key === NO_SUBJECT ? t.tasks.noSubject : (subjectOf(sample.subject, lookup).name ?? t.tasks.subjectKinds[sample.subject!.kind])
+  const nameOfSubject = (key: string, sample: TaskItem | undefined) =>
+    key === NO_SUBJECT || !sample?.subject ? t.tasks.noSubject : (subjectOf(sample.subject, lookup).name ?? t.tasks.subjectKinds[sample.subject.kind])
   const nameOfPerson = (key: string) => (key === NOBODY ? t.profile.household : (members.find((m) => m.id === key)?.display_name ?? t.profile.household))
 
   const groups: (TaskGroup<string> & { label: string })[] =
     lens === 'horizon'
       ? groupTasks(whenOrder(shown), (x) => horizonOf(x, todayDay), HORIZONS).map((g) => ({ ...g, label: t.tasks.horizons[g.key] }))
       : lens === 'sujet'
-        ? groupTasks(shown, subjectKey).map((g) => ({ ...g, label: nameOfSubject(g.key, g.tasks[0]!) }))
+        ? groupTasks(shown, subjectKey).map((g) => ({ ...g, label: nameOfSubject(g.key, g.tasks[0]) }))
         : groupTasks(shown, personKey).map((g) => ({ ...g, label: nameOfPerson(g.key) }))
 
   return (

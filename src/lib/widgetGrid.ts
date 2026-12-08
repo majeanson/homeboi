@@ -173,11 +173,11 @@ export function fitRows(bottoms: number[], moreH: number, avail: number, capped 
   if (all === 0) return 0
   if (!capped) {
     let free = 0
-    while (free < all && bottoms[free]! <= avail) free++
+    while (free < all && (bottoms[free] ?? Infinity) <= avail) free++
     if (free === all) return all // everything fits; no summary row is needed at all
   }
   let withMore = 0
-  while (withMore < all && bottoms[withMore]! + moreH <= avail) withMore++
+  while (withMore < all && (bottoms[withMore] ?? Infinity) + moreH <= avail) withMore++
   // Capped: every row may be shown and still be followed by "+N". Uncapped: showing all
   // of them would leave "+0 de plus", so one has to stay behind to be counted.
   return capped ? Math.max(1, withMore) : Math.min(Math.max(1, withMore), all - 1)

@@ -829,7 +829,8 @@ function DayPlanScene() {
                   <FormDelete
                     label={t.detail.deleteEventLabel}
                     onDelete={() => {
-                      const del = eventActions.optsFor({ id: eventForm.value!.id!, title: eventForm.value!.title ?? '' })?.onDelete
+                      const ev = eventForm.value
+                      const del = ev?.id ? eventActions.optsFor({ id: ev.id, title: ev.title ?? '' })?.onDelete : undefined
                       if (!del) return
                       setEventForm(null)
                       del()

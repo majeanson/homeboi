@@ -91,7 +91,7 @@ export function SharedVoyageJoinPage() {
 
   const previewQ = useQuery({
     queryKey: [...SHARED_TRIP_JOIN_KEY, token],
-    queryFn: () => api<JoinPreview>(`shared-trip-join?j=${encodeURIComponent(token!)}`),
+    queryFn: () => api<JoinPreview>(`shared-trip-join?j=${encodeURIComponent(token ?? '')}`),
     enabled: !!token,
     retry: false,
   })

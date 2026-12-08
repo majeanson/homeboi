@@ -354,7 +354,7 @@ export function GuestSection({ help }: { help?: HelpMode }) {
             ))}
           </select>
         </SettingsRow>
-        <p className="operator__hint mono">{t.guest[KINDS.find((k) => k.kind === kind)!.hintKey]}</p>
+        <p className="operator__hint mono">{t.guest[KINDS.find((k) => k.kind === kind)?.hintKey ?? 'kindShowcaseHint']}</p>
         {/* showcase is the read-EVERYTHING Démo link — warn before it's shared publicly.
             A caution glyph (not the neutral info clock) so it reads as "careful". */}
         {kind === 'showcase' && (
@@ -531,8 +531,8 @@ export function GuestSection({ help }: { help?: HelpMode }) {
             type="button"
             className="btn"
             onClick={() => {
-              const k = KINDS.find((x) => x.kind === kind)!
-              navigate(kind === 'showcase' ? '/board' : `${k.path}?preview=${kind}`)
+              const path = KINDS.find((x) => x.kind === kind)?.path ?? '/board'
+              navigate(kind === 'showcase' ? '/board' : `${path}?preview=${kind}`)
             }}
             disabled={busy}
           >

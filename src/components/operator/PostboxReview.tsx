@@ -89,49 +89,53 @@ export function PostboxReview({ help }: { help?: HelpMode | undefined }) {
       {err && <StatusMessage tone="error">{err}</StatusMessage>}
 
       <div className="postbox-review">
-        {messages.map((m) => (
-          <div key={m.id} className="postbox-review__row">
-            <div className="postbox-review__body">
-              <span className="postbox-review__from">{m.senderName || t.postbox.someone}</span>
-              {matchFace(m.senderName) && (
-                <span className="postbox-review__tint mono">
-                  <Icon name="warning-bold" size={13} /> {t.postbox.willTintAs(matchFace(m.senderName)!.display_name)}
-                </span>
-              )}
-              {/* The message, by kind: a written word, a voice clip to play, or an image. */}
-              {m.mediaKind === 'audio' && m.mediaKey ? (
+        {messages.map((m) => {
+          const face = matchFace(m.senderName)
+          const mediaKey = m.mediaKey
+          return (
+            <div key={m.id} className="postbox-review__row">
+              <div className="postbox-review__body">
+                <span className="postbox-review__from">{m.senderName || t.postbox.someone}</span>
+                {face && (
+                  <span className="postbox-review__tint mono">
+                    <Icon name="warning-bold" size={13} /> {t.postbox.willTintAs(face.display_name)}
+                  </span>
+                )}
+                {/* The message, by kind: a written word, a voice clip to play, or an image. */}
+                {m.mediaKind === 'audio' && mediaKey ? (
+                  <button
+                    type="button"
+                    className="note-card__mediabtn"
+                    onClick={() => void new Audio(imgUrl(mediaKey)).play()}
+                  >
+                    <Icon name="play-bold" size={16} /> {t.postbox.voicePreview}
+                  </button>
+                ) : (m.mediaKind === 'drawing' || m.mediaKind === 'image') && m.mediaKey ? (
+                  <ZoomableImg className="postbox-review__img" src={imgUrl(m.mediaKey)} alt={t.postbox.attachment} />
+                ) : null}
+                {m.text && <span className="postbox-review__text">{m.text}</span>}
+              </div>
+              <Cluster>
                 <button
                   type="button"
-                  className="note-card__mediabtn"
-                  onClick={() => void new Audio(imgUrl(m.mediaKey!)).play()}
+                  className="btn btn--primary btn--sm"
+                  onClick={() => void review(m, 'accepted')}
+                  disabled={busy === m.id}
                 >
-                  <Icon name="play-bold" size={16} /> {t.postbox.voicePreview}
+                  <Icon name="check-bold" size={15} /> {t.postbox.accept}
                 </button>
-              ) : (m.mediaKind === 'drawing' || m.mediaKind === 'image') && m.mediaKey ? (
-                <ZoomableImg className="postbox-review__img" src={imgUrl(m.mediaKey)} alt={t.postbox.attachment} />
-              ) : null}
-              {m.text && <span className="postbox-review__text">{m.text}</span>}
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  onClick={() => void review(m, 'dismissed')}
+                  disabled={busy === m.id}
+                >
+                  <Icon name="trash-bold" size={15} /> {t.postbox.dismiss}
+                </button>
+              </Cluster>
             </div>
-            <Cluster>
-              <button
-                type="button"
-                className="btn btn--primary btn--sm"
-                onClick={() => void review(m, 'accepted')}
-                disabled={busy === m.id}
-              >
-                <Icon name="check-bold" size={15} /> {t.postbox.accept}
-              </button>
-              <button
-                type="button"
-                className="btn btn--ghost btn--sm"
-                onClick={() => void review(m, 'dismissed')}
-                disabled={busy === m.id}
-              >
-                <Icon name="trash-bold" size={15} /> {t.postbox.dismiss}
-              </button>
-            </Cluster>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </OperatorSection>
   )

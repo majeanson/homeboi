@@ -97,7 +97,7 @@ export function FamilyImportPage() {
 
   const shareQ = useQuery({
     queryKey: [...FAMILY_SHARE_KEY, shareId],
-    queryFn: () => api<ShareResponse>(`family-share?s=${encodeURIComponent(shareId!)}`),
+    queryFn: () => api<ShareResponse>(`family-share?s=${encodeURIComponent(shareId ?? '')}`),
     enabled: !!shareId,
     retry: false,
   })
@@ -284,7 +284,9 @@ export function FamilyImportPage() {
                         selected={decision[item.index] !== 'new'}
                         onClick={(e) => {
                           e.stopPropagation()
-                          setDecision((d) => ({ ...d, [item.index]: d[item.index] === 'new' ? matchKey(item.candidate!) : 'new' }))
+                          const candidate = item.candidate
+                          if (!candidate) return
+                          setDecision((d) => ({ ...d, [item.index]: d[item.index] === 'new' ? matchKey(candidate) : 'new' }))
                         }}
                       >
                         <Icon name={decision[item.index] !== 'new' ? 'check-bold' : 'plus-bold'} size={12} />

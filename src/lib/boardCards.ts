@@ -243,7 +243,9 @@ function spliceCanonical(zone: BoardCardId[], id: BoardCardId, canon: BoardCardI
   const canonIdx = canon.indexOf(id)
   let insertAt = zone.length
   for (let k = canonIdx - 1; k >= 0; k--) {
-    const p = zone.indexOf(canon[k]!)
+    const c = canon[k]
+    if (c === undefined) continue
+    const p = zone.indexOf(c)
     if (p >= 0) {
       insertAt = p + 1
       break
@@ -286,7 +288,8 @@ export function reconcile(saved: Partial<BoardCardPrefs> & PrefsV1): BoardCardPr
   const zones: Record<CardZone, BoardCardId[]> = { band, grid }
   for (const id of ALL_IDS) {
     if (seen.has(id)) continue
-    const meta = META.get(id)!
+    const meta = META.get(id)
+    if (!meta) continue
     spliceCanonical(zones[meta.zone], id, canonicalZone(meta.zone))
     seen.add(id)
   }
@@ -409,7 +412,7 @@ export function nextSize(size: CardSize, cols?: number, halvable = true): CardSi
   // `size` may itself be the just-disallowed 1 (a stored pref predating `halvable`,
   // or the flag having just changed); treat "not found" as "before the first" so the
   // cycle still advances sensibly rather than throwing.
-  return sizes[i < 0 ? 0 : (i + 1) % sizes.length]!
+  return sizes[i < 0 ? 0 : (i + 1) % sizes.length] ?? 'full'
 }
 
 /**

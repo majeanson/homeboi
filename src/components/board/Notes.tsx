@@ -300,7 +300,8 @@ export function Notes({
         {shown.map((n) => {
           const tint = colourFor('note', colorOf(n.member_id))
           const css = { '--note-tint': tint } as React.CSSProperties
-          const media = n.media_kind && n.media_key ? n.media_kind : null
+          const mediaKey = n.media_key
+          const media = n.media_kind && mediaKey ? n.media_kind : null
           // Attribution for a « boîte aux lettres » message (#postbox) — « — Papi ».
           // Absent on ordinary household notes, so nothing changes for those.
           const from = n.author_label ? (
@@ -321,14 +322,14 @@ export function Notes({
           // image, a voice-memo play affordance (#38), or the written line. An
           // image/audio note may also carry a caption (text), shown beneath.
           const body =
-            media === 'drawing' || media === 'image' ? (
+            (media === 'drawing' || media === 'image') && mediaKey ? (
               <span className="note-card__media">
                 {/* Tap the image to inspect it full-screen (pinch-zoom + drag to pan +
                     double-tap), like flyer/recipe photos. For a drawing, editing moved
                     to the ✏️ badge button below so a tap zooms instead of opening the pad. */}
                 <ZoomableImg
                   className="note-card__draw"
-                  src={imgUrl(n.media_key!)}
+                  src={imgUrl(mediaKey)}
                   alt={media === 'image' ? t.notes.photo : t.notes.drawing}
                 />
                 {n.text && <span className="note-card__cap">{n.text}</span>}
@@ -347,7 +348,7 @@ export function Notes({
           // just shows. A separate ✕ clears (parent only) so a tap never also
           // dismisses it.
           if (media) {
-            const play = media === 'audio' ? () => playClip(n.media_key!) : undefined
+            const play = media === 'audio' && mediaKey ? () => playClip(mediaKey) : undefined
             // A drawing is the family doodle: parent OR toddler (not a guest) can open
             // it to add to it — now via the ✏️ badge, since a tap on the image zooms it.
             const editable = !ro && media === 'drawing'
@@ -485,11 +486,11 @@ export function Notes({
       {outbox.modal}
       {/* Ask how to continue a kept drawing before opening the pad (#14). */}
       <DrawEditChoice open={draw.chooserOpen} onCancel={draw.cancelChoice} onSelect={draw.pick} />
-      {draw.editing && (
+      {draw.editing && draw.padProps && (
         <DrawPad
           open
           toddler={toddler}
-          {...draw.padProps!}
+          {...draw.padProps}
           onCancel={draw.close}
           // Modify edits the note in place; copy/trace save a fresh, independent note
           // so the original drawing stays exactly as it was.
@@ -546,7 +547,7 @@ function useOutbox(face: string | null, enabled: boolean): { rows: ReactNode[]; 
   const nameOf = (id: string | null) => members.find((m) => m.id === id)?.display_name ?? null
   const status = (m: Mot) => {
     const to = m.member_id === null ? fn.forMaisonnee : fn.to(nameOf(m.member_id) ?? '?')
-    const st = isScheduled(m, nowSec) ? fn.scheduledFor(formatDayTime(m.surface_at!, lang)) : m.opened_at ? fn.statusSeen : fn.statusWaiting
+    const st = isScheduled(m, nowSec) && m.surface_at != null ? fn.scheduledFor(formatDayTime(m.surface_at, lang)) : m.opened_at ? fn.statusSeen : fn.statusWaiting
     return [to, st].join(' · ')
   }
   const remove = (m: Mot) =>
@@ -558,7 +559,7 @@ function useOutbox(face: string | null, enabled: boolean): { rows: ReactNode[]; 
         saved: !!m.saved_at,
         onReschedule: scheduled ? () => setReschedule(m) : undefined,
         onDelete: () => remove(m),
-        whenOverride: scheduled ? fn.scheduledFor(formatDayTime(m.surface_at!, lang)) : undefined,
+        whenOverride: scheduled && m.surface_at != null ? fn.scheduledFor(formatDayTime(m.surface_at, lang)) : undefined,
       }),
     )
   }

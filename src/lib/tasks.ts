@@ -157,7 +157,10 @@ export function groupTasks<K extends string>(items: readonly TaskItem[], keyOf: 
     else groups.set(k, [t])
   }
   const keys = order ? order.filter((k) => groups.has(k)) : [...groups.keys()]
-  return keys.map((key) => ({ key, tasks: groups.get(key)! }))
+  return keys.flatMap((key) => {
+    const tasks = groups.get(key)
+    return tasks ? [{ key, tasks }] : []
+  })
 }
 
 export const NO_SUBJECT = 'none'

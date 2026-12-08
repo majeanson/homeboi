@@ -190,7 +190,8 @@ export function NotesList({
         {shown.map((n, idx) => {
           const tint = colorOf(n.author_member_id) ?? 'var(--teal-deep)'
           const css = { '--note-tint': tint } as React.CSSProperties
-          const media = n.media_kind && n.media_key ? n.media_kind : null
+          const mediaKey = n.media_key
+          const media = n.media_kind && mediaKey ? n.media_kind : null
           const scopeChip = n.member_id === null ? fn.forFamily : (nameOf(n.member_id) ?? fn.scopeSelf)
           // Collapsed the row stays calm with the day alone; expanded it IS the note's
           // detail view, so it reads the full moment (two notes of the same afternoon
@@ -253,8 +254,8 @@ export function NotesList({
               {/* Visual notes show a tappable thumbnail; text/audio show a tint dot.
                   Compact drops the text-note dot (the title tint already says whose it
                   is) but keeps the audio one — it's the row's only "this plays" cue. */}
-              {media === 'drawing' || media === 'image' ? (
-                <ZoomableImg className="cnote__thumb" src={imgUrl(n.media_key!)} alt={title} />
+              {(media === 'drawing' || media === 'image') && mediaKey ? (
+                <ZoomableImg className="cnote__thumb" src={imgUrl(mediaKey)} alt={title} />
               ) : compact && media !== 'audio' ? null : (
                 <span className="cnote__dot" aria-hidden="true">
                   {media === 'audio' ? <InlineIcon name="play-bold" size={14} /> : null}
@@ -267,8 +268,8 @@ export function NotesList({
                   glance card), tapping a text note expands/collapses it to read in
                   place instead. An audio note always plays on tap; renaming/deleting
                   live behind "...". */}
-              {media === 'audio' ? (
-                <button type="button" className="cnote__main" onClick={() => playClip(n.media_key!)} aria-label={fn.memo}>
+              {media === 'audio' && mediaKey ? (
+                <button type="button" className="cnote__main" onClick={() => playClip(mediaKey)} aria-label={fn.memo}>
                   <span className="cnote__title">{title}</span>
                   {metaOf(preview) && <span className="cnote__meta mono">{metaOf(preview)}</span>}
                 </button>

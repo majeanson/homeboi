@@ -413,7 +413,8 @@ function floodFillRaster(out: Uint8ClampedArray, ref: Uint8ClampedArray, W: numb
   const region: number[] = []
   const stack = [sy * W + sx]
   while (stack.length) {
-    const p = stack.pop()!
+    const p = stack.pop()
+    if (p === undefined) break
     if (seen[p] === gen) continue
     const i = p * 4
     const dr = (ref[i] ?? 0) - tr, dg = (ref[i + 1] ?? 0) - tg, db = (ref[i + 2] ?? 0) - tb
@@ -979,7 +980,10 @@ export function DrawPad({
   }
 
   function pointAt(e: PointerEvent) {
-    const rect = rectRef.current ?? canvasRef.current!.getBoundingClientRect()
+    const rect = rectRef.current ?? canvasRef.current?.getBoundingClientRect()
+    // Pointer events only come from the mounted canvas, so a rect is always there; without
+    // one, the raw client point is the honest answer rather than a throw.
+    if (!rect) return { x: e.clientX, y: e.clientY }
     return { x: e.clientX - rect.left, y: e.clientY - rect.top }
   }
   // Screen → content: every tool reads this so a tap lands on the right pixel at any
@@ -1063,7 +1067,9 @@ export function DrawPad({
     const stack: [number, number][] = [[sx, sy]]
     let guard = cols * rows + 1
     while (stack.length && guard-- > 0) {
-      const [cx, cy] = stack.pop()!
+      const top = stack.pop()
+      if (!top) break
+      const [cx, cy] = top
       if (cx < 0 || cy < 0 || cx >= cols || cy >= rows) continue
       const tag = `${cx},${cy}`
       if (seen.has(tag)) continue
