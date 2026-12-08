@@ -111,6 +111,8 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
+**2026-12-08**: the no-JS pitch (FR, EN, a link to the door's « Essayer sans compte ») is ordinary markup inside `#root`, visually hidden the `.sr-only` way and replaced by React's first render; the 12-06 walk showed extractors drop `<noscript>`, which now keeps only « needs JavaScript » (`noscriptPitch.test.ts`).
+
 **2026-12-08**: bare-word scanner probes (`/actuator/*`, `/sidekiq`, `/id_rsa`, `/server-status`, `/wp-admin`…) get the plain 404 too: a case-insensitive denylist of first segments in `worker/neverARoute.ts` (never an allowlist; a new route must not start with one of those words).
 
 **2026-12-06**: `/partage/<id>` answers carry `X-Robots-Tag: noindex, nofollow` (Worker and `_headers`; still crawlable for link previews), `/api/*` carries `noindex`, and `public/robots.txt` + `sitemap.xml` exist.
