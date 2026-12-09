@@ -5,8 +5,9 @@
  * static segment, and the params it takes (newId's alphanumerics, UUIDs, YYYY-MM-DD) never
  * carry one. A real file that matched (a .webmanifest, /.well-known/…) is not the html
  * fallback, so the caller leaves it be. `.html` is exempt so a real /index.html stays safe.
- * A bare word in general (/phpinfo) is NOT caught: it looks like any unknown client route,
- * and the SPA's own not-found view answers it.
+ * Lockfiles (/composer.lock, /Pipfile.lock, /package-lock.json) fall under the same rule.
+ * A bare word in general is NOT caught: it looks like any unknown client route, and the
+ * SPA's own not-found view answers it, unless it is on the denylist below.
  */
 export function isNeverARoute(path: string): boolean {
   const segments = path.split('/').filter(Boolean)
@@ -23,6 +24,11 @@ export function isNeverARoute(path: string): boolean {
  * A DENYLIST of first segments, never an allowlist of routes: a route missed there would 404
  * real people. Each word was checked against src/router.tsx, /tv/ and /partage/; none is a
  * Babillard path. A new route must not start with one of these.
+ *
+ * 2026-12-09: still in the page views: /phpinfo, /console/, /debug/default/view,
+ * /node_modules/, /lib/ (and /Pipfile.lock, /composer.lock, already 404 by extension).
+ * The five words were checked against every first segment in src/router.tsx, public/
+ * (icons, showcase, files) and the Worker's tv/, partage/, assets/ and api/: none matches.
  */
 const PROBE_FIRST_SEGMENTS = new Set([
   'actuator',
@@ -52,4 +58,9 @@ const PROBE_FIRST_SEGMENTS = new Set([
   'hudson',
   'jenkins',
   'manager',
+  'phpinfo',
+  'console',
+  'debug',
+  'node_modules',
+  'lib',
 ])

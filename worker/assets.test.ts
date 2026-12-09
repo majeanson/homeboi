@@ -79,7 +79,22 @@ describe('static asset serving', () => {
 
 // Scanner probes (Cloudflare analytics showed them on the live site) must not get the shell.
 describe('scanner probes', () => {
-  const probes = ['/phpinfo.php~', '/phpinfo.php.old', '/config.env', '/README.md', '/.git/config', '/_environment', '/_profiler/phpinfo', '/webroot/index.php/_environment']
+  const probes = [
+    '/phpinfo.php~',
+    '/phpinfo.php.old',
+    '/config.env',
+    '/README.md',
+    '/.git/config',
+    '/_environment',
+    '/_profiler/phpinfo',
+    '/webroot/index.php/_environment',
+    // Lockfiles seen 2026-12-09 (/Pipfile.lock, /composer.lock) and their npm cousins: the extension rule.
+    '/Pipfile.lock',
+    '/composer.lock',
+    '/package-lock.json',
+    '/yarn.lock',
+    '/pnpm-lock.yaml',
+  ]
   for (const p of probes) {
     it(`404s ${p} instead of serving the SPA shell`, async () => {
       const res = await get(p)
@@ -124,6 +139,12 @@ describe('scanner probes', () => {
     'hudson',
     'jenkins',
     'manager',
+    // Seen 2026-12-09: /phpinfo, /console/, /debug/default/view, /node_modules/, /lib/.
+    'phpinfo',
+    'console',
+    'debug',
+    'node_modules',
+    'lib',
   ]
   for (const w of words) {
     for (const p of [`/${w}`, `/${w}/`, `/${w.toUpperCase()}`, `/${w}/heapdump`]) {
@@ -139,7 +160,7 @@ describe('scanner probes', () => {
       expect(res.status).toBe(404)
     })
   }
-  for (const p of ['/actuator/mappings', '/Actuator/HeapDump', '/SIDEKIQ', '/cgi-bin/luci']) {
+  for (const p of ['/actuator/mappings', '/Actuator/HeapDump', '/SIDEKIQ', '/cgi-bin/luci', '/console/', '/debug/default/view', '/node_modules/', '/lib/']) {
     it(`404s ${p}`, async () => {
       expect((await get(p)).status).toBe(404)
     })
@@ -155,10 +176,11 @@ describe('scanner probes', () => {
     '/settings',
     '/cercle/x',
     '/routine/x',
-    '/phpinfo',
+    '/login',
     '/index.html',
     // A denylisted word deeper in the path is not a probe on its own.
     '/kitchen/recipe/manager',
+    '/board/lib',
   ]) {
     it(`still serves the shell for ${p}`, async () => {
       const res = await get(p)
@@ -228,12 +250,17 @@ describe('isNeverARoute', () => {
       'actuator/heapdump',
       'Server-Status',
       'id_rsa',
+      'Pipfile.lock',
+      'pnpm-lock.yaml',
+      'phpinfo',
+      'debug/default/view',
+      'lib/',
     ]) {
       expect(isNeverARoute(p), p).toBe(true)
     }
   })
 
-  it('leaves client routes and bare words alone', () => {
+  it('leaves client routes and unknown bare words alone', () => {
     for (const p of [
       '',
       'board',
@@ -243,8 +270,9 @@ describe('isNeverARoute', () => {
       'liste/item/0f8c2b1e-4a5d-4c3b-9e2f-1a2b3c4d5e6f',
       'cercle/x',
       'dev/kit',
-      'phpinfo',
+      'library',
       'board/sidekiq',
+      'board/console',
       'index.html',
       'page.htm',
     ]) {
