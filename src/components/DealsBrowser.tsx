@@ -282,7 +282,7 @@ export function DealsBrowser({ onClose }: { onClose: () => void }) {
                 added={added.has(d.name)}
                 staged={staged.has(d.name)}
                 addedTo={staged.get(d.name) ?? added.get(d.name) ?? null}
-                onViewFlyer={(deal) => setFlyer({ id: deal.flyerId!, itemId: deal.id, merchant: deal.merchant, logo: deal.logo, premium: deal.premium })}
+                onViewFlyer={(deal) => deal.flyerId != null && setFlyer({ id: deal.flyerId, itemId: deal.id, merchant: deal.merchant, logo: deal.logo, premium: deal.premium })}
                 onAddToList={addToList}
                 onStage={stage}
               />

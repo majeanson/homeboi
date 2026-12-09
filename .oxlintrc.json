@@ -115,6 +115,17 @@
     {
       "files": ["e2e/**", "**/*.test.ts", "**/*.test.tsx", "**/*.test.mjs"],
       "rules": { "react-hooks/rules-of-hooks": "off" }
+    },
+    {
+      // A `!` in product code: the sweep reached 0 on 2026-12-09, so a new one is a lint
+      // error, not just a ratchet step (src/lib/non-null-rule.test.ts keeps counting).
+      // Tests and the functions/test/ helpers are out of scope: a wrong `!` there fails the test.
+      "files": ["src/**", "functions/**", "worker/**", "shared/**"],
+      "rules": { "typescript/no-non-null-assertion": "error" }
+    },
+    {
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/test/**"],
+      "rules": { "typescript/no-non-null-assertion": "off" }
     }
   ],
   "ignorePatterns": ["dist/**", "node_modules/**", "test-results/**", "screenshots/**", "promo/**", "research/**", "plans/**", "public/**"]

@@ -139,11 +139,11 @@ export function RoutineForm({
     setBusy(true)
     setErr(false)
     try {
-      if (editing) {
+      if (value) {
         await write('routines', {
           method: 'PATCH',
           body: {
-            routineId: value!.id,
+            routineId: value.id,
             name: name.trim(),
             cards: payload,
             timeOfDay: tod ?? null,

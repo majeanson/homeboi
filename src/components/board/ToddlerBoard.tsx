@@ -108,11 +108,11 @@ export function ToddlerBoard({
     : waitingMots(mots, face).map((m) => {
         const from = nameOf(data?.members ?? [], m.author_member_id)
         const fromLine = from ? `${fnMots.from} ${from}` : null
-        const isPic = (m.media_kind === 'drawing' || m.media_kind === 'image') && m.media_key
+        const picKey = (m.media_kind === 'drawing' || m.media_kind === 'image') && m.media_key ? m.media_key : null
         return {
           key: m.id,
           icon: motGlyph(m.media_kind),
-          image: isPic ? imgUrl(m.media_key!) : undefined,
+          image: picKey ? imgUrl(picKey) : undefined,
           label: motLabel(m),
           sub: fromLine ?? undefined,
           narration: [motLabel(m), fromLine].filter(Boolean).join('. '),

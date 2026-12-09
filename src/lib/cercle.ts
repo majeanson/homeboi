@@ -580,8 +580,7 @@ export function familyReachableKeys(seedKeys: Set<string>, people: Person[], lin
     seen.add(k)
     queue.push(k)
   }
-  while (queue.length) {
-    const cur = queue.shift()!
+  for (let cur = queue.shift(); cur !== undefined; cur = queue.shift()) {
     for (const nx of adj.get(cur) ?? []) if (!seen.has(nx)) {
       seen.add(nx)
       queue.push(nx)
@@ -745,9 +744,9 @@ export function generationOf(people: Person[], links: ContactLink[]): Map<string
     if (gen.has(p.key) || !adj.has(p.key)) continue // skip already-placed + isolated
     gen.set(p.key, 0)
     const queue = [p.key]
-    while (queue.length) {
-      const cur = queue.shift()!
-      const g = gen.get(cur)!
+    for (let cur = queue.shift(); cur !== undefined; cur = queue.shift()) {
+      const g = gen.get(cur)
+      if (g === undefined) continue // every queued key was given a generation first
       for (const { key, delta } of adj.get(cur) ?? []) {
         if (!gen.has(key)) {
           gen.set(key, g + delta)

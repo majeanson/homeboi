@@ -47,7 +47,7 @@ export function recipeOptions(
       ...ranked.filter((x) => lifted.get(x.recipe.id) === null),
     ]
   }
-  return ranked.map(({ recipe, missing }) => ({
+  return ranked.map((x) => ({ ...x, liftedBy: lifted?.get(x.recipe.id) })).map(({ recipe, missing, liftedBy }) => ({
     id: recipe.id,
     label: recipe.title,
     data: recipe,
@@ -59,7 +59,7 @@ export function recipeOptions(
     iconTo: `/kitchen/recipe/${recipe.id}`,
     iconToLabel: t.recipes.open,
     keywords: recipe.ingredients,
-    hint: lifted?.get(recipe.id) ? t.recipes.pillLifted(lifted.get(recipe.id)!) : undefined,
+    hint: liftedBy ? t.recipes.pillLifted(liftedBy) : undefined,
     badge: showBadge
       ? missing.length === 0
         ? readyBadge

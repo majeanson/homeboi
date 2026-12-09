@@ -182,7 +182,7 @@ export function PriceMatchPage() {
                 isChosen={chosenId != null && d.id === chosenId}
                 added={added === d.name}
                 addedTo={added === d.name ? addedTo : null}
-                onViewFlyer={(deal) => setFlyer({ id: deal.flyerId!, itemId: deal.id, merchant: deal.merchant, logo: deal.logo, premium: deal.premium })}
+                onViewFlyer={(deal) => deal.flyerId != null && setFlyer({ id: deal.flyerId, itemId: deal.id, merchant: deal.merchant, logo: deal.logo, premium: deal.premium })}
                 onAddToList={addToList}
                 onChoose={(deal) => {
                   choose(deal)

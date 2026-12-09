@@ -87,7 +87,7 @@ export function Section({
       }
       style={style}
     >
-      {isMini ? (
+      {isMini && lens ? (
         <CardMini
           label={label}
           compactLabel={compactLabel}
@@ -98,7 +98,7 @@ export function Section({
           body={compact}
           to={compactTo}
           corner={compactCorner}
-          onExpand={lens!.expand}
+          onExpand={lens.expand}
         />
       ) : (
         <>

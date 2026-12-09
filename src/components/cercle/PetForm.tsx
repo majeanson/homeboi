@@ -255,7 +255,8 @@ export function PetForm({ value, onSaved, onCancel }: { value?: Pet | null; onSa
           .filter((pp) => !ownerKeys.has(pp.key))
           .map((pp): ComboOption<Person> => ({ id: pp.key, label: pp.name, data: pp, icon: pp.kind === 'member' ? 'users-three-bold' : 'user-bold' }))}
         onSelect={(opt) => {
-          if (opt.data) setOwnerKeys((s) => new Set(s).add(opt.data!.key))
+          const picked = opt.data
+          if (picked) setOwnerKeys((s) => new Set(s).add(picked.key))
           setOwnerQuery('')
         }}
         placeholder={p.ownerPick}

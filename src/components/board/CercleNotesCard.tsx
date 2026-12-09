@@ -83,7 +83,7 @@ export function CercleNotesCard({ members }: { members: Member[] }) {
       // first line, else « Sans titre » (a media memo). Never filtered: one row per note,
       // so the tile can't quietly name fewer things than the card holds.
       compactItems={notes.map(
-        (n) => n.title.trim() || n.text.split('\n')[0]!.trim() || t.cercle.familyNotes.untitled,
+        (n) => n.title.trim() || (n.text.split('\n')[0] ?? '').trim() || t.cercle.familyNotes.untitled,
       )}
       compactHint={String(notes.length)}
       // The quick add — hidden for a read-only guest (the write would 403) and, like

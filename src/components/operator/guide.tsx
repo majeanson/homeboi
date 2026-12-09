@@ -144,7 +144,7 @@ function GuideCard({
                 which navigates to its own start route. The essentials tour reads
                 "replay the guided tour"; a section tour reads "redo this section's tour". */}
             {entry.tour && onReplayTour && (
-              <button type="button" className="guide__goto" onClick={() => onReplayTour(entry.tour!)}>
+              <button type="button" className="guide__goto" onClick={() => { if (entry.tour) onReplayTour(entry.tour) }}>
                 <Icon name="repeat-bold" size={18} />
                 <span>{entry.tour === 'essentials' ? o18n.replayTour : o18n.replaySectionTour}</span>
               </button>

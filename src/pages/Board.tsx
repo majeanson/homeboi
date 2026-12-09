@@ -49,7 +49,7 @@ import { weatherIcon, weatherTint, type Weather, type DayOutlook, type HourOutlo
 import { formatDay, formatDayMaybeYear, formatDayShort, formatTime, weekdayShort } from '../lib/format'
 import { todayLocalDay, addLocalDays, daysUntilLocal } from '../lib/localDay'
 import { useNow, isPastSec, isNowSec } from '../lib/itemLife'
-import { SLOT_ICON_NAME, heroCardLabel, slotLabel as slotLabelFor, type MealSlot } from '../lib/mealSlots'
+import { SLOT_COLOR, SLOT_ICON_NAME, heroCardLabel, slotLabel as slotLabelFor, type MealSlot } from '../lib/mealSlots'
 import { Act, Section } from '../components/board/Act'
 import { type CompactRow } from '../components/board/BoardCard'
 import { Disclosure } from '../components/Disclosure'
@@ -523,7 +523,8 @@ export function Board() {
   // household setting directly) — so « Ce soir »'s icon, label, colour and its meals
   // always describe the same slot, even in the poll right after the hero is changed.
   const heroSlot = model.meals.hero
-  const supperColor = mealPrefs.color(heroSlot)
+  // The hero is always a meal slot, so its colour is always set; SLOT_COLOR is only the type's floor.
+  const supperColor = mealPrefs.color(heroSlot) ?? SLOT_COLOR[heroSlot]
   // Aliases onto the model's output, kept under their old names so the JSX
   // below reads them the same way it always did — the derivations themselves
   // now live in ONE place (lib/boardModel), not re-implemented per lens.
@@ -941,7 +942,7 @@ export function Board() {
   nodes.heroes = (
     <DayHeroes
       suppers={tonightMeals}
-      supperColor={supperColor!}
+      supperColor={supperColor}
       onOpenMeal={(m) =>
         openMeal(m, {
           color: supperColor,

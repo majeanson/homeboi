@@ -106,7 +106,7 @@ export function NoteEditor({
     // Editing → the note's own scope; new note → the picked face (scope/memberId props).
     const initForMember = note ? note.member_id : scope === 'self' ? memberId : null
     const mk = note && (note.media_kind === 'image' || note.media_kind === 'drawing') ? note.media_kind : null
-    const initMediaKey = mk ? note!.media_key : null
+    const initMediaKey = note && mk ? note.media_key : null
     const initSceneKey = mk === 'drawing' ? (note?.scene_key ?? null) : null
     setForMember(initForMember)
     setMediaKind(mk)

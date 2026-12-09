@@ -49,6 +49,7 @@ function parseInline(text: string | undefined, keyBase: string): ReactNode[] {
 }
 
 export function renderNoteBody(md: string, opts: { onToggleCheck?: (lineIndex: number) => void } = {}): ReactNode {
+  const { onToggleCheck } = opts
   const lines = (md ?? '').replace(/\r\n/g, '\n').split('\n')
   const blocks: ReactNode[] = []
   let para: ReactNode[] = []
@@ -102,8 +103,8 @@ export function renderNoteBody(md: string, opts: { onToggleCheck?: (lineIndex: n
             <button
               type="button"
               className={'note-md__box' + (checked ? ' is-on' : '')}
-              onClick={opts.onToggleCheck ? () => opts.onToggleCheck!(idx) : undefined}
-              disabled={!opts.onToggleCheck}
+              onClick={onToggleCheck ? () => onToggleCheck(idx) : undefined}
+              disabled={!onToggleCheck}
               aria-pressed={checked}
             >
               {checked ? <Icon name="check-bold" size={14} /> : null}

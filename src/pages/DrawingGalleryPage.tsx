@@ -183,7 +183,7 @@ export function DrawingGalleryPage() {
           open
           toddler={toddler}
           draftId="gallery"
-          {...(draw.editing ? draw.padProps! : {})}
+          {...(draw.editing ? draw.padProps ?? {} : {})}
           onCancel={() => { setAdding(false); draw.close() }}
           onSave={(png, scene) => {
             // Modify edits this row in place; ＋ new and copy/trace make a new entry.

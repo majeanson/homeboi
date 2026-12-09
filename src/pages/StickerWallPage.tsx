@@ -56,8 +56,9 @@ export function StickerWallPage() {
   const byMember = new Map<string, StickerRow[]>()
   for (const s of all) {
     const key = s.memberId ?? '__household__'
-    if (!byMember.has(key)) byMember.set(key, [])
-    byMember.get(key)!.push(s)
+    const group = byMember.get(key)
+    if (group) group.push(s)
+    else byMember.set(key, [s])
   }
   // Order: known members first (household roster order), then the shared group.
   const groupKeys = [

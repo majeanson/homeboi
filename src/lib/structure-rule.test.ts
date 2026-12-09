@@ -92,9 +92,10 @@ describe('a control glyph is an Icon', () => {
 // comment-free src; a stray « ! » inside a string only makes the ceiling a little loose.
 // 2026-12-08 : lib/cercle, lib/scale, lib/measure, lib/recipeSections, 33 de moins (oxlint) → 123 mesurés.
 // 2026-12-09 : Notes, DrawPad, Operator, boardCards, cercleShare et treize autres, 41 de moins (oxlint) → 92 mesurés.
+// 2026-12-09 : les 31 derniers (oxlint : 0, la règle est une erreur de lint) → 71 mesurés, tous des « ! » de texte.
 // Planted red with one more in format.ts.
 describe('non-null assertions only fall', () => {
-  const NON_NULL_MAX = 92
+  const NON_NULL_MAX = 71
   it('src holds no more than the ceiling', () => {
     const bang = /[\w)\]]!(?=[.[(,;) ])/g
     const n = files.reduce((sum, { text }) => sum + (text.match(bang) ?? []).length, 0)

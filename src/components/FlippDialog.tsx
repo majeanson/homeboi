@@ -125,7 +125,7 @@ export function FlippDialog({
               phone with no bookmark set up. */}
           <a
             className="btn btn--ghost flippsheet__words"
-            href={sendUrl!}
+            href={sendUrl ?? undefined}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setDone('words')}

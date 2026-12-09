@@ -47,7 +47,8 @@ export function findDurations(text: string): Duration[] {
   const out: Duration[] = []
   const seen = new Set<number>()
   for (const m of text.matchAll(TOKEN)) {
-    const g = m.groups!
+    const g = m.groups
+    if (!g) continue // TOKEN names its groups, so every match carries them
     let seconds = 0
     if (g.h1 != null) seconds = +g.h1 * 3600 + Number(g.m1) * 60
     else if (g.h2 != null) seconds = Math.round(parseFloat(g.h2.replace(',', '.')) * 3600)

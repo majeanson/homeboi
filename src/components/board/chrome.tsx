@@ -12,6 +12,14 @@ import { type Dict, type Member } from './types'
 // fixed points) · « Tâches ». The per-person split is the face picker beside it — not a
 // layout here. Calm and small; the choice is remembered per device.
 type ViewHelpKey = 'view-bento' | 'view-semaine' | 'view-month' | 'view-annee' | 'view-taches'
+// Total over BoardView, so a view without a help key is a type error, not a runtime miss.
+const VIEW_HELP: Record<BoardView, ViewHelpKey> = {
+  bento: 'view-bento',
+  semaine: 'view-semaine',
+  month: 'view-month',
+  annee: 'view-annee',
+  taches: 'view-taches',
+}
 export function BoardViewToggle({
   view,
   onChange,
@@ -30,12 +38,12 @@ export function BoardViewToggle({
   // When help mode is armed, highlight the options as "tap me to learn".
   armed?: boolean
 }) {
-  const opts: { v: BoardView; k: ViewHelpKey; icon: IconName; label: string }[] = [
-    { v: 'bento', k: 'view-bento', icon: 'calendar-blank-bold', label: t.boardView.bento },
-    { v: 'semaine', k: 'view-semaine', icon: 'stack-bold', label: t.boardView.semaine },
-    { v: 'month', k: 'view-month', icon: 'calendar-dots-bold', label: t.boardView.month },
-    { v: 'annee', k: 'view-annee', icon: 'sun-horizon-bold', label: t.boardView.annee },
-    { v: 'taches', k: 'view-taches', icon: 'check-square-bold', label: t.boardView.taches },
+  const opts: { v: BoardView; icon: IconName; label: string }[] = [
+    { v: 'bento', icon: 'calendar-blank-bold', label: t.boardView.bento },
+    { v: 'semaine', icon: 'stack-bold', label: t.boardView.semaine },
+    { v: 'month', icon: 'calendar-dots-bold', label: t.boardView.month },
+    { v: 'annee', icon: 'sun-horizon-bold', label: t.boardView.annee },
+    { v: 'taches', icon: 'check-square-bold', label: t.boardView.taches },
   ]
   return (
     <Segmented
@@ -46,7 +54,7 @@ export function BoardViewToggle({
       armed={armed}
       value={view}
       onChange={onChange}
-      pick={pick ? (key, run) => pick(opts.find((o) => o.v === key)!.k, run) : undefined}
+      pick={pick ? (key, run) => pick(VIEW_HELP[key], run) : undefined}
       options={opts.map((o) => ({ key: o.v, icon: o.icon, label: o.label, ariaLabel: o.label }))}
     />
   )

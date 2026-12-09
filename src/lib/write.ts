@@ -112,14 +112,15 @@ export async function writeWith<T = unknown>(
   spec.optimistic?.(qc)
   // …and a poll sent AFTER the tap can still beat the write to the server. For an
   // idempotent change, re-apply it to whatever lands until the write settles.
+  const reapply = spec.reapply ? spec.optimistic : undefined
   const stopReapply =
-    spec.reapply && spec.optimistic
+    reapply
       ? qc.getQueryCache().subscribe((ev) => {
           // A FETCHED frame only: setQueryData dispatches 'success' too (manual), and
           // re-applying on our own write would recurse forever.
           if (ev.type !== 'updated' || ev.action.type !== 'success' || ev.action.manual) return
           if (!affectedKeys.some((k) => partialMatchKey(ev.query.queryKey, k))) return
-          spec.optimistic!(qc)
+          reapply(qc)
         })
       : () => {}
 

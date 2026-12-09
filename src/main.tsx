@@ -487,7 +487,9 @@ function mount() {
   // is still in the trail when someone files a remark about it. Two listeners and a
   // six-slot ring; it sends nothing anywhere (src/lib/errorTrail.ts).
   installErrorTrail()
-  createRoot(document.getElementById('root')!).render(
+  const root = document.getElementById('root')
+  if (!root) throw new Error('index.html has no #root to mount into')
+  createRoot(root).render(
     <StrictMode>
       <Root />
     </StrictMode>,

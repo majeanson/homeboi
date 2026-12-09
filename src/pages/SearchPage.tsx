@@ -413,10 +413,10 @@ export function SearchPage() {
                 best: res.recipes.best,
                 node: res.recipes.items.length > 0 && (
               <Section key="recipes" label={t.search.recipes}>
-                {res.recipes.items.map((r) => (
+                {res.recipes.items.map((r) => ({ r, img: recipeImg(r.image) })).map(({ r, img }) => (
                   <Link key={r.id} to={landingFor({ kind: 'recipe', id: r.id })} className="search__row">
                     <span className="search__pic" aria-hidden="true">
-                      {recipeImg(r.image) ? <Img src={recipeImg(r.image)!} alt="" /> : pictoFor(r.title, '🍳')}
+                      {img ? <Img src={img} alt="" /> : pictoFor(r.title, '🍳')}
                     </span>
                     <span className="search__main">
                       <span className="search__title">{hl(r.title)}</span>

@@ -320,7 +320,8 @@ export function TodoSection({
     // tint stays a reliable signal. When the row is checked we FILL the check disc
     // with it (so a done todo reads as "who did it") and draw the tick in white or
     // black — whichever contrasts — so it never blends into its own fill.
-    const rowColour = faceOf(todo.member_id)?.colour ?? CATS.chore.color
+    const face = faceOf(todo.member_id)
+    const rowColour = face?.colour ?? CATS.chore.color
     const checkedStyle = { background: rowColour, borderColor: rowColour, color: readableInk(rowColour) }
     return editId === todo.id ? (
       <EditField
@@ -374,7 +375,7 @@ export function TodoSection({
           <span
             className="title"
             style={isChecked(todo) ? undefined : { color: tintInk(rowColour) }}
-            title={faceOf(todo.member_id)?.display_name}
+            title={face?.display_name}
           >
             {todo.title}
           </span>
@@ -383,7 +384,7 @@ export function TodoSection({
             screen reader, and the span's `title` is shadowed by the button's
             aria-label. This carries the name into the accessible tree without
             renaming any control. */}
-        {faceOf(todo.member_id) && <span className="sr-only">{faceOf(todo.member_id)!.display_name}</span>}
+        {face && <span className="sr-only">{face.display_name}</span>}
       </div>
     )
   }

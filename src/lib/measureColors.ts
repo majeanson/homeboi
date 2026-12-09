@@ -140,7 +140,8 @@ export function measureScoops(m: Measure, ov: MeasureOverrides = {}): Scoop[] {
       const pieces: Scoop[] = []
       for (const [val, key] of FRACTION_TOOLS[m.unit]) {
         while (rem >= val - 0.02 && pieces.length < 4) {
-          pieces.push({ color: toolColor(key, ov)!, fill: 1 })
+          // `key` comes from the stock palette, so it always has a colour.
+          pieces.push({ color: toolColor(key, ov) ?? baseColor, fill: 1 })
           rem -= val
         }
       }

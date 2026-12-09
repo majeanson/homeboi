@@ -318,9 +318,12 @@ export function RecipeScene({
             {/* EVERY page it was read from, in order (a two-page spread shows both —
                 Marc, 2026-10-30: « tel qu'importé only gives the first photo »). */}
             {(orig?.sourceImages?.length ? orig.sourceImages : orig?.sourceImage ? [orig.sourceImage] : [])
-              .filter((k) => recipeImg(k))
-              .map((k, i) => (
-                <ZoomableImg key={k} className="recipe-original__source" src={recipeImg(k)!} alt={`${t.recipes.reviewPhotoAlt} ${i + 1}`} />
+              .flatMap((k) => {
+                const src = recipeImg(k)
+                return src ? [{ k, src }] : []
+              })
+              .map(({ k, src }, i) => (
+                <ZoomableImg key={k} className="recipe-original__source" src={src} alt={`${t.recipes.reviewPhotoAlt} ${i + 1}`} />
               ))}
             <h3 className="recipe-original__title">{origView.title}</h3>
             {origView.servings ? <p className="recipe-original__meta">{t.recipes.servingsN(origView.servings)}</p> : null}

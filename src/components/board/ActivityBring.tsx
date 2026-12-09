@@ -33,9 +33,11 @@ export function ActivityBring({ events, day }: { events: BringEvent[]; day: numb
       enabled: withBring.length > 0,
     }).data?.templates ?? []
 
-  const sections = withBring
-    .map((e) => ({ e, items: e.bring_template_id ? expandTemplate(templates, e.bring_template_id) : [] }))
-    .filter((s) => s.items.length > 0)
+  const sections = withBring.flatMap((e) => {
+    const templateId = e.bring_template_id
+    const items = templateId ? expandTemplate(templates, templateId) : []
+    return templateId && items.length > 0 ? [{ e, templateId, items }] : []
+  })
   if (sections.length === 0) return null
 
   const add = (templateId: string) =>
@@ -44,11 +46,11 @@ export function ActivityBring({ events, day }: { events: BringEvent[]; day: numb
   return (
     <section className="departure__bring">
       <h2 className="departure__h mono">{t.departure.bring}</h2>
-      {sections.map(({ e, items }) => (
+      {sections.map(({ e, templateId, items }) => (
         <div key={e.id} className="departure__bring-act">
           <div className="departure__bring-head">
             <span className="departure__bring-title">{e.title}</span>
-            <button type="button" className="btn btn--sm mono" onClick={() => add(e.bring_template_id!)}>
+            <button type="button" className="btn btn--sm mono" onClick={() => add(templateId)}>
               <Icon name="plus-bold" size={14} /> {t.departure.bringAdd}
             </button>
           </div>

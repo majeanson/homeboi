@@ -33,9 +33,12 @@ export const HOUSEHOLD_INK_COLOURS = ['#F2A03D', '#88A36F']
 export function nextFreeColour(used: string[]): string {
   const taken = new Set([...used, ...HOUSEHOLD_INK_COLOURS].map((c) => c.toLowerCase()))
   const open = PALETTE.filter((c) => !taken.has(c.toLowerCase()))
-  if (open.length > 0) return open[0]!
+  const first = open[0]
+  if (first !== undefined) return first
   const pool = PALETTE.filter((c) => !HOUSEHOLD_INK_COLOURS.includes(c))
-  return pool[used.length % pool.length]!
+  // The pool is never empty (PALETTE holds more than the two reserved inks); the
+  // fallback (terracotta, the pool's first ink) only satisfies the index type.
+  return pool[used.length % pool.length] ?? '#E0724E'
 }
 
 // Translucent variants of a colour, as 8-digit hex alpha, for tinted fills and

@@ -262,7 +262,7 @@ function ListItemRow({
             tabIndex={0}
             aria-label={`${t.list.reorderHint} — ${text}`}
             title={t.list.reorderHint}
-            onPointerDown={(e) => dnd!.start(zoneId, text, e)}
+            onPointerDown={(e) => dnd?.start(zoneId, text, e)}
             onKeyDown={(e) => {
               if (!onMove || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return
               e.preventDefault()

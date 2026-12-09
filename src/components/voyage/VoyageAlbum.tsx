@@ -23,8 +23,8 @@ export function VoyageAlbum({ trip, notes, members }: { trip: Trip; notes: TripN
 
   // The visual summary: every non-PDF photo/drawing the trip collected, whatever
   // its category or day (PDFs are logistics — they stay in the editor's Documents).
-  const photos = notes.filter(
-    (n) => (n.media_kind === 'image' || n.media_kind === 'drawing') && n.media_key && !isPdfKey(n.media_key),
+  const photos = notes.flatMap((n) =>
+    (n.media_kind === 'image' || n.media_kind === 'drawing') && n.media_key && !isPdfKey(n.media_key) ? [{ ...n, media_key: n.media_key }] : [],
   )
   // A wordless photo lives in the grid only; a note with words (or a voice memo)
   // reads in its day/notes list — so a captioned photo shows in both, like an album.
@@ -65,7 +65,7 @@ export function VoyageAlbum({ trip, notes, members }: { trip: Trip; notes: TripN
           <h4 className="voyage-album__h">{t.voyage.albumPhotos}</h4>
           <div className="voyage-album__grid">
             {photos.map((n) => (
-              <ZoomableImg key={n.id} src={imgUrl(n.media_key!)} alt={n.label ?? ''} className="voyage-album__ph" />
+              <ZoomableImg key={n.id} src={imgUrl(n.media_key)} alt={n.label ?? ''} className="voyage-album__ph" />
             ))}
           </div>
         </section>
