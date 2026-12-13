@@ -104,6 +104,30 @@ describe('scanner probes', () => {
     })
   }
 
+  // Seen 2026-12-12: /info (4 views), /env, /config.yaml. The config-file names are the
+  // extension rule's; /env and /info are bare words on the denylist.
+  for (const p of [
+    '/env',
+    '/env/',
+    '/ENV',
+    '/info',
+    '/info/',
+    '/config.yaml',
+    '/config.yml',
+    '/app/config.yaml',
+    '/.env.production',
+    '/settings.ini',
+  ]) {
+    it(`404s ${p} (GET and HEAD)`, async () => {
+      const res = await get(p)
+      expect(res.status).toBe(404)
+      expect(res.headers.get('content-type')).toContain('text/plain')
+      expect(await res.text()).not.toContain('<!doctype html')
+      const head = await worker.fetch(new Request(`http://localhost${p}`, { method: 'HEAD' }) as never, env, ctx)
+      expect(head.status).toBe(404)
+    })
+  }
+
   it('404s a HEAD probe too', async () => {
     const res = await worker.fetch(new Request('http://localhost/.env', { method: 'HEAD' }) as never, env, ctx)
     expect(res.status).toBe(404)

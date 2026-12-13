@@ -29,6 +29,11 @@ export function isNeverARoute(path: string): boolean {
  * /node_modules/, /lib/ (and /Pipfile.lock, /composer.lock, already 404 by extension).
  * The five words were checked against every first segment in src/router.tsx, public/
  * (icons, showcase, files) and the Worker's tv/, partage/, assets/ and api/: none matches.
+ *
+ * 2026-12-10: /info (4 views), /env and /config.yaml. /config.yaml (and .yml, .ini,
+ * /.env.production) were already 404 by the extension and dot-segment rules; only the bare
+ * /env and /info needed words. Checked: no route, guide anchor, share link or public/ file
+ * starts with either, and no .yaml/.yml/.ini file ships in public/ or dist/.
  */
 const PROBE_FIRST_SEGMENTS = new Set([
   'actuator',
@@ -63,4 +68,6 @@ const PROBE_FIRST_SEGMENTS = new Set([
   'debug',
   'node_modules',
   'lib',
+  'env',
+  'info',
 ])
