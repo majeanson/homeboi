@@ -34,6 +34,11 @@ export function isNeverARoute(path: string): boolean {
  * /.env.production) were already 404 by the extension and dot-segment rules; only the bare
  * /env and /info needed words. Checked: no route, guide anchor, share link or public/ file
  * starts with either, and no .yaml/.yml/.ini file ships in public/ or dist/.
+ *
+ * 2026-12-12: WordPress, Drupal and OpenCart scanners: /files/, /uploads/, /images/,
+ * /sites/default/files/, /admin/controller/extension/extension/. Checked: no route in
+ * src/router.tsx, no public/ or dist/ entry (icons, showcase, assets…), and no URL the app
+ * builds starts with one; R2 media is /api/img/<key>.
  */
 const PROBE_FIRST_SEGMENTS = new Set([
   'actuator',
@@ -70,4 +75,9 @@ const PROBE_FIRST_SEGMENTS = new Set([
   'lib',
   'env',
   'info',
+  'files',
+  'uploads',
+  'images',
+  'sites',
+  'admin',
 ])

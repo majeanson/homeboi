@@ -113,7 +113,7 @@ now, so the repo-wide count is honest for the first time.
 
 **2026-12-02 → 12-09, the non-null `!` ratchet fell to zero** (309 → 233 → 72 → 31 → 0; `7ac58382`, `4bf9d08c`, `cc7adfec`, `24649270`, last `cb05336c`): each site narrowed once instead of asserted; `non-null-rule.test.ts` now locks 0 in product code, and `structure-rule.test.ts`'s ceiling with it.
 
-**Scanner probes get a plain 404, not the SPA shell**, in three rounds in `worker/neverARoute.ts`: by extension and dotfile (`be95c45e`, `/.git/config`, `/phpinfo.php~`), then a case-insensitive first-segment denylist (`d81244fd`, `/actuator`, `/sidekiq`, `/id_rsa`), then lockfiles, `/phpinfo`, `/console`, `/debug` (`c740abfa`; `f9f3f1cd` adds `/env`, `/info`). Never an allowlist: a new route must not start with one of those words.
+**Scanner probes get a plain 404, not the SPA shell**, in three rounds in `worker/neverARoute.ts`: by extension and dotfile (`be95c45e`, `/.git/config`, `/phpinfo.php~`), then a case-insensitive first-segment denylist (`d81244fd`, `/actuator`, `/sidekiq`, `/id_rsa`), then lockfiles, `/phpinfo`, `/console`, `/debug` (`c740abfa`; `f9f3f1cd` adds `/env`, `/info`; 2026-12-12 adds the WordPress/Drupal/OpenCart `/files`, `/uploads`, `/images`, `/sites`, `/admin`). Never an allowlist: a new route must not start with one of those words.
 
 **Search engines**: `/partage/<id>` carries `X-Robots-Tag: noindex, nofollow` (still crawlable for link previews), `/api/*` carries `noindex`, and `public/` gains `robots.txt` + `sitemap.xml` (`322a9dc5`).
 

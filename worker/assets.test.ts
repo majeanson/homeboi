@@ -169,6 +169,13 @@ describe('scanner probes', () => {
     'debug',
     'node_modules',
     'lib',
+    // Seen 2026-12-12: /files/, /uploads/, /images/, /sites/default/files/,
+    // /admin/controller/extension/extension/ (WordPress, Drupal, OpenCart scanners).
+    'files',
+    'uploads',
+    'images',
+    'sites',
+    'admin',
   ]
   for (const w of words) {
     for (const p of [`/${w}`, `/${w}/`, `/${w.toUpperCase()}`, `/${w}/heapdump`]) {
@@ -184,7 +191,7 @@ describe('scanner probes', () => {
       expect(res.status).toBe(404)
     })
   }
-  for (const p of ['/actuator/mappings', '/Actuator/HeapDump', '/SIDEKIQ', '/cgi-bin/luci', '/console/', '/debug/default/view', '/node_modules/', '/lib/']) {
+  for (const p of ['/actuator/mappings', '/Actuator/HeapDump', '/SIDEKIQ', '/cgi-bin/luci', '/console/', '/debug/default/view', '/node_modules/', '/lib/', '/files/', '/uploads/', '/images/', '/sites/default/files/', '/admin/controller/extension/extension/']) {
     it(`404s ${p}`, async () => {
       expect((await get(p)).status).toBe(404)
     })
@@ -205,6 +212,7 @@ describe('scanner probes', () => {
     // A denylisted word deeper in the path is not a probe on its own.
     '/kitchen/recipe/manager',
     '/board/lib',
+    '/notes/images',
   ]) {
     it(`still serves the shell for ${p}`, async () => {
       const res = await get(p)
