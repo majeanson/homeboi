@@ -1,4 +1,4 @@
-import { test, expect, type Page, type APIRequestContext } from '@playwright/test'
+import { test, expect, type Page, type Locator, type APIRequestContext } from '@playwright/test'
 import { FLIPP_BOOKMARKLET_BODY, flippListPayload, flippAddTextsUrl, type FlippPayload } from '../src/lib/flippList'
 import type { Deal, Pick } from '../src/lib/deals'
 
@@ -98,6 +98,32 @@ async function open(page: Page, path: string) {
 
 const stored = (page: Page) => page.evaluate(() => localStorage.getItem('shopping_list'))
 
+/** The store's name on the list page, as a WHOLE WORD, case-sensitive, visible. A plain
+ *  substring match is case-insensitive, and on 2026-09-29 « IGA » resolved to
+ *  « nav·iga·tion » in their hidden cookie banner and went red — a test bug that only
+ *  surfaces on the weeks IGA is among the live deals (again 2026-12-15, in the test that
+ *  had kept the plain match: hence one helper). */
+async function expectStore(page: Page, merchant: string) {
+  const name = new RegExp(`(?<![\\p{L}\\p{N}])${merchant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u')
+  await expect(page.getByText(name).filter({ visible: true }).first(), `store "${merchant}" on the list page`).toBeVisible({ timeout: 30_000 })
+}
+
+/** The photo tiles of the stored clippings, by the exact address the bookmark wrote.
+ *  Never by host: on 2026-12-15 their search was answering some photos from f.wishabi.net
+ *  and others as signed flipp-image-retrieval.flipp.com links, in the same response. */
+async function storedPhotos(page: Page) {
+  const list = JSON.parse((await stored(page))!) as { flyerItemClippings: { thumbnailUrl: string }[] }
+  return list.flyerItemClippings.map((c) => page.locator(`img[src="${c.thumbnailUrl}"]`))
+}
+
+/** Each photo is on the page AND its bytes loaded: a refused signed link is a blank tile. */
+async function expectDrawn(photos: Locator[]) {
+  for (const photo of photos) {
+    await photo.first().scrollIntoViewIfNeeded({ timeout: 30_000 })
+    await expect.poll(() => photo.first().evaluate((i: HTMLImageElement) => i.naturalWidth), { timeout: 30_000 }).toBeGreaterThan(0)
+  }
+}
+
 /** Run the households' bookmark on the current page, with the paste stubbed. */
 async function runBookmarklet(page: Page, payload: string) {
   await page.evaluate(
@@ -159,18 +185,14 @@ test('2 · the bookmarklet renders a payload on their real list page, by store',
   await runBookmarklet(page, payload)
 
   for (const it of hits) {
-    // The store name as a WHOLE WORD, case-sensitive, visible. A plain substring match
-    // is case-insensitive, and on 2026-09-29 « IGA » resolved to « nav·iga·tion » in
-    // their hidden cookie banner and went red — a test bug that only surfaces on the
-    // weeks IGA is among the live deals.
-    const name = new RegExp(`(?<![\\p{L}\\p{N}])${it.merchant_name!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u')
-    await expect(page.getByText(name).filter({ visible: true }).first(), `store "${it.merchant_name}" on the list page`).toBeVisible({ timeout: 30_000 })
+    await expectStore(page, it.merchant_name!)
   }
   // The typed line too — their « Ma liste » group, the shape SLListItem reads.
   await expect(page.getByText('Oeufs Babillard', { exact: false }).first()).toBeVisible({ timeout: 30_000 })
-  // The clippings render as their photos, not as text — count the photo tiles.
-  const photos = page.locator('img[src*="wishabi.net/page_items"], img[src*="clean_image"]')
-  await expect.poll(() => photos.count(), { timeout: 30_000 }).toBeGreaterThanOrEqual(hits.length)
+  // The clippings render as their photos, not as text.
+  const photos = await storedPhotos(page)
+  expect(photos).toHaveLength(hits.length)
+  await expectDrawn(photos)
   // And the storage is the LOCAL shape the bookmark wrote, untouched by the page.
   const list = JSON.parse((await stored(page))!) as { _delegate: boolean; flyerItemClippings: { flyerItemId: number }[] }
   expect(list._delegate).toBe(false)
@@ -200,10 +222,13 @@ test('3 · the routes still hold: item page needs a postal; bare /liste_dachats 
   const payload = flippListPayload([asPick(it, 0)])
   await open(page, `/liste_dachats?postal_code=${POSTAL}`)
   await runBookmarklet(page, payload)
-  await expect(page.getByText(it.merchant_name!, { exact: false }).first()).toBeVisible({ timeout: 30_000 })
+  await expectStore(page, it.merchant_name!)
+  const photos = await storedPhotos(page)
+  expect(photos).toHaveLength(1)
+  await expectDrawn(photos)
   await open(page, `/fr-ca/liste_dachats?postal_code=${POSTAL}`)
   await page.waitForTimeout(4_000) // flipp.com hydrating: a third-party page gives no signal we control
-  await expect(page.locator('img[src*="wishabi.net/page_items"]')).toHaveCount(0)
+  await expect(photos[0]!).toHaveCount(0)
 })
 
 test('4 · signed in, Flipp merges the local list into the account (the half that reaches the app)', async ({ page, request }) => {
