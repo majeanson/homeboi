@@ -111,6 +111,17 @@
   flex: 0 0 auto;
   margin-bottom: 2px;
 }
+/* Every deal photo (lib/dealPhoto) is invisible until its bitmap is in: a dead Flipp link
+   fails for ~9 s of retries, and the browser's broken-image icon must not flash meanwhile.
+   Opacity, so the photo's space holds and a slow picture moves nothing. An unseen photo
+   takes no tap either: it would zoom onto that same broken icon. */
+.cashier__tile-img:not([data-loaded='1']),
+.bigcard__img:not([data-loaded='1']),
+.deal__img:not([data-loaded='1']),
+.list-row__thumb img:not([data-loaded='1']) {
+  opacity: 0;
+  pointer-events: none;
+}
 /* The grocery item — the thing you match against what's on the belt: loud + clear. */
 .cashier__tile-for {
   font-size: 18px;

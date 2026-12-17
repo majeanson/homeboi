@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { EmptyState } from './EmptyState'
 import { useLang, useT } from '../i18n'
-import { type Pick, money, dealPriceWords, dealValidity, dealEnded, flippFlyerUrl, flippItemUrl } from '../lib/deals'
+import { type Deal, type Pick, money, dealPriceWords, dealValidity, dealEnded, flippFlyerUrl, flippItemUrl } from '../lib/deals'
+import { useDealPhoto } from '../lib/dealPhoto'
 import type { ListItem } from '../lib/picks'
 import { refreshEndedDeals } from '../lib/picks'
 import { isGuest } from '../lib/device'
@@ -18,6 +19,12 @@ import { useModal } from '../lib/useModal'
 import { Img } from './Img'
 
 /* oxlint-disable babillard/dialog-shell -- a routed full-screen scene (the till): useModal for Esc and the focus trap, while the router owns its history entry */
+
+// One tile's photo: its own component because each tile tracks its own dead URLs.
+function TilePhoto({ deal }: { deal: Deal }) {
+  const photo = useDealPhoto(deal)
+  return photo.src && <Img className="cashier__tile-img" src={photo.src} onError={photo.onError} alt="" loading="lazy" />
+}
 
 // « Montrer à la caisse » / "Show at the till" mode. The user holds the phone (the
 // cashier never does) and
@@ -53,6 +60,7 @@ export function CashierMode({
   useModal(cashierRef, onClose)
   // selected === null → the grid; a Pick → its full-screen proof peek.
   const [selected, setSelected] = useState<Pick | null>(null)
+  const proof = useDealPhoto(selected?.deal)
   // Which picks have been shown this trip — dims the tile with a ✓ so a big,
   // unordered cart stays trackable. Ephemeral by design (resets when the mode
   // closes), and carries NO count/score, so it stays calm (no streak/points).
@@ -172,9 +180,7 @@ export function CashierMode({
                     className={`cashier__tile${isShown ? ' is-shown' : ''}${ended ? ' is-ended' : ''}`}
                     onClick={() => show(p)}
                   >
-                    {p.deal.image && (
-                      <Img className="cashier__tile-img" src={p.deal.image} alt="" loading="lazy" />
-                    )}
+                    <TilePhoto deal={p.deal} />
                     <span className="cashier__tile-for">{p.itemText}</span>
                     <span className="cashier__tile-name mono">{p.deal.name}</span>
                     <span className="cashier__tile-price">{dealPriceWords(p.deal, lang, t.shop.viewFlyer)}</span>
@@ -233,9 +239,9 @@ export function CashierMode({
               {d.logo && <Img className="bigcard__logo" src={d.logo} alt="" loading="lazy" />}
               {d.merchant}
             </span>
-            {d.image && (
+            {proof.src && (
               <div className="bigcard__pic">
-                <ZoomableImg className="bigcard__img" src={d.image} alt={d.name} />
+                <ZoomableImg className="bigcard__img" src={proof.src} onError={proof.onError} alt={d.name} />
               </div>
             )}
           </div>

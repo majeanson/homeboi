@@ -33,6 +33,7 @@ import { useVoiceInput } from '../lib/useVoiceInput'
 import { isGuest } from '../lib/device'
 import { EditField } from '../components/EditField'
 import { money, dealDate, dealEnded, type Deal } from '../lib/deals'
+import { useDealPhoto } from '../lib/dealPhoto'
 import { cashierPicksFrom, pickListFrom, useTillHiddenStores, parseDeal, parseTerms, sameItemName } from '../lib/picks'
 import { useFlippImport } from '../lib/flippImport'
 import { pictoFor } from '../lib/picto'
@@ -158,7 +159,7 @@ function ListItemRow({
   itemId,
   text,
   picto,
-  dealImage,
+  deal,
   dealLabel,
   dealDetail,
   advanced,
@@ -181,7 +182,8 @@ function ListItemRow({
   itemId: string
   text: string
   picto: string
-  dealImage?: string | null | undefined
+  /** The staged flyer deal: its photo takes the picto's place while it has a live one. */
+  deal?: Deal | null | undefined
   dealLabel?: React.ReactNode
   /** The staged deal spelled out, shown under the picture once it's zoomed. */
   dealDetail?: React.ReactNode
@@ -213,6 +215,7 @@ function ListItemRow({
   readOnly?: boolean
 }) {
   const t = useT()
+  const photo = useDealPhoto(deal)
   const mainRef = useRef<HTMLDivElement>(null)
   // Only wire the swipe-delete when writes are allowed; a guest's row never deletes.
   useSwipeToDelete(mainRef, readOnly ? () => {} : onDelete)
@@ -277,10 +280,10 @@ function ListItemRow({
             still the aubaine?" check, answered without leaving the list. Editing
             moved off this tap: press and hold the row (or flip ⚙ Avancé for an
             explicit ✏️, which is also the mouse/keyboard door). */}
-        {dealImage ? (
+        {photo.src ? (
           <span className="list-row__img list-row__img--zoom">
             <span className="tile list-row__thumb">
-              <ZoomableImg src={dealImage} alt={text} caption={dealDetail} />
+              <ZoomableImg src={photo.src} onError={photo.onError} alt={text} caption={dealDetail} />
             </span>
           </span>
         ) : (
@@ -914,7 +917,7 @@ export function Liste() {
                   }
                   itemId={item.id}
                   advanced={advanced}
-                  dealImage={staged?.image}
+                  deal={staged}
                   // A staged flyer deal: store + price, visible on the row itself.
                   // Store + price, joined only by what actually EXISTS. money() returns
                   // '' for a null price, so the old fixed « {merchant} · {money} » drew

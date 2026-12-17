@@ -354,3 +354,41 @@ withApp('a priceless staged deal shows the ad’s words, or points at the flyer'
   await tile('Framboises').click()
   await expect(page.locator('.bigcard__price')).toHaveText('2 / 5 $')
 })
+
+// Flipp signs some photo links for about 8 days (2026-12-15) and a staged deal outlives
+// that. The rules are unit-tested (src/lib/dealPhoto.test.ts); this holds what only a
+// browser shows: no broken-image icon during the ~9 s of retries, on La liste and here.
+withApp('an expired flyer photo falls to the cutout, or to a card without a photo', async ({ app, page }) => {
+  withApp.slow() // Img's real backoff, spent once on each surface
+  await page.route('**/expired-*.jpg', (route) => route.fulfill({ status: 403 }))
+  const cutout = '/api/flyer-img?d=101'
+  const saved = { ...stagedDeal(DEALS[0]!, false), image: '/expired-lait.jpg', cutout }
+  const gone = { ...stagedDeal(DEALS[1]!, false), image: '/expired-pain.jpg' }
+  const board = {
+    ...BOARD,
+    list: [
+      { ...BOARD.list[0]!, text: 'Lait', deal_json: JSON.stringify(saved) },
+      { ...BOARD.list[1]!, text: 'Pain', deal_json: JSON.stringify(gone) },
+    ],
+  }
+  await app.boot({ route: '/liste', wait: '.hub', viewport: PHONE, api: { overrides: { board } } })
+
+  const row = (name: string) => page.locator('.list-row').filter({ hasText: name })
+  await expect(row('Pain').locator('img')).toHaveCSS('opacity', '0')
+  await expect(row('Lait').locator('img')).toHaveAttribute('src', cutout, { timeout: 20_000 })
+  await expect(row('Lait').locator('img')).toHaveCSS('opacity', '1')
+  await expect(row('Pain').locator('img')).toHaveCount(0)
+  await expect(row('Pain').locator('button.list-row__img')).toBeVisible() // its picto is back
+
+  await page.getByRole('button', { name: /Montrer à la caisse/ }).click()
+  const tile = (name: string) => page.locator('.cashier__tile').filter({ hasText: name })
+  await expect(tile('Pain').locator('img')).toHaveCSS('opacity', '0')
+  // The photo's space is held while it is being asked for.
+  expect((await boxOf(tile('Pain').locator('img'))).height).toBe(80)
+  await expect(tile('Lait').locator('img')).toHaveAttribute('src', cutout, { timeout: 20_000 })
+  await expect(tile('Lait').locator('img')).toHaveCSS('opacity', '1')
+  await expect(tile('Pain').locator('img')).toHaveCount(0)
+  await expect(tile('Pain').locator('.cashier__tile-price')).toContainText('2,49')
+  await expectNoOverflow(page)
+  await shot(page, 'expired-photo')
+})

@@ -1,5 +1,6 @@
 import { useLang, useT } from '../i18n'
 import { type Deal, money, dealDate } from '../lib/deals'
+import { useDealPhoto } from '../lib/dealPhoto'
 import { isGuest } from '../lib/device'
 import { ZoomableImg } from './ZoomableImg'
 import { InlineIcon } from './Icon'
@@ -47,11 +48,12 @@ export function DealCard({
   // Read-only guest: viewing the deal + opening the flyer are reads (keep), but
   // add-to-list / choose / stage all write — hide them.
   const ro = isGuest()
+  const photo = useDealPhoto(deal)
   const fmtDate = (iso: string | null) => dealDate(iso, lang)
 
   return (
     <li className={`deal${isBest ? ' deal--best' : ''}${isChosen ? ' deal--chosen' : ''}`}>
-      {deal.image && <ZoomableImg className="deal__img" src={deal.image} alt={deal.name} />}
+      {photo.src && <ZoomableImg className="deal__img" src={photo.src} onError={photo.onError} alt={deal.name} />}
       <div className="deal__body">
         <span className="deal__merchant mono">
           {deal.merchant}
