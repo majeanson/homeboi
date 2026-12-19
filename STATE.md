@@ -119,7 +119,7 @@ now, so the repo-wide count is honest for the first time.
 
 **Search engines**: `/partage/<id>` carries `X-Robots-Tag: noindex, nofollow` (still crawlable for link previews), `/api/*` carries `noindex`, and `public/` gains `robots.txt` + `sitemap.xml` (`322a9dc5`).
 
-**No-JS pitch** is real markup in `#root` (FR, one en-CA line, a link to « Essayer sans compte »), `.sr-only` until React renders; `<noscript>` keeps only « needs JavaScript » (`967ac6e9`, `d94706ff`, `noscriptPitch.test.ts`).
+**No-JS pitch** is real markup in `#root` (FR, one en-CA line, a link to « Essayer sans compte »), `.sr-only` until React renders; `<noscript>` keeps only « needs JavaScript » (`967ac6e9`, `d94706ff`, `noscriptPitch.test.ts`). `/confidentialite` and `/conditions` swap that pitch for the full French document, with their own title, description and og: tags and their own ETag, at the Worker (`worker/legalPage.ts`, copy in `shared/legal.ts`, `legalPage.d1.test.ts`).
 
 **Recipes and flyers**: Flipp's 404/410 images are cached as gone, not re-fetched (`5114366e`); telequebec pages are `reach: direct` again (`317e1f10`); the live contract reds a reach flip only on two runs in a row (`fd59bad0`). Deps: minor-and-patch group, 8 bumps (`9c1be42c`).
 

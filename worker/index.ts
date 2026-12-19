@@ -19,6 +19,7 @@ import { resolveActor } from '../functions/_lib/household'
 import { resolveTvCode } from '../functions/_lib/tvLink'
 import { readLiveShare } from '../functions/_lib/shareStore'
 import { shareOgMeta } from '../functions/_lib/shareOg'
+import { legalKindFor, serveLegalPage } from './legalPage'
 import { matchRoute, guestKindAllows, type RouteMod } from './routes'
 import { isNeverARoute } from './neverARoute'
 import { nightly } from '../functions/_lib/nightly'
@@ -270,6 +271,16 @@ const app = {
       if (id && !id.includes('/')) {
         const injected = await injectShareOg(env, request, url.origin, id)
         if (injected) return injected
+      }
+    }
+
+    // /confidentialite and /conditions carry their own document in the initial HTML, so they
+    // read without scripts (worker/legalPage.ts). Fail-open: any error → the plain shell below.
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const legal = legalKindFor(path)
+      if (legal) {
+        const page = await serveLegalPage(env.ASSETS, request, legal, env.CONTACT_EMAIL)
+        if (page) return page
       }
     }
 
