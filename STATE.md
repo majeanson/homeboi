@@ -117,6 +117,8 @@ now, so the repo-wide count is honest for the first time.
 
 **Scanner probes get a plain 404, not the SPA shell**, in three rounds in `worker/neverARoute.ts`: by extension and dotfile (`be95c45e`, `/.git/config`, `/phpinfo.php~`), then a case-insensitive first-segment denylist (`d81244fd`, `/actuator`, `/sidekiq`, `/id_rsa`), then lockfiles, `/phpinfo`, `/console`, `/debug` (`c740abfa`; `f9f3f1cd` adds `/env`, `/info`; 2026-12-12 adds the WordPress/Drupal/OpenCart `/files`, `/uploads`, `/images`, `/sites`, `/admin`). Never an allowlist: a new route must not start with one of those words.
 
+**2026-12-22, why `/dev.db`, `/backup.tar.bz2` still get the shell**: the rule covers them (18 regression cases), but a request with `Sec-Fetch-Mode: navigate` is answered by the assets' SPA fallback before the Worker runs, so `/tv/<code>` typed in a browser skips it too. Not done, needs Marc: the flag `assets_navigation_has_no_effect` in `wrangler.toml`.
+
 **Search engines**: `/partage/<id>` carries `X-Robots-Tag: noindex, nofollow` (still crawlable for link previews), `/api/*` carries `noindex`, and `public/` gains `robots.txt` + `sitemap.xml` (`322a9dc5`).
 
 **No-JS pitch** is real markup in `#root` (FR then en-CA: what you do with it tonight, then « needs JavaScript, then try it without an account »), `.sr-only` until React renders (`967ac6e9`, `d94706ff`). 2026-12-22: no more links back to `/`, plus one board picture inside a `<noscript>` so a JS visitor never fetches it (`noscriptPitch.test.ts`, e2e « no-JS door »). `/confidentialite` and `/conditions` swap that pitch for the full French document, with their own title, description and og: tags and their own ETag, at the Worker (`worker/legalPage.ts`, copy in `shared/legal.ts`, `legalPage.d1.test.ts`).

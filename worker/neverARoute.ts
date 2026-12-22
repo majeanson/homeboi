@@ -39,6 +39,13 @@ export function isNeverARoute(path: string): boolean {
  * /sites/default/files/, /admin/controller/extension/extension/. Checked: no route in
  * src/router.tsx, no public/ or dist/ entry (icons, showcase, assets…), and no URL the app
  * builds starts with one; R2 media is /api/img/<key>.
+ *
+ * 2026-12-18: /dev.db, /site.db, /production.db, /backup.dmp, /data.dmp, /backup.tar.bz2 in the
+ * page views. No word or extension was missing: the extension rule above already 404s them all
+ * (assets.test.ts). They get the shell because this code never runs: at our compatibility_date
+ * Cloudflare answers a request with `Sec-Fetch-Mode: navigate` from the assets' SPA fallback,
+ * ahead of the Worker. Adding words here cannot fix that; wrangler.toml can, with the
+ * compatibility flag `assets_navigation_has_no_effect`.
  */
 const PROBE_FIRST_SEGMENTS = new Set([
   'actuator',

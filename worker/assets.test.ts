@@ -128,6 +128,38 @@ describe('scanner probes', () => {
     })
   }
 
+  // Seen 2026-12-18: database dumps and backup archives (/dev.db, /data.dmp, /backup.tar.bz2…).
+  // The extension rule already covered every one: these are here so it never stops.
+  for (const p of [
+    '/dev.db',
+    '/site.db',
+    '/production.db',
+    '/database.sqlite',
+    '/db.sqlite3',
+    '/backup.sql',
+    '/dump.sql',
+    '/backup.dmp',
+    '/data.dmp',
+    '/backup.tar.bz2',
+    '/backup.tar.gz',
+    '/backup.tgz',
+    '/site.zip',
+    '/backup.rar',
+    '/backup.7z',
+    '/www.bak',
+    '/BACKUP.SQL',
+    '/old/backup.sql',
+  ]) {
+    it(`404s ${p} (GET and HEAD)`, async () => {
+      const res = await get(p)
+      expect(res.status).toBe(404)
+      expect(res.headers.get('content-type')).toContain('text/plain')
+      expect(await res.text()).not.toContain('<!doctype html')
+      const head = await worker.fetch(new Request(`http://localhost${p}`, { method: 'HEAD' }) as never, env, ctx)
+      expect(head.status).toBe(404)
+    })
+  }
+
   it('404s a HEAD probe too', async () => {
     const res = await worker.fetch(new Request('http://localhost/.env', { method: 'HEAD' }) as never, env, ctx)
     expect(res.status).toBe(404)
