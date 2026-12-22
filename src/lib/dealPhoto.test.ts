@@ -65,6 +65,9 @@ const SURFACES: Surface[] = [
 beforeEach(() => void vi.useFakeTimers())
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
+  // The page forgets its dead URLs when the signal returns: every test starts clean.
+  window.dispatchEvent(new Event('online'))
   vi.useRealTimers()
 })
 
@@ -158,5 +161,65 @@ describe('another deal in the same place', () => {
     die()
     rerender(card(deal()))
     expect(src()).toBe('https://flipp.test/cutout.jpg')
+  })
+})
+
+// Before 2026-12-22 each new mount (the till opening again, the Liste coming back) re-asked
+// every dead URL and held a blank space for ~9 s per URL before falling back.
+describe('a photo that died stays dead for the page', () => {
+  const card = (d: Deal) => createElement(DealCard, { deal: d })
+  const offline = () => vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+
+  it('skips a dead image on the next mount', () => {
+    render(card(deal()))
+    die()
+    cleanup()
+    render(card(deal()))
+    expect(src()).toBe('https://flipp.test/cutout.jpg')
+  })
+
+  it('shows no photo at once when both are known dead', () => {
+    render(card(deal()))
+    die()
+    die()
+    cleanup()
+    render(card(deal()))
+    expect(img()).toBeNull()
+    act(() => void window.dispatchEvent(new Event('online')))
+    expect(src()).toBe('https://flipp.test/signed.jpg') // and asks again once back online
+  })
+
+  it('does not remember a failure while offline', () => {
+    const off = offline()
+    render(card(deal()))
+    die()
+    expect(src()).toBe('https://flipp.test/cutout.jpg') // this mount still falls back
+    cleanup()
+    off.mockRestore()
+    render(card(deal()))
+    expect(src()).toBe('https://flipp.test/signed.jpg')
+  })
+
+  it('forgets them all when the device comes back online', () => {
+    render(card(deal()))
+    die()
+    cleanup()
+    act(() => void window.dispatchEvent(new Event('online')))
+    render(card(deal()))
+    expect(src()).toBe('https://flipp.test/signed.jpg')
+  })
+
+  it('remembers about 200 URLs, oldest out first', () => {
+    const lone = (n: number) => deal({ id: n, image: `https://flipp.test/old-${n}.jpg`, cutout: null })
+    for (let n = 0; n <= 200; n++) {
+      render(card(lone(n)))
+      die()
+      cleanup()
+    }
+    render(card(lone(200)))
+    expect(img()).toBeNull() // the newest is still known dead
+    cleanup()
+    render(card(lone(0)))
+    expect(src()).toBe('https://flipp.test/old-0.jpg') // the oldest was let go
   })
 })

@@ -111,7 +111,7 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
-**2026-12-16, an expired Flipp photo no longer breaks a deal.** Flipp now signs some photo links for ~8 days, and a staged deal outlives that. `useDealPhoto` (`src/lib/dealPhoto.ts`) picks the photo, else the cutout, else none, on the till's tile and proof card, `DealCard` and the Liste row; a photo is invisible until loaded (`sheets/cashier.css`). Not done: copying photos to R2.
+**2026-12-16, an expired Flipp photo no longer breaks a deal.** Flipp now signs some photo links for ~8 days, and a staged deal outlives that. `useDealPhoto` (`src/lib/dealPhoto.ts`) picks the photo, else the cutout, else none, on the till's tile and proof card, `DealCard` and the Liste row; a photo is invisible until loaded (`sheets/cashier.css`). A dead URL is remembered for the page (cap 200, cleared on `online`), so the ~9 s retry per remount is gone. Not done: copying photos to R2.
 
 **2026-12-02 → 12-09, the non-null `!` ratchet fell to zero** (309 → 233 → 72 → 31 → 0; `7ac58382`, `4bf9d08c`, `cc7adfec`, `24649270`, last `cb05336c`): each site narrowed once instead of asserted; `non-null-rule.test.ts` now locks 0 in product code, and `structure-rule.test.ts`'s ceiling with it.
 

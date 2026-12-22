@@ -1,6 +1,27 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Deal } from './deals'
 
+// URLs that died on this page, so the next mount (the till opening again, the Liste
+// coming back) skips them. Before 2026-12-22 each mount re-asked every dead URL and held a
+// blank space for Img's ~9 s of retries before falling back. Memory only, for the page's
+// life: a link that died stays dead, and a reload re-asks anyway. 200 is far more photos
+// than one list holds; past it the oldest is let go (a Set iterates in insertion order).
+const DEAD_CAP = 200
+const DEAD_URLS = new Set<string>()
+
+function markDead(url: string) {
+  // A failure without a signal says nothing about the link.
+  if (!navigator.onLine) return
+  DEAD_URLS.delete(url)
+  DEAD_URLS.add(url)
+  const oldest = DEAD_URLS.values().next().value
+  if (DEAD_URLS.size > DEAD_CAP && oldest !== undefined) DEAD_URLS.delete(oldest)
+}
+
+// A URL that "died" behind a flaky signal may be fine: forget them all once back online.
+// Registered at import, so it runs before any hook's own `online` listener re-renders.
+if (typeof window !== 'undefined') window.addEventListener('online', () => DEAD_URLS.clear())
+
 // Which picture a flyer deal shows: its photo, else the flyer cutout, else none.
 //
 // WHY (2026-12-15): Flipp's search began returning some photos as signed links that die
@@ -23,12 +44,18 @@ export function useDealPhoto(deal: { image: Deal['image']; cutout?: Deal['cutout
   const key = urls.join('\n')
   const [dead, setDead] = useState({ key, count: 0 })
   const count = dead.key === key ? dead.count : 0
-  const src = urls[count] ?? null
-  const onError = useCallback(() => setDead({ key, count: count + 1 }), [key, count])
+  // The first URL not yet tried here and not already known dead on this page.
+  const at = urls.findIndex((u, i) => i >= count && !DEAD_URLS.has(u))
+  const src = urls[at] ?? null
+  const onError = useCallback(() => {
+    if (src) markDead(src)
+    setDead({ key, count: at + 1 })
+  }, [key, at, src])
 
   // No photo left means no Img left to re-ask when the signal returns, and the till is
   // where the signal drops: start over once the device is back online.
-  const spent = count > 0 && src == null
+  // (Spent also when every URL was known dead before this mount.)
+  const spent = urls.length > 0 && src == null
   useEffect(() => {
     if (!spent) return
     const again = () => setDead({ key, count: 0 })

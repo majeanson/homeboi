@@ -357,9 +357,10 @@ withApp('a priceless staged deal shows the ad’s words, or points at the flyer'
 
 // Flipp signs some photo links for about 8 days (2026-12-15) and a staged deal outlives
 // that. The rules are unit-tested (src/lib/dealPhoto.test.ts); this holds what only a
-// browser shows: no broken-image icon during the ~9 s of retries, on La liste and here.
+// browser shows: no broken-image icon during the ~9 s of retries on La liste, and no
+// second wait at the till, which already knows those URLs are dead.
 withApp('an expired flyer photo falls to the cutout, or to a card without a photo', async ({ app, page }) => {
-  withApp.slow() // Img's real backoff, spent once on each surface
+  withApp.slow() // Img's real backoff, spent once on La liste
   await page.route('**/expired-*.jpg', (route) => route.fulfill({ status: 403 }))
   const cutout = '/api/flyer-img?d=101'
   const saved = { ...stagedDeal(DEALS[0]!, false), image: '/expired-lait.jpg', cutout }
@@ -382,12 +383,11 @@ withApp('an expired flyer photo falls to the cutout, or to a card without a phot
 
   await page.getByRole('button', { name: /Montrer à la caisse/ }).click()
   const tile = (name: string) => page.locator('.cashier__tile').filter({ hasText: name })
-  await expect(tile('Pain').locator('img')).toHaveCSS('opacity', '0')
-  // The photo's space is held while it is being asked for.
-  expect((await boxOf(tile('Pain').locator('img'))).height).toBe(80)
-  await expect(tile('Lait').locator('img')).toHaveAttribute('src', cutout, { timeout: 20_000 })
+  // Well under one URL's ~9 s of retries: the till never re-asks a dead photo.
+  await expect(tile('Pain').locator('.cashier__tile-price')).toBeVisible()
+  await expect(tile('Pain').locator('img')).toHaveCount(0, { timeout: 1_000 })
+  await expect(tile('Lait').locator('img')).toHaveAttribute('src', cutout, { timeout: 1_000 })
   await expect(tile('Lait').locator('img')).toHaveCSS('opacity', '1')
-  await expect(tile('Pain').locator('img')).toHaveCount(0)
   await expect(tile('Pain').locator('.cashier__tile-price')).toContainText('2,49')
   await expectNoOverflow(page)
   await shot(page, 'expired-photo')
