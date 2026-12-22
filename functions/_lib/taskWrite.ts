@@ -3,6 +3,7 @@ import { rotationJson } from './rotation'
 import { validSubject, type SubjectRef } from './subject'
 import { emojiIcon, hexColor, hexColorOrNull, taskEffort } from './validate'
 import { newId, nowSec } from './ids'
+import { insertRow } from './clientRow'
 import { taskDay, taskDayOf } from './taskDay'
 import type { Face } from './taskItem'
 import { taskTarget } from '../../src/lib/taskTarget'
@@ -173,9 +174,11 @@ export async function insertTask(db: D1Database, hh: string, b: TaskBody, author
     updated_at: ts,
   }
   const names = Object.keys(cols)
-  await db
-    .prepare(`INSERT INTO tasks (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')})`)
-    .bind(...names.map((n) => cols[n]))
-    .run()
-  return { id, face }
+  const row = await insertRow(db, 'tasks', hh, id, (rowId) =>
+    db
+      .prepare(`INSERT INTO tasks (${names.join(', ')}) VALUES (${names.map(() => '?').join(', ')}) ON CONFLICT(id) DO NOTHING`)
+      .bind(...names.map((n) => (n === 'id' ? rowId : cols[n])))
+      .run(),
+  )
+  return { id: row.id, face }
 }

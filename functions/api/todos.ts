@@ -7,6 +7,7 @@ import { subjectBinds, validSubject } from '../_lib/subject'
 import { todoRowsSql } from '../_lib/taskItem'
 import { taskDay, taskDayOf } from '../_lib/taskDay'
 import { insertTask } from '../_lib/taskWrite'
+import { insertRow } from '../_lib/clientRow'
 import { clearTasks, clearTaskStatements, tickTask, untickTask } from '../_lib/taskGestures'
 import { emojiIcon, hexColorOrNull, taskEffort } from '../_lib/validate'
 import { DEPARTURE_ADHOC, flattenTemplate, TODO_SECTION_MAX as SECTION_MAX, TODO_TITLE_MAX as TITLE_MAX, type StoredItem } from '../../shared/todos'
@@ -202,20 +203,29 @@ export const onRequestPost = authed(async (ctx, actor) => {
   if (body?.departure) {
     const pinnedDay = Math.max(day ?? today, today)
     const section = typeof body.section === 'string' && body.section.trim() ? body.section.trim().slice(0, SECTION_MAX) : null
-    await ctx.env.DB.batch([
-      ctx.env.DB.prepare(
-        'INSERT INTO todos (id, household_id, title, day, member_id, position, done_at, section, source_template_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, NULL, ?, ?, ?, ?)',
-      ).bind(id, actor.householdId, title.slice(0, TITLE_MAX), pinnedDay, mid, section, DEPARTURE_ADHOC, ts, ts),
-      sweepStale(ctx.env.DB, actor.householdId, today),
-    ])
-    return ok({ ok: true, id })
+    // The sweep goes FIRST: a replay after midnight finds its own row on the gone day, and
+    // would otherwise insert nothing and then sweep it.
+    const row = await insertRow(ctx.env.DB, 'todos', actor.householdId, id, async (rowId) => {
+      const done = await ctx.env.DB.batch([
+        sweepStale(ctx.env.DB, actor.householdId, today),
+        ctx.env.DB.prepare(
+          'INSERT INTO todos (id, household_id, title, day, member_id, position, done_at, section, source_template_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 0, NULL, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING',
+        ).bind(rowId, actor.householdId, title.slice(0, TITLE_MAX), pinnedDay, mid, section, DEPARTURE_ADHOC, ts, ts),
+      ])
+      return done[1]
+    })
+    return ok({ ok: true, id: row.id })
   }
 
   // A loose row: a task, on the spine, through the one door every task is written by. Its
   // author (the acting profile) is `member_id`.
-  await insertTask(ctx.env.DB, actor.householdId, { title, day, subject: body?.subject, icon: body?.icon, color: body?.color, effort: taskEffort(body?.effort) }, mid, { id, at: ts, title: title.slice(0, TITLE_MAX) })
-  await sweepStale(ctx.env.DB, actor.householdId, today).run()
-  return ok({ ok: true, id })
+  const task = await insertTask(ctx.env.DB, actor.householdId, { title, day, subject: body?.subject, icon: body?.icon, color: body?.color, effort: taskEffort(body?.effort) }, mid, { id, at: ts, title: title.slice(0, TITLE_MAX) })
+  // The task is written: a sweep of old checklists that fails is logged (the next write sweeps
+  // again), never reported as a failed add.
+  await sweepStale(ctx.env.DB, actor.householdId, today)
+    .run()
+    .catch((err: unknown) => console.error('[POST /api/todos] task added, sweep failed', err))
+  return ok({ ok: true, id: task.id })
 })
 
 export const onRequestPatch = authed(async (ctx, actor) => {

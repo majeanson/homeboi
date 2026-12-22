@@ -5,6 +5,7 @@ import { normalizeItem } from '../_lib/normalize'
 import { lineMatches, normTerms } from '../_lib/listMatch'
 import { profileMemberId } from '../_lib/profile'
 import { deleteOwnRow } from '../_lib/staleDelete'
+import { insertRow } from '../_lib/clientRow'
 
 // Shared list: ONE active list. Read, add, toggle a check (a mark — the item
 // stays put), clear the checked ones (logs the buy + deletes), delete a line.
@@ -171,15 +172,20 @@ export const onRequestPost = authed(async (ctx, actor) => {
       }
     }
   }
-  await ctx.env.DB.prepare(
-    'INSERT INTO list_items (id, household_id, text, source, added_by, deal_json, search_terms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+  const row = await insertRow(ctx.env.DB, 'list_items', actor.householdId, id, (rowId) =>
+    ctx.env.DB.prepare(
+      'INSERT INTO list_items (id, household_id, text, source, added_by, deal_json, search_terms, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING',
+    )
+      .bind(rowId, actor.householdId, text, 'manual', profileMemberId(ctx.request), dealJson, searchTerms, nowSec())
+      .run(),
   )
-    .bind(id, actor.householdId, text, 'manual', profileMemberId(ctx.request), dealJson, searchTerms, nowSec())
-    .run()
   // A new line is a real errand: it lands at the end of the errands, ABOVE any
-  // « pas pressé » block rather than under it.
-  await settle(ctx.env.DB, actor.householdId, id, 'lastErrand')
-  return ok({ id, text })
+  // « pas pressé » block rather than under it. Only a NEW one: a replay must not move a line
+  // the household has placed since. And only its slot is at stake, so a failure here is
+  // logged and never reported as a failed add: the line is on the list.
+  if (row.inserted)
+    await settle(ctx.env.DB, actor.householdId, row.id, 'lastErrand').catch((err: unknown) => console.error('[POST /api/list] line added, re-sort failed', err))
+  return ok({ id: row.id, text })
 })
 
 // PATCH toggles checked; DELETE removes. Scoped to the household so a kiosk

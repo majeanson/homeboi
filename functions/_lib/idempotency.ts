@@ -44,8 +44,9 @@ export async function withIdempotency(
         env.DB.prepare('DELETE FROM idempotency_keys WHERE created_at < ?').bind(now - PRUNE_AFTER),
       ])
     } catch {
-      // A storage hiccup must never fail the user's actual write — worst case a
-      // later replay re-runs, which the outbox only queues for idempotent ops.
+      // A storage hiccup must never fail the user's actual write. The cost: a later replay
+      // runs the handler AGAIN, so a create that keeps the client's row id must be safe to
+      // repeat (_lib/clientRow `insertRow`), or it hits its own primary key and answers 500.
     }
   }
   return res
