@@ -130,6 +130,14 @@
           font-family: 'Hanken Grotesk', system-ui, sans-serif;
         }
         .boot-pitch h1 { font-family: 'Baloo 2', system-ui, sans-serif; }
+        /* The board picture: phone-shaped and capped narrow under 700px so it never runs
+           a screen tall, tablet-shaped above. max-width keeps 320px free of a pan. */
+        .boot-pitch picture { display: block; margin: 1.5rem auto; }
+        .boot-pitch img {
+          display: block; width: 100%; max-width: 15rem; height: auto; margin: 0 auto;
+          border-radius: 0.75rem; box-shadow: 0 0.5rem 1.5rem rgb(43 33 24 / 0.18);
+        }
+        @media (min-width: 700px) { .boot-pitch img { max-width: 100%; } }
       </style>
     </noscript>
   </head>
@@ -137,21 +145,26 @@
     <!-- THE PITCH IS ORDINARY MARKUP, INSIDE #root. It sat in <noscript> first (967ac6e9),
          and the 2026-12-06 stranger walk (a no-JS fetch) still read only the <title>: many
          text extractors and link-preview bots drop <noscript> whole. createRoot clears #root
-         on the first render, so the app replaces it like the splash. The link goes to the
-         door, where « Essayer sans compte » starts the sandbox (the demo itself is a POST,
-         driven by JS, so there is no page to link to). Guarded by src/lib/noscriptPitch.test.ts. -->
+         on the first render, so the app replaces it like the splash.
+         No link: the 2026-12-13 walk found « Essayer sans compte » pointing at "/", this very
+         page, so a no-JS tap went nowhere. The demo is a POST driven by JS (Home.tsx), and
+         /login, /signup, /confidentialite are the React app too, so a plain sentence says
+         what to do instead (it replaces the body <noscript> line that said it before).
+         The picture alone sits in <noscript>: with scripts on, a <noscript> body is never
+         parsed into elements, so the <img> is never fetched and a JS visitor downloads
+         nothing extra. Guarded by src/lib/noscriptPitch.test.ts and the « no-JS door »
+         block of e2e/journey-first-visit.spec.ts. -->
     <div id="root"><div class="boot" aria-hidden="true"><i></i>Babillard</div><div class="boot-pitch">
       <h1>Babillard</h1>
-      <p>Le babillard familial sur la tablette de cuisine : le souper, la liste d’épicerie, les routines des enfants et les corvées, d’un coup d’œil. Calme par choix : pas de points, pas de notifications.</p>
-      <p lang="en-CA">A calm family board for the kitchen tablet: supper, the grocery list, the kids' routines and the chores, at a glance. No points, no notifications.</p>
-      <p><a href="/">Essayer sans compte</a> · <a href="/" lang="en-CA">Try it without an account</a></p>
+      <p>Le babillard familial sur la tablette de cuisine. Ce soir, tu vois d’un coup d’œil ce qu’on mange pour souper, tu coches la liste d’épicerie au magasin et les enfants suivent leur routine du dodo. Calme par choix : pas de points, pas de notifications.</p>
+      <p lang="en-CA">A calm family board for the kitchen tablet. Tonight, you see what’s for supper at a glance, tick off the grocery list at the store, and the kids follow their bedtime routine. No points, no notifications.</p>
+      <noscript><picture>
+        <source media="(min-width: 700px)" srcset="/showcase/board-wide-fr.webp" width="1280" height="800" />
+        <img src="/showcase/board-phone-fr.webp" width="780" height="1688" alt="Le babillard sur une tablette : le souper de ce soir, les mots sur le frigo et l’agenda de la journée." decoding="async" />
+      </picture></noscript>
+      <p>Babillard a besoin de JavaScript. Une fois activé, tu peux l’essayer sans compte, directement sur cette page.</p>
+      <p lang="en-CA">Babillard needs JavaScript. Once it’s on, you can try it without an account, right from this page.</p>
     </div></div>
-    <!-- Only the line that is true ONLY without scripts stays in <noscript>. -->
-    <noscript>
-      <p style="text-align: center; color: #2b2118; font-family: 'Hanken Grotesk', system-ui, sans-serif">
-        <strong>Babillard a besoin de JavaScript pour s’ouvrir.</strong> <span lang="en-CA">Babillard needs JavaScript to run.</span>
-      </p>
-    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

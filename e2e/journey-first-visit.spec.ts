@@ -1,5 +1,5 @@
 import { test, expect, type App } from './fixtures'
-import { settled } from './measure'
+import { boxOf, settled } from './measure'
 import { type Theme, mockApi, seedState, BASE } from './mocks'
 import { test as test3, type Page, test as test4, test as test5, test as test7, devices, test as test8 } from '@playwright/test'
 
@@ -30,6 +30,49 @@ test.describe('landing-door', () => {
   test('a standalone page is titled in the reader’s language', async ({ app, page }) => {
     await app.boot({ api: { signedIn: false }, state: { lang: 'en' }, route: '/login' })
     await expect(page).toHaveTitle('Babillard · The whole household, at a glance')
+  })
+})
+
+// ── the no-JS door (index.html's static pitch; the markup guard is src/lib/noscriptPitch.test.ts) ──
+// The 2026-12-13 stranger walk read "/" without scripts: links that went back to "/", no
+// picture, a list of nouns. The picture now sits in a <noscript>, which must paint without
+// scripts and must never be fetched with them.
+test3.describe('no-JS door', () => {
+  test3.describe('scripts off, 320px', () => {
+    test3.use({ javaScriptEnabled: false, viewport: { width: 320, height: 640 } })
+
+    test3('shows the board picture, no dead link, no sideways pan', async ({ page }) => {
+      await page.goto('/')
+      const pitch = page.locator('#root .boot-pitch')
+      await expect(pitch).toBeVisible()
+      await expect(pitch.locator('a')).toHaveCount(0)
+      await expect(pitch).toContainText('Babillard a besoin de JavaScript')
+      const img = pitch.locator('img')
+      await expect(img).toBeVisible()
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
+      const box = await boxOf(img)
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(320)
+      const pan = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(pan).toBeLessThanOrEqual(0)
+    })
+  })
+
+  test3('scripts on: the pitch stays unpainted and its picture is never requested', async ({ page }) => {
+    // Hold the app back so "/" stays the bare shell: anything fetched now came from
+    // index.html itself, not from Home.tsx (which shows the same showcase picture).
+    await page.route('**/src/main.tsx*', (route) => route.abort())
+    const shots: string[] = []
+    page.on('request', (r) => {
+      if (r.url().includes('/showcase/')) shots.push(r.url())
+    })
+    await page.goto('/', { waitUntil: 'load' })
+    await expect(page.locator('#root .boot-pitch')).toHaveCount(1)
+    // The .sr-only box: in the page for extractors, 1px and clipped on screen.
+    const box = await boxOf(page.locator('#root .boot-pitch'))
+    expect(box.width).toBeLessThanOrEqual(1)
+    expect(shots).toEqual([])
+    await expect(page.locator('#root .boot-pitch img')).toHaveCount(0)
   })
 })
 

@@ -14,7 +14,8 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const first = (d: LegalDoc) => d.sections[0]!.p[0]!
 const last = (d: LegalDoc) => d.sections.at(-1)!.p.at(-1)!
 
-const PITCH = 'Essayer sans compte'
+// A phrase of the home pitch (index.html) that no legal document uses.
+const PITCH = 'sans compte, directement sur cette page'
 
 describe('the legal pages without scripts', () => {
   for (const [path, doc] of [
@@ -39,7 +40,7 @@ describe('the legal pages without scripts', () => {
       expect(html).toContain('href="/confidentialite"')
       expect(html).toContain('href="/conditions"')
       // No home pitch, and French only (the shell is lang="fr-CA"). index.html's comments
-      // quote the pitch's link by name; only real markup counts.
+      // quote the pitch by name; only real markup counts.
       expect(html.replace(/<!--[\s\S]*?-->/g, '')).not.toContain(PITCH)
       expect(html).not.toContain('Calme par choix')
       expect(html).not.toContain('A calm family board')
