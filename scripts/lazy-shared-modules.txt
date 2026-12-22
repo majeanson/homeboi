@@ -39,7 +39,6 @@ src/components/SectionAvatar.tsx
 src/components/ShareModal.tsx
 src/components/Sheet.tsx
 src/components/Skeleton.tsx
-src/components/StatusMessage.tsx
 src/components/VoiceButton.tsx
 src/components/WelcomeCard.tsx
 src/components/ZoomableImg.tsx

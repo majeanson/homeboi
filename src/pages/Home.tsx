@@ -3,8 +3,9 @@ import { Link } from 'react-router-dom'
 import { TopBar } from '../components/TopBar'
 import { Icon, type IconName } from '../components/Icon'
 import { useLang, useT } from '../i18n'
-import { api } from '../lib/api'
+import { api, isStatus } from '../lib/api'
 import { Img } from '../components/Img'
+import { StatusMessage } from '../components/StatusMessage'
 
 // The marketing front door — shown to first-time visitors only (the `/` smart
 // entry in router.tsx redirects a returning kiosk/phone straight to its home).
@@ -70,17 +71,18 @@ export function Home() {
   // `?guest=` door. Both paths full-reload so the boot latches (guest latch in
   // main.tsx / the fresh session cookie) run before the first api() call.
   const [demoBusy, setDemoBusy] = useState(false)
-  const [demoErr, setDemoErr] = useState(false)
+  const [demoErr, setDemoErr] = useState<'error' | 'tooMany' | null>(null)
   const tryDemo = async () => {
     if (demoBusy) return
     setDemoBusy(true)
-    setDemoErr(false)
+    setDemoErr(null)
     try {
       const r = await api<{ sandbox?: boolean; guestToken?: string }>('demo', { method: 'POST' })
       if (r.sandbox) window.location.assign('/board')
       else window.location.assign(`/board?guest=${encodeURIComponent(r.guestToken ?? '')}`)
-    } catch {
-      setDemoErr(true)
+    } catch (err) {
+      // 429 (overAuthLimit) is not « the demo is down »: waiting a minute fixes it.
+      setDemoErr(isStatus(err, 429) ? 'tooMany' : 'error')
       setDemoBusy(false)
     }
   }
@@ -115,7 +117,7 @@ export function Home() {
                 — the quietest button on the page (first-run pass, 2026-07-14). It's now
                 the second path, and a real button: the visitor who isn't ready to sign
                 up should land in the app, not at a login. */}
-            <button type="button" className="btn home__cta-demo" onClick={tryDemo} disabled={demoBusy}>
+            <button type="button" className="btn home__cta-demo" onClick={tryDemo} disabled={demoBusy} aria-busy={demoBusy}>
               {demoBusy ? t.home.demoOpening : t.home.ctaDemo}
             </button>
             {/* Returning user: straight to the login (review #30 — it went to /setup, a device-role
@@ -126,10 +128,10 @@ export function Home() {
               {t.home.ctaReturning}
             </Link>
           </div>
+          {demoErr && <StatusMessage tone="error">{demoErr === 'tooMany' ? t.common.tooMany : t.home.demoError}</StatusMessage>}
           {/* Says the two things that stop a stranger from pressing it: nothing to fill
               in, and nothing to regret (the same 24-hour truth the sandbox board tells). */}
           <p className="home__demo-hint">{t.home.demoHint}</p>
-          {demoErr && <p className="home__privacy">{t.home.demoError}</p>}
           </div>
           {/* The product itself — a real frame of the demo board (public/showcase, made by
               scripts/capture-showcase.mjs), because a landing that only DESCRIBES a wall

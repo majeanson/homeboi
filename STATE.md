@@ -111,6 +111,8 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
+**2026-12-22, a failed « Essayer sans compte » says so.** The door shows it as a `StatusMessage` (role=alert) right under the buttons, and a 429 reads « Trop d’essais », as on /login. `StatusMessage` left `scripts/lazy-shared-modules.txt` for it: listed there, the import took the door from 11 to 58 chunks; unlisted, it stays at 11 / 535 KB.
+
 **2026-12-22, an add that landed is never reported lost.** The creates that keep the client's row id (list, tasks, loose and departure to-dos) go through `insertRow` (`_lib/clientRow.ts`): a replay whose ledger row was lost answers the same id instead of a primary-key 500, and an id another household holds gets a fresh one. A failed list re-sort or to-do sweep after the insert is logged, not a 500. Prompted by one logged D1 error on `POST /api/list`; the log was cut, so its exact statement was not identified.
 
 **2026-12-16, an expired Flipp photo no longer breaks a deal.** Flipp now signs some photo links for ~8 days, and a staged deal outlives that. `useDealPhoto` (`src/lib/dealPhoto.ts`) picks the photo, else the cutout, else none, on the till's tile and proof card, `DealCard` and the Liste row; a photo is invisible until loaded (`sheets/cashier.css`). A dead URL is remembered for the page (cap 200, cleared on `online`), so the ~9 s retry per remount is gone. Not done: copying photos to R2.

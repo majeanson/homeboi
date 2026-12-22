@@ -117,6 +117,45 @@ test.describe('home-welcome', () => {
     await page.waitForURL('**/board?guest=tok_demo')
   })
 
+  // A failed mint used to be one grey line with no live role, and a 429 (overAuthLimit)
+  // read as « not available ». It is announced, sits right under the buttons, and says to
+  // wait when waiting is the answer. The two widths are the line's tightest and roomiest fit.
+  for (const { status, text, size } of [
+    { status: 500, text: 'La démo n’est pas disponible pour le moment', size: { width: 320, height: 640 } },
+    { status: 429, text: 'Trop d’essais. Réessaie dans une minute.', size: { width: 1280, height: 800 } },
+  ]) {
+    test(`demo button: a ${status} is announced under the buttons, which work again`, async ({ page, app }) => {
+      await arrive(app, 'day', size)
+      let release = () => {}
+      const held = new Promise<void>((r) => (release = r))
+      await page.route('**/api/demo', async (route) => {
+        await held
+        await route.fulfill({ status, contentType: 'application/json', body: '{}' })
+      })
+      const demo = page.locator('.home__cta-demo')
+      await demo.click()
+      await expect(demo).toBeDisabled()
+      await expect(demo).toHaveAttribute('aria-busy', 'true')
+      release()
+
+      const alert = page.locator('.home').getByRole('alert')
+      await expect(alert).toContainText(text)
+      await expect(demo).toBeEnabled()
+      await expect(demo).toHaveAttribute('aria-busy', 'false')
+      await expect(page.locator('.home__demo-hint')).toBeVisible()
+
+      const cta = await boxOf(page.locator('.home__cta'))
+      const box = await boxOf(alert)
+      const hint = await boxOf(page.locator('.home__demo-hint'))
+      expect(box.y).toBeGreaterThanOrEqual(cta.y + cta.height)
+      expect(box.y + box.height).toBeLessThanOrEqual(hint.y)
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(size.width)
+      const pan = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(pan).toBeLessThanOrEqual(0)
+    })
+  }
+
   for (const theme of ['day', 'night'] as Theme[]) {
     const sfx = theme === 'night' ? '-night' : ''
     test(`home-phone${sfx}`, async ({ page, app }) => {
