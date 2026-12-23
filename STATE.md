@@ -111,6 +111,8 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
+**2026-12-23, a photo shared to the app lands, or says why not.** `/share` posted the raw blob, so a full-size phone photo hit `note-media`'s 3 MB cap, and only a 401 was handled. It now goes through `uploadMedia` (resized JPEG, HEIC converted); any failure shows above the buttons with the photo and caption kept, and a retry reuses an uploaded key (e2e « share-photo »).
+
 **2026-12-23, a relative's message leaves the phone.** On a real `/courrier` link, the read-only backstop in `api.ts` refused `guest/postbox-submit` and `guest/postbox-media` before the network; the server allowed both. The four guest writes are now one list for both sides (`shared/guestWrites.ts`), and the e2e opens the box through `?guest=` as a real link does.
 
 **2026-12-22, a failed « Essayer sans compte » says so.** The door shows it as a `StatusMessage` (role=alert) right under the buttons, and a 429 reads « Trop d’essais », as on /login. `StatusMessage` left `scripts/lazy-shared-modules.txt` for it: listed there, the import took the door from 11 to 58 chunks; unlisted, it stays at 11 / 535 KB.

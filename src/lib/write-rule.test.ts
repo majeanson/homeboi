@@ -179,7 +179,6 @@ const ALLOWED = new Set<string>([
   'components/board/Notes.tsx → note-media',
   'components/cercle/NoteEditor.tsx → note-media',
   'lib/drawingGallery.ts → note-media',
-  'pages/SharePage.tsx → note-media',
   'lib/drawingToRoutine.ts → routine-card-photo',
   'lib/recipeToRoutine.ts → routine-card-photo',
   'components/cercle/PetForm.tsx → pets',

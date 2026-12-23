@@ -1,8 +1,9 @@
 import { Loading } from '../components/Fallback'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { useT } from '../i18n'
-import { api, ApiError, isStatus } from '../lib/api'
+import { isStatus } from '../lib/api'
+import { uploadMedia } from '../lib/uploadMedia'
 import { useWrite } from '../lib/write'
 import { useOnline } from '../lib/online'
 import { BOARD_KEY } from '../lib/queryKeys'
@@ -51,6 +52,10 @@ export function SharePage() {
   const [imageUrl, setImageUrl] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [added, setAdded] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  // The photo's R2 key once it has landed: if only the note write failed, the next tap
+  // reuses it instead of sending the photo (and leaving an orphan blob) a second time.
+  const uploadedKey = useRef<string | null>(null)
 
   useEffect(() => {
     let objectUrl: string | null = null
@@ -106,7 +111,9 @@ export function SharePage() {
       nav('/', { replace: true })
       return
     }
-    if (!(e instanceof ApiError)) throw e
+    // Anything else is SAID, whatever its shape (an ApiError, uploadMedia's 503, a dropped
+    // connection): the photo is still here and the button works again.
+    setError(isStatus(e, 429) ? t.common.tooMany : uploadedKey.current ? t.common.saveFailed : t.memo.uploadFailed)
   }
 
   // A shared PHOTO is a two-step write and the first step is a blob upload: the
@@ -118,8 +125,10 @@ export function SharePage() {
   async function addImage() {
     if (!imageBlob || busy || !online) return
     setBusy(true)
+    setError(null)
     try {
-      const { key } = await api<{ key: string }>('note-media', { method: 'POST', body: imageBlob })
+      const key = uploadedKey.current ?? (await uploadMedia('note-media', imageBlob, { resize: true }))
+      uploadedKey.current = key
       await write('notes', {
         method: 'POST',
         body: { media_kind: 'image', media_key: key, text: text.trim() },
@@ -175,6 +184,7 @@ export function SharePage() {
               {/* The photo branch needs the upload; say so rather than offering a
                   button that can only fail. Shared TEXT has no such limit — it queues. */}
               {!online && <StatusMessage tone="info">{t.offline.unavailable}</StatusMessage>}
+              {error && <StatusMessage tone="error">{error}</StatusMessage>}
             </>
           ) : (
             // THE capture spine, seeded with what was shared — same field, same AI

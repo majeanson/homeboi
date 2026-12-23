@@ -717,7 +717,146 @@ test.describe('share-routed', () => {
 })
 
 
-// ── folded from share-business.spec.ts ──────────────────────────────────────────────
+test4.describe('share-photo', () => {
+  // A shared PHOTO (/share, the PWA share target). The page posted the raw blob, so a
+  // full-size phone photo hit note-media's 3 MB cap, and every failure but a 401 was
+  // silent: the button came back and nothing said the photo had not left the phone.
+
+  const UPLOAD_FAILED = 'Le fichier n’a pas pu être envoyé — réessaie.'
+  const json = (status: number, body: unknown) => ({ status, contentType: 'application/json', body: JSON.stringify(body) })
+  const addBtn = (page: Page) => page.locator('.share-page__actions .btn--primary')
+  const alert = (page: Page) => page.locator('.share-page').getByRole('alert')
+
+  /** Stash a share the way the service worker does (vite.config.ts), then open /share. */
+  async function sharePhoto(page: Page, width = 40, height = 30) {
+    // Any same-origin document reaches the cache; a static file mounts no app that could drain it.
+    await page.goto('/robots.txt')
+    await page.evaluate(
+      async ([w, h]) => {
+        const canvas = document.createElement('canvas')
+        canvas.width = w
+        canvas.height = h
+        canvas.getContext('2d')?.fillRect(0, 0, w, h)
+        const file = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+        const cache = await caches.open('babillard-share')
+        await cache.put('/__share/file', new Response(file, { headers: { 'content-type': 'image/png' } }))
+        const meta = { title: '', text: 'Le chalet', url: '' }
+        await cache.put('/__share/meta', new Response(JSON.stringify(meta), { headers: { 'content-type': 'application/json' } }))
+      },
+      [width, height] as const,
+    )
+    await page.goto('/share?shared=1')
+    await expect(page.locator('.share-page__img')).toBeVisible()
+  }
+
+  /** Record the notes POSTs; the first `failures` of them answer 500. */
+  async function stubNotes(page: Page, failures = 0) {
+    const posts: Record<string, unknown>[] = []
+    await page.route('**/api/notes', (route) => {
+      if (route.request().method() !== 'POST') return route.fallback()
+      posts.push(route.request().postDataJSON())
+      return route.fulfill(posts.length <= failures ? json(500, { error: 'D1_ERROR brut' }) : json(200, { id: 'n_e2e' }))
+    })
+    return posts
+  }
+
+  test4('a photo wider than PHOTO_MAX leaves as a resized JPEG, then the note carries its key', async ({ page, app }) => {
+    await app.boot()
+    const uploads: { type: string | undefined; b64: string }[] = []
+    await page.route('**/api/note-media', (route) => {
+      const req = route.request()
+      uploads.push({ type: req.headers()['content-type'], b64: req.postDataBuffer()?.toString('base64') ?? '' })
+      return route.fulfill(json(200, { key: 'nm_shared', kind: 'drawing' }))
+    })
+    const notes = await stubNotes(page)
+    await sharePhoto(page, 2400, 1200)
+    await addBtn(page).click()
+
+    await expect(page.locator('.share-page__done')).toBeVisible()
+    expect(uploads.map((u) => u.type)).toEqual(['image/jpeg'])
+    const size = await page.evaluate(async (b64) => {
+      const img = new Image()
+      img.src = 'data:image/jpeg;base64,' + b64
+      await img.decode()
+      return [img.naturalWidth, img.naturalHeight]
+    }, uploads[0]?.b64 ?? '')
+    expect(size).toEqual([1600, 800]) // PHOTO_MAX (src/lib/image.ts)
+    expect(notes).toEqual([{ media_kind: 'image', media_key: 'nm_shared', text: 'Le chalet' }])
+    await expect(page).toHaveURL(/\/board/) // the timed return still happens
+  })
+
+  // 503 is R2 unbound: uploadMedia throws a MediaUnavailableError there, not an ApiError.
+  for (const { status, copy } of [
+    { status: 500, copy: UPLOAD_FAILED },
+    { status: 503, copy: UPLOAD_FAILED },
+    { status: 429, copy: 'Trop d’essais. Réessaie dans une minute.' },
+  ]) {
+    test4(`a ${status} on the upload says so, keeps the photo and caption, and a second tap succeeds`, async ({ page, app }) => {
+      await app.boot({ viewport: { width: 320, height: 640 } })
+      let uploads = 0
+      await page.route('**/api/note-media', (route) =>
+        route.fulfill(++uploads === 1 ? json(status, { error: 'R2_ERROR brut' }) : json(200, { key: 'nm_shared', kind: 'drawing' })),
+      )
+      const notes = await stubNotes(page)
+      await sharePhoto(page)
+      await page.locator('.share-page__box').fill('Au chalet dimanche')
+      await addBtn(page).click()
+
+      await expect(alert(page)).toHaveText(copy)
+      await expect(page.locator('.share-page__img')).toBeVisible()
+      await expect(page.locator('.share-page__box')).toHaveValue('Au chalet dimanche')
+      await expect(addBtn(page)).toBeEnabled()
+      expect(notes).toHaveLength(0)
+      // No sideways scroll at 320px with the line showing, and no child past the edge
+      // (a clipped child would leave scrollWidth clean).
+      const past = await page.evaluate(() => {
+        const edge = document.documentElement.clientWidth
+        if (document.documentElement.scrollWidth > edge) return ['document']
+        return [...document.querySelectorAll('.share-page *')].filter((el) => el.getBoundingClientRect().right > edge + 1).map((el) => el.outerHTML)
+      })
+      expect(past).toEqual([])
+
+      await addBtn(page).click()
+      await expect(page.locator('.share-page__done')).toBeVisible()
+      await expect(alert(page)).toHaveCount(0)
+      expect(notes).toEqual([{ media_kind: 'image', media_key: 'nm_shared', text: 'Au chalet dimanche' }])
+    })
+  }
+
+  test4('a dropped connection shows the same line, with no unhandled page error', async ({ page, app }) => {
+    const pageErrors: string[] = []
+    page.on('pageerror', (e) => pageErrors.push(String(e)))
+    await app.boot()
+    await page.route('**/api/note-media', (route) => route.abort('failed'))
+    const notes = await stubNotes(page)
+    await sharePhoto(page)
+    await addBtn(page).click()
+
+    await expect(alert(page)).toHaveText(UPLOAD_FAILED)
+    await expect(page.locator('.share-page__img')).toBeVisible()
+    await expect(addBtn(page)).toBeEnabled()
+    expect(notes).toHaveLength(0)
+    expect(pageErrors).toEqual([])
+  })
+
+  test4('a note that fails after the upload retries with the same key, not a second upload', async ({ page, app }) => {
+    await app.boot()
+    let uploads = 0
+    await page.route('**/api/note-media', (route) => route.fulfill(json(200, { key: `nm_${++uploads}`, kind: 'drawing' })))
+    const notes = await stubNotes(page, 1)
+    await sharePhoto(page)
+    await addBtn(page).click()
+    await expect(alert(page)).toHaveText('Pas enregistré — réessaie.')
+
+    await addBtn(page).click()
+    await expect(page.locator('.share-page__done')).toBeVisible()
+    expect(uploads).toBe(1)
+    expect(notes.map((n) => n.media_key)).toEqual(['nm_1', 'nm_1'])
+  })
+})
+
+
+// ── folded from share-business.spec.ts──────────────────────────────────────────────
 test.describe('share-business', () => {
   // Share a Google Maps place link → a pre-filled business card (Marc, Aug 2026:
   // "j'ai partagé un lien pour ajouter un business, ça ne marche pas"). Two halves:
