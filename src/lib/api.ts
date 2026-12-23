@@ -3,6 +3,7 @@
 // the API — you'll lose one of these and get a silent 403.
 import { getDeviceToken, getGuestToken, isGuest } from './device'
 import { emitAiError } from './aiErrorBus'
+import { GUEST_WRITE_PATHS } from '../../shared/guestWrites'
 
 export class ApiError extends Error {
   status: number
@@ -107,19 +108,12 @@ export async function api<T = unknown>(path: string, opts: Options = {}): Promis
   // explicit `replay` flag, NOT idempotencyKey presence — since B-9 (bmad/10) a
   // normal online write from `writeWith` carries a key too, so key-presence alone
   // no longer means "this is a replay" and can't be trusted as the bypass signal.
-  // Exception: the family-info intake submit — the ONE write an 'intake' link is
-  // meant to make. The server still verifies the token IS an intake guest before
-  // it writes (functions/api/guest/intake-submit.ts), so this only lets the call
-  // reach the server; it doesn't grant anyone write access they wouldn't have.
+  // Exception: GUEST_WRITE_PATHS, the four writes a « boîte aux lettres » link is meant
+  // to make. This only lets the call reach the server, which still verifies the token IS
+  // a postbox link (_lib/guestScope.ts + the carve-out in _lib/route.ts); it doesn't
+  // grant anyone write access they wouldn't have.
   const cleanPath = path.replace(/^\/+/, '')
-  if (
-    method !== 'GET' &&
-    method !== 'HEAD' &&
-    !opts.replay &&
-    cleanPath !== 'guest/intake-submit' &&
-    cleanPath !== 'guest/intake-media' &&
-    isGuest()
-  ) {
+  if (method !== 'GET' && method !== 'HEAD' && !opts.replay && !GUEST_WRITE_PATHS.has(cleanPath) && isGuest()) {
     throw new ApiError(403, 'Lecture seule (mode invité).')
   }
 

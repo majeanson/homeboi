@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { guestKindAllows } from './guestScope'
 import { normalizeGuestKind } from './auth'
+import { GUEST_WRITE_PATHS } from '../../shared/guestWrites'
 
 // The privacy boundary: a curated share link (sitter / welcome) may read ONLY its
 // own curated endpoint + whoami + opaque-key images. A showcase link reads anything
@@ -64,6 +65,21 @@ describe('guestKindAllows', () => {
       'img/x',
     ]) {
       expect(guestKindAllows('postbox', p)).toBe(true)
+    }
+  })
+
+  // The phone's read-only backstop (src/lib/api.ts) lets out this same set. Pinned here by
+  // name: a fifth path opens a guest write on BOTH sides, so it has to be said twice.
+  it('GUEST_WRITE_PATHS is those four writes, each open to postbox and to no other kind', () => {
+    expect([...GUEST_WRITE_PATHS].sort()).toEqual([
+      'guest/intake-media',
+      'guest/intake-submit',
+      'guest/postbox-media',
+      'guest/postbox-submit',
+    ])
+    for (const p of GUEST_WRITE_PATHS) {
+      expect(guestKindAllows('postbox', p), p).toBe(true)
+      for (const kind of ['showcase', 'sitter', 'welcome', 'family'] as const) expect(guestKindAllows(kind, p), `${kind} ${p}`).toBe(false)
     }
   })
 

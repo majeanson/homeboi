@@ -40,6 +40,25 @@ describe('api() read-only guest backstop', () => {
     expect(fetchMock()).not.toHaveBeenCalled()
   })
 
+  // « La boîte aux lettres » (/courrier): a real link stores its token, so isGuest() is true
+  // there. The two postbox paths were missing until 2026-12-23: every message was refused
+  // on the phone, while the server would have taken it.
+  it.each(['guest/intake-submit', 'guest/intake-media', 'guest/postbox-submit', 'guest/postbox-media'])(
+    'lets a link guest POST %s reach the network',
+    async (path) => {
+      localStorage.setItem('babillard-guest-token', 'tok')
+      await api(path, { method: 'POST', body: {} })
+      expect(fetchMock()).toHaveBeenCalledOnce()
+      expect(fetchMock().mock.calls[0]![0]).toBe(`/api/${path}`)
+    },
+  )
+
+  it.each(['list', 'guest/start', 'postbox', 'guest/postbox-submit/x'])('still refuses a link guest POST %s', async (path) => {
+    localStorage.setItem('babillard-guest-token', 'tok')
+    await expect(api(path, { method: 'POST', body: {} })).rejects.toMatchObject({ status: 403 })
+    expect(fetchMock()).not.toHaveBeenCalled()
+  })
+
   it('still allows reads (GET) for a guest', async () => {
     localStorage.setItem('babillard-guest-preview', '1')
     await api('board')

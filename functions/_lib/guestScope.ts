@@ -1,4 +1,5 @@
 import type { GuestKind } from './auth'
+import { GUEST_WRITE_PATHS } from '../../shared/guestWrites'
 
 // Per-kind READ allowlist for a guest share-link — the privacy boundary. authed()
 // already blocks every guest WRITE; this scopes what each kind may READ. A curated
@@ -43,13 +44,6 @@ export function guestKindAllows(kind: GuestKind, apiPath: string): boolean {
   // form) — each with its one staged media blob. NOTHING else (not board/cercle/list).
   // The write itself is let through by a matching carve-out in route.ts; together they
   // pin the box to exactly these four endpoints.
-  if (kind === 'postbox')
-    return (
-      apiPath === 'guest/window' ||
-      apiPath === 'guest/postbox-submit' ||
-      apiPath === 'guest/postbox-media' ||
-      apiPath === 'guest/intake-submit' ||
-      apiPath === 'guest/intake-media'
-    )
+  if (kind === 'postbox') return apiPath === 'guest/window' || GUEST_WRITE_PATHS.has(apiPath)
   return apiPath === 'guest/window' // sitter | welcome | family: their curated endpoint
 }

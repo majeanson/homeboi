@@ -111,6 +111,8 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
+**2026-12-23, a relative's message leaves the phone.** On a real `/courrier` link, the read-only backstop in `api.ts` refused `guest/postbox-submit` and `guest/postbox-media` before the network; the server allowed both. The four guest writes are now one list for both sides (`shared/guestWrites.ts`), and the e2e opens the box through `?guest=` as a real link does.
+
 **2026-12-22, a failed « Essayer sans compte » says so.** The door shows it as a `StatusMessage` (role=alert) right under the buttons, and a 429 reads « Trop d’essais », as on /login. `StatusMessage` left `scripts/lazy-shared-modules.txt` for it: listed there, the import took the door from 11 to 58 chunks; unlisted, it stays at 11 / 535 KB.
 
 **2026-12-22, an add that landed is never reported lost.** The creates that keep the client's row id (list, tasks, loose and departure to-dos) go through `insertRow` (`_lib/clientRow.ts`): a replay whose ledger row was lost answers the same id instead of a primary-key 500, and an id another household holds gets a fresh one. A failed list re-sort or to-do sweep after the insert is logged, not a 500. Prompted by one logged D1 error on `POST /api/list`; the log was cut, so its exact statement was not identified.

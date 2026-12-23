@@ -995,6 +995,56 @@ test7.describe('postbox', () => {
     expect(submits[0]).toMatchObject({ senderName: 'Mamie', media_kind: 'image', media_key: 'pm_e2e' })
   })
 
+  // AS A REAL LINK OPENS IT. The cases above boot with no guest token, so isGuest() is false
+  // and the read-only backstop (lib/api.ts) never runs: it refused every real relative's
+  // message until 2026-12-23. These boot through `?guest=`, which main.tsx stores.
+  const TOKEN = 'e2e-postbox-token'
+  async function openLink(page: Page, query = '') {
+    await mockApi(page)
+    const submits = await stubPostbox(page)
+    await page.route('**/api/guest/whoami**', (r) =>
+      r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ scope: 'guest', kind: 'postbox' }) }),
+    )
+    await seedState(page, { theme: 'day', lang: 'fr' })
+    await page.goto(`/courrier?guest=${TOKEN}${query}`)
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('babillard-guest-token'))).toBe(TOKEN)
+    return submits
+  }
+
+  test7('a real link (guest token) sends a text-only message', async ({ page }) => {
+    const submits = await openLink(page)
+    await page.getByPlaceholder('Papi, Mamie, Tante Lou…').fill('Papi')
+    await page.getByPlaceholder('Écris un petit mot…').fill('Bonne fête !')
+    await page.getByRole('button', { name: 'Envoyer' }).click()
+
+    await expect(page.getByText('Merci !')).toBeVisible()
+    expect(submits).toHaveLength(1)
+    expect(submits[0]).toMatchObject({ senderName: 'Papi', text: 'Bonne fête !' })
+  })
+
+  test7('a real link (guest token) sends a message with a photo', async ({ page }) => {
+    const submits = await openLink(page)
+    await page.getByPlaceholder('Papi, Mamie, Tante Lou…').fill('Mamie')
+    await page.getByPlaceholder('Écris un petit mot…').fill('Regarde !')
+    await page.locator('.memo-attach__btn').click()
+    await page.locator('.scene.intake input[type="file"]').setInputFiles({ name: 'p.png', mimeType: 'image/png', buffer: PNG })
+    await expect(page.locator('.memo-attach__chip')).toBeVisible()
+
+    await page.getByRole('button', { name: 'Envoyer' }).click()
+    await expect(page.getByText('Merci !')).toBeVisible()
+    expect(submits).toHaveLength(1)
+    expect(submits[0]).toMatchObject({ senderName: 'Mamie', text: 'Regarde !', media_kind: 'image', media_key: 'pm_e2e' })
+  })
+
+  test7('a real link (guest token) sends the details form too', async ({ page }) => {
+    await openLink(page, '&quoi=fiche')
+    await page.getByLabel('Prénom').fill('Mamie')
+    const sent = page.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/api/guest/intake-submit'))
+    await page.getByRole('button', { name: 'Envoyer' }).click()
+    expect((await sent).headers()['x-device-token']).toBe(TOKEN)
+    await expect(page.getByText('Merci !')).toBeVisible()
+  })
+
   // D-18 reçu-✓ (bmad/10) — a returning sender (a durable/standing link, e.g. « Mamie »)
   // sees a quiet confirmation line the NEXT time she opens the same link, once her prior
   // message was accepted. Rides the same greeting fetch — no new poll, no unread state.
