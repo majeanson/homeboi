@@ -1,8 +1,10 @@
 import { useItemPulse } from '../lib/useItemPulse'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useT, useLang } from '../i18n'
-import { api } from '../lib/api'
+import { api, ApiError, isStatus } from '../lib/api'
+import { writeFailed } from '../lib/write'
+import { useNotice } from '../lib/toast'
 import { live } from '../lib/query'
 import { useLens } from '../lib/audience'
 import { isGuest } from '../lib/device'
@@ -24,6 +26,18 @@ import { ageAt, groupByYear } from '../lib/year'
 import type { GalleryDrawing } from '../lib/drawingGallery'
 import type { OperatorMember } from '../lib/members'
 import { Img } from '../components/Img'
+import { StatusMessage } from '../components/StatusMessage'
+
+// A drawing whose save failed. `id` = the drawing it edits, undefined for a new one or a
+// copy; `key` = its idempotency key, the same on every retry.
+interface UnsavedDrawing {
+  png: Blob
+  scene: string
+  id: string | undefined
+  key: string
+}
+// It no longer edits anything: a new drawing, so a new write with its own key.
+const asNew = (d: UnsavedDrawing): UnsavedDrawing => ({ ...d, id: undefined, key: crypto.randomUUID() })
 
 // /drawings — the drawing COLLECTION / gallery (#14). "Mes dessins": a lasting wall
 // of kept drawings, especially a toddler's growing collection (big tap targets,
@@ -54,6 +68,7 @@ export function DrawingGalleryPage() {
   const toRoutine = useDrawingToRoutine()
   const pinToFridge = usePinToFridge()
   const confirm = useConfirm()
+  const notice = useNotice()
   // Re-opening a kept drawing (#14): the shared chooser (modify / copy / calquer) and
   // the pad load props it resolves to. `draw.isNew` = copy/trace (→ a new gallery row).
   const draw = useDrawEdit<GalleryDrawing>()
@@ -62,30 +77,74 @@ export function DrawingGalleryPage() {
   // Ids freshly pinned to the fridge this session — a calm "✓ épinglé" acknowledgement
   // (the drawing stays in the gallery; pinning makes an independent board copy).
   const [pinned, setPinned] = useState<Set<string>>(new Set())
+  // Drawings whose save failed, oldest first. The ref is what `send` reads after an await
+  // (two saves can overlap); the state is what the screen shows.
+  const unsavedRef = useRef<UnsavedDrawing[]>([])
+  const [unsaved, setUnsaved] = useState<UnsavedDrawing[]>([])
+  const [retrying, setRetrying] = useState(false)
+  const setWaiting = (next: UnsavedDrawing[]) => {
+    unsavedRef.current = next
+    setUnsaved(next)
+  }
   const drawings = data?.drawings ?? []
 
   async function onPin(d: { media_key: string; scene_key: string | null }, id: string) {
     try {
       await pinToFridge(d.media_key, d.scene_key)
       setPinned((s) => new Set(s).add(id))
-    } catch {
-      /* R2 unset / offline — leave the gallery untouched */
+    } catch (err) {
+      // A pin uploads a copy, so it never goes through the outbox: a dropped connection or
+      // an unbound R2 rejects with something writeFailed stays quiet about. Say it here.
+      if (err instanceof ApiError) writeFailed(err)
+      else notice(t.common.saveFailed)
     }
   }
 
-  // Modify replaces a row in place; the ＋ flow and copy/trace keep a new one.
-  async function onSaved(png: Blob, scene: string, id?: string) {
-    // oxlint-disable-next-line babillard/no-anonymous-catch -- the gallery is local IndexedDB, not the server
-    await (id ? update(id, png, scene) : save(png, scene)).catch(() => {})
+  // Modify replaces a row in place; the ＋ flow and copy/trace keep a new one. By now the
+  // pad is closed and its draft is gone, so a drawing that fails to land exists only here:
+  // it stays in `unsaved` until a retry lands it.
+  async function send(d: UnsavedDrawing) {
+    try {
+      await (d.id ? update(d.id, d.png, d.scene, d.key) : save(d.png, d.scene, d.key))
+      // An older edit of this same drawing may still be waiting. Retried in place it would
+      // overwrite the one that just landed, so it becomes a drawing of its own.
+      setWaiting(
+        unsavedRef.current.filter((u) => u.png !== d.png).map((u) => (u.id && u.id === d.id ? asNew(u) : u)),
+      )
+    } catch (err) {
+      const current = unsavedRef.current.find((u) => u.png === d.png) ?? d
+      // 404: the drawing was deleted meanwhile, so there is no row left to edit.
+      const kept = isStatus(err, 404) ? asNew(current) : current
+      setWaiting([...unsavedRef.current.filter((u) => u.png !== d.png), kept])
+    }
+  }
+  async function retryUnsaved() {
+    if (retrying) return
+    setRetrying(true)
+    // One at a time, each read fresh: landing one can turn a later one into a new drawing.
+    for (const { png } of unsavedRef.current) {
+      const d = unsavedRef.current.find((u) => u.png === png)
+      if (d) await send(d)
+    }
+    setRetrying(false)
   }
   async function onDelete(id: string) {
-    // oxlint-disable-next-line babillard/no-anonymous-catch -- the gallery is local IndexedDB, not the server
-    if (await confirm({ message: t.memo.galleryDeleteConfirm, tone: 'danger' })) await remove(id).catch(() => {})
+    if (await confirm({ message: t.memo.galleryDeleteConfirm, tone: 'danger' })) await remove(id)
   }
 
   return (
     <div className="scene drawgallery" aria-label={t.memo.galleryTitle}>
       <SceneHead title={t.memo.galleryTitle} icon="paint-brush-bold" card="mots" onClose={close} />
+      {/* Above the scrolling body, so it shows however far down the wall you were. One line
+          and one button, however many drawings wait. */}
+      {unsaved.length > 0 && (
+        <div className="load-error drawgallery__unsaved">
+          <StatusMessage tone="error">{t.common.saveFailed}</StatusMessage>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={() => void retryUnsaved()} disabled={retrying}>
+            {t.load.retry}
+          </button>
+        </div>
+      )}
       <div className="scene__body drawgallery__body">
         {!ro && (
           <button type="button" className="btn btn--primary drawgallery__add" onClick={() => setAdding(true)}>
@@ -131,8 +190,7 @@ export function DrawingGalleryPage() {
                       <button
                         type="button"
                         className={'drawgallery__keep' + (d.saved_at ? ' is-done' : '')}
-                        // oxlint-disable-next-line babillard/no-anonymous-catch -- the gallery is local IndexedDB, not the server
-                        onClick={() => void keep(d.id, !d.saved_at).catch(() => {})}
+                        onClick={() => void keep(d.id, !d.saved_at).catch(writeFailed)}
                         aria-pressed={!!d.saved_at}
                         aria-label={d.saved_at ? t.mots.kept : t.mots.keep}
                         title={d.saved_at ? t.mots.kept : t.mots.keep}
@@ -190,7 +248,7 @@ export function DrawingGalleryPage() {
             const id = draw.editing && !draw.isNew ? draw.editing.id : undefined
             setAdding(false)
             draw.close()
-            void onSaved(png, scene, id)
+            void send({ png, scene, id, key: crypto.randomUUID() })
           }}
           // Modifying an existing item is already in the gallery (keep:false avoids a
           // duplicate); a new / copied / traced drawing keeps a copy so it's never lost.

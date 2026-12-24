@@ -4,6 +4,15 @@
   flex-direction: column;
   gap: 0.8rem;
 }
+/* « Pas enregistré · Réessayer »: between the head and the scrolling wall, on the same
+   column as the wall (.scene__body). */
+.drawgallery__unsaved {
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0.6rem var(--gutter) 0;
+}
 .drawgallery__add {
   align-self: flex-start;
 }

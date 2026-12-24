@@ -111,6 +111,8 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
+**2026-12-24, a drawing that fails to save is kept and offered again.** « Mes dessins » closed the pad, dropped the draft, then swallowed the save's rejection. The page now holds every unsaved drawing in memory under one line with « Réessayer » (same idempotency key each time); an older edit retried after a newer one landed becomes its own drawing. Pin, « Garder », delete and undo failures are said too (e2e `journey-drawings`). Leaving the page still loses what is waiting.
+
 **2026-12-23, a photo shared to the app lands, or says why not.** `/share` posted the raw blob, so a full-size phone photo hit `note-media`'s 3 MB cap, and only a 401 was handled. It now goes through `uploadMedia` (resized JPEG, HEIC converted); any failure shows above the buttons with the photo and caption kept, and a retry reuses an uploaded key (e2e « share-photo »).
 
 **2026-12-23, a relative's message leaves the phone.** On a real `/courrier` link, the read-only backstop in `api.ts` refused `guest/postbox-submit` and `guest/postbox-media` before the network; the server allowed both. The four guest writes are now one list for both sides (`shared/guestWrites.ts`), and the e2e opens the box through `?guest=` as a real link does.
@@ -120,8 +122,6 @@ now, so the repo-wide count is honest for the first time.
 **2026-12-22, an add that landed is never reported lost.** The creates that keep the client's row id (list, tasks, loose and departure to-dos) go through `insertRow` (`_lib/clientRow.ts`): a replay whose ledger row was lost answers the same id instead of a primary-key 500, and an id another household holds gets a fresh one. A failed list re-sort or to-do sweep after the insert is logged, not a 500. Prompted by one logged D1 error on `POST /api/list`; the log was cut, so its exact statement was not identified.
 
 **2026-12-16, an expired Flipp photo no longer breaks a deal.** Flipp now signs some photo links for ~8 days, and a staged deal outlives that. `useDealPhoto` (`src/lib/dealPhoto.ts`) picks the photo, else the cutout, else none, on the till's tile and proof card, `DealCard` and the Liste row; a photo is invisible until loaded (`sheets/cashier.css`). A dead URL is remembered for the page (cap 200, cleared on `online`), so the ~9 s retry per remount is gone. Not done: copying photos to R2.
-
-**2026-12-02 → 12-09, the non-null `!` ratchet fell to zero** (309 → 233 → 72 → 31 → 0; `7ac58382`, `4bf9d08c`, `cc7adfec`, `24649270`, last `cb05336c`): each site narrowed once instead of asserted; `non-null-rule.test.ts` now locks 0 in product code, and `structure-rule.test.ts`'s ceiling with it.
 
 **Scanner probes get a plain 404, not the SPA shell**, in three rounds in `worker/neverARoute.ts`: by extension and dotfile (`be95c45e`, `/.git/config`, `/phpinfo.php~`), then a case-insensitive first-segment denylist (`d81244fd`, `/actuator`, `/sidekiq`, `/id_rsa`), then lockfiles, `/phpinfo`, `/console`, `/debug` (`c740abfa`; `f9f3f1cd` adds `/env`, `/info`; 2026-12-12 adds the WordPress/Drupal/OpenCart `/files`, `/uploads`, `/images`, `/sites`, `/admin`). Never an allowlist: a new route must not start with one of those words.
 

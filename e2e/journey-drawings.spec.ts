@@ -166,6 +166,164 @@ test.describe('drawing-zoom', () => {
     ])
     expect(req).toBeTruthy()
   })
+
+  // The pad drops its draft and the page closes it BEFORE the save is sent, so a failed save
+  // used to be the end of the drawing, with nothing said (2026-12-24). The page now keeps
+  // what did not land and offers it again.
+  test.describe('a failure is said, and the drawing kept', () => {
+    type Write = { method: string; body: { id?: string }; key: string | undefined }
+
+    // 320 px is the narrowest phone. `fail` decides, per write to /api/drawings (1 = first),
+    // whether the server refuses it.
+    async function gallery(page: Page, fail: (n: number) => boolean): Promise<Write[]> {
+      await page.setViewportSize({ width: 320, height: 640 })
+      await mockApi(page)
+      await seedState(page, { theme: 'day', audience: 'parent', lang: 'fr', surface: 'mobile' })
+      const writes: Write[] = []
+      await page.route('**/api/drawings', async (route) => {
+        const req = route.request()
+        if (req.method() === 'GET') return route.fallback()
+        writes.push({ method: req.method(), body: req.postDataJSON(), key: req.headers()['idempotency-key'] })
+        if (fail(writes.length)) return route.fulfill({ status: 500, json: { error: 'panne' } })
+        return route.fulfill({ json: { ok: true, id: 'dg_new' } })
+      })
+      return writes
+    }
+
+    const unsaved = (page: Page) => page.locator('.drawgallery').getByRole('alert')
+    const retry = (page: Page) => page.getByRole('button', { name: 'Réessayer' })
+
+    async function strokeAndSave(page: Page) {
+      const canvas = page.locator('.drawpad__canvas')
+      await expect(canvas).toBeVisible()
+      await drawStroke(page, await boxOf(canvas))
+      await page.getByRole('button', { name: 'Épingler', exact: true }).click()
+      await expect(page.locator('.drawpad')).toHaveCount(0)
+    }
+
+    async function modify(page: Page, id: string) {
+      await page.locator(`[data-item="${id}"] .drawgallery__open`).click()
+      await page.locator('.draw-choice__opt').first().click()
+      await strokeAndSave(page)
+    }
+
+    // Each box's own edge: a clipped row reads 0 on a scrollWidth check (CLAUDE.md).
+    async function expectFits(page: Page) {
+      for (const el of [unsaved(page), retry(page)]) {
+        const box = await boxOf(el)
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width).toBeLessThanOrEqual(320)
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+    }
+
+    test('the server refuses a new drawing: « Réessayer » sends it again', async ({ page }) => {
+      const writes = await gallery(page, (n) => n === 1)
+      await openPad(page)
+      await strokeAndSave(page)
+
+      await expect(unsaved(page)).toContainText('Pas enregistré')
+      await expectFits(page)
+      await retry(page).click()
+      await expect(unsaved(page)).toHaveCount(0)
+      await expect(retry(page)).toHaveCount(0)
+      expect(writes.map((w) => w.method)).toEqual(['POST', 'POST'])
+      // One key for both: if the first had landed and only its answer was lost, the server
+      // answers the retry from its ledger instead of keeping the drawing twice.
+      expect(writes[0]?.key).toBeTruthy()
+      expect(writes[1]?.key).toBe(writes[0]?.key)
+    })
+
+    test('the upload drops: same line, same retry, and a double tap sends once', async ({ page }) => {
+      const writes = await gallery(page, () => false)
+      let uploads = 0
+      await page.route('**/api/note-media', (route) => (++uploads === 1 ? route.abort('failed') : route.fallback()))
+      await openPad(page)
+      await strokeAndSave(page)
+
+      await expect(unsaved(page)).toContainText('Pas enregistré')
+      await expectFits(page)
+      expect(writes).toHaveLength(0)
+      await retry(page).dblclick()
+      await expect(unsaved(page)).toHaveCount(0)
+      expect(writes.map((w) => w.method)).toEqual(['POST'])
+    })
+
+    test('an edit that fails is retried on the same drawing', async ({ page }) => {
+      const writes = await gallery(page, (n) => n === 1)
+      await page.goto('/drawings')
+      await modify(page, 'dg2')
+
+      await expect(unsaved(page)).toContainText('Pas enregistré')
+      await expectFits(page)
+      await retry(page).click()
+      await expect(unsaved(page)).toHaveCount(0)
+      expect(writes.map((w) => [w.method, w.body.id])).toEqual([
+        ['PATCH', 'dg2'],
+        ['PATCH', 'dg2'],
+      ])
+    })
+
+    test('a second failure does not push out the first', async ({ page }) => {
+      const writes = await gallery(page, (n) => n <= 2)
+      await openPad(page)
+      await strokeAndSave(page)
+      await expect(unsaved(page)).toBeVisible()
+      await modify(page, 'dg2')
+      await expect.poll(() => writes.length).toBe(2)
+
+      await retry(page).click()
+      await expect(unsaved(page)).toHaveCount(0)
+      expect(writes.slice(2).map((w) => [w.method, w.body.id])).toEqual([
+        ['POST', undefined],
+        ['PATCH', 'dg2'],
+      ])
+    })
+
+    test('a waiting edit never overwrites a newer one that landed', async ({ page }) => {
+      const writes = await gallery(page, (n) => n === 1)
+      await page.goto('/drawings')
+      await modify(page, 'dg2')
+      await expect(unsaved(page)).toBeVisible()
+      await modify(page, 'dg2')
+      await expect.poll(() => writes.length).toBe(2)
+
+      await retry(page).click()
+      await expect(unsaved(page)).toHaveCount(0)
+      expect(writes.map((w) => [w.method, w.body.id])).toEqual([
+        ['PATCH', 'dg2'],
+        ['PATCH', 'dg2'],
+        ['POST', undefined],
+      ])
+    })
+
+    test('a dropped pin, a refused « Garder » and a refused delete each say so once', async ({ page }) => {
+      await gallery(page, () => true)
+      await page.route('**/api/notes', (route) =>
+        route.request().method() === 'POST' ? route.abort('failed') : route.fallback(),
+      )
+      await page.goto('/drawings')
+      const tile = page.locator('[data-item="dg2"]')
+      const said = page.locator('.undo-toast').getByText('Pas enregistré — réessaie.')
+      const dismiss = page.locator('.undo-toast__dismiss')
+
+      await tile.locator('.drawgallery__pin').click()
+      await expect(said).toHaveCount(1)
+      await expect(tile.locator('.drawgallery__pin.is-done')).toHaveCount(0)
+      await dismiss.click()
+
+      await tile.locator('.drawgallery__keep').click()
+      await expect(said).toHaveCount(1)
+      await dismiss.click()
+
+      await tile.locator('.drawgallery__del').click()
+      await page.locator('.confirm .btn--danger').click()
+      await expect(said).toHaveCount(1)
+      // Three failures, three lines in the session log: none was reported twice.
+      await page.locator('.undo-toast__more').click()
+      await expect(said).toHaveCount(3)
+    })
+  })
 })
 
 

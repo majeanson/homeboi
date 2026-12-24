@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
-import { useWrite } from './write'
+import { useWrite, writeFailed } from './write'
 import { uploadMedia } from './uploadMedia'
 import { imgUrl } from './image'
 import { BOARD_KEY, DRAWINGS_KEY } from './queryKeys'
@@ -52,12 +52,18 @@ async function uploadDrawing(png: Blob, scene: string): Promise<{ media_key: str
 // and itself can't be queued — so routing the trailing POST/PATCH through the
 // offline outbox would split a 2-step op across online/offline (a queued row with
 // no blobs). The DELETE has no such coupling, so it goes through useWrite (below).
+// Not queued means they REJECT when they fail: a caller that retries passes the same
+// `idempotencyKey` each time, so a save whose answer was lost is not applied twice.
 export function useSaveToGallery() {
   const qc = useQueryClient()
   // Keep a NEW drawing (its own blobs → independent of any fridge note). Returns the
   // new row id so the caller can offer an undoable "kept" toast (delete it back).
-  return async (png: Blob, scene = ''): Promise<string> => {
-    const { id } = await api<{ id: string }>('drawings', { method: 'POST', body: await uploadDrawing(png, scene) })
+  return async (png: Blob, scene = '', idempotencyKey?: string): Promise<string> => {
+    const { id } = await api<{ id: string }>('drawings', {
+      method: 'POST',
+      body: await uploadDrawing(png, scene),
+      ...(idempotencyKey && { idempotencyKey }),
+    })
     qc.invalidateQueries({ queryKey: GALLERY_KEY })
     return id
   }
@@ -67,8 +73,12 @@ export function useUpdateInGallery() {
   const qc = useQueryClient()
   // Continue an existing drawing IN PLACE (replaces its blobs; the server frees the
   // old ones). Used when re-opening a gallery item rather than the ＋ new flow.
-  return async (id: string, png: Blob, scene = '') => {
-    await api('drawings', { method: 'PATCH', body: { id, ...(await uploadDrawing(png, scene)) } })
+  return async (id: string, png: Blob, scene = '', idempotencyKey?: string) => {
+    await api('drawings', {
+      method: 'PATCH',
+      body: { id, ...(await uploadDrawing(png, scene)) },
+      ...(idempotencyKey && { idempotencyKey }),
+    })
     qc.invalidateQueries({ queryKey: GALLERY_KEY })
   }
 }
@@ -78,6 +88,7 @@ export function useDeleteFromGallery() {
   // Delete is just `{ id }` (no R2 upload), so route it through the offline outbox:
   // optimistically drop the row from the gallery cache (instant + survives offline),
   // queue the write when offline, and reconcile GALLERY_KEY on the next poll/replay.
+  // A refusal is reported HERE, once: callers must not add their own catch.
   return async (id: string) => {
     await write('drawings', {
       method: 'DELETE',
@@ -87,8 +98,7 @@ export function useDeleteFromGallery() {
         qc.setQueryData<{ drawings: GalleryDrawing[] }>(GALLERY_KEY, (d) =>
           d ? { drawings: d.drawings.filter((g) => g.id !== id) } : d,
         ),
-    // oxlint-disable-next-line babillard/no-anonymous-catch -- the gallery is local IndexedDB, not the server
-    }).catch(() => {})
+    }).catch(writeFailed)
   }
 }
 
@@ -147,8 +157,7 @@ export function useKeepInGalleryToast() {
   return async (png: Blob, scene = '', onUndo?: () => void): Promise<string | null> => {
     try {
       const id = await save(png, scene)
-      // oxlint-disable-next-line babillard/no-anonymous-catch -- the gallery is local IndexedDB, not the server
-      record({ message: t.memo.savedToGallery, onUndo: () => { onUndo?.(); void remove(id).catch(() => {}) } })
+      record({ message: t.memo.savedToGallery, onUndo: () => { onUndo?.(); void remove(id) } })
       return id
     } catch {
       return null
@@ -165,8 +174,7 @@ export function useKeepKeysInGalleryToast() {
   return async (media_key: string, scene_key?: string | null, onUndo?: () => void): Promise<string | null> => {
     try {
       const id = await keep(media_key, scene_key)
-      // oxlint-disable-next-line babillard/no-anonymous-catch -- the gallery is local IndexedDB, not the server
-      record({ message: t.memo.savedToGallery, onUndo: () => { onUndo?.(); void remove(id).catch(() => {}) } })
+      record({ message: t.memo.savedToGallery, onUndo: () => { onUndo?.(); void remove(id) } })
       return id
     } catch {
       return null
