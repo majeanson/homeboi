@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useT } from '../../i18n'
 import { api } from '../../lib/api'
-import { resizeImage } from '../../lib/image'
+import { uploadMedia, MediaUnavailableError } from '../../lib/uploadMedia'
 import { useWrite } from '../../lib/write'
 import { live } from '../../lib/query'
 import { parseMoney } from '../../lib/money'
@@ -21,9 +21,9 @@ const LOG_KINDS: CareLog['kind'][] = ['service', 'install', 'purchase', 'note']
 
 // Add / edit one « carnet » history entry: a dated service / install / purchase /
 // note, with an optional cost, the installer (a cercle business), and attached docs
-// (invoice / manual / photo, in R2). The doc blobs POST straight to /api/care-log
-// (returns a key); the entry itself writes via useWrite. This is Marc's water-heater
-// example — "install date + invoice + notes" — as one row.
+// (invoice / manual / photo, in R2). The doc blobs go to /api/care-log through
+// uploadMedia (returns a key); the entry itself writes via useWrite. This is Marc's
+// water-heater example — "install date + invoice + notes" — as one row.
 export function CareLogForm({
   carnetId,
   value,
@@ -48,6 +48,7 @@ export function CareLogForm({
   const [installer, setInstaller] = useState('')
   const [mediaKeys, setMediaKeys] = useState<string[]>(value?.mediaKeys ?? [])
   const [uploading, setUploading] = useState(false)
+  const [uploadFail, setUploadFail] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(false)
 
@@ -56,27 +57,30 @@ export function CareLogForm({
   const bizName = businessId ? businesses.find((b) => b.id === businessId)?.name ?? '' : installer
   const options: ComboOption<Business>[] = businesses.map((b) => ({ id: b.id, label: b.name, data: b, icon: 'storefront-bold', iconColor: b.colour ?? undefined }))
 
-  async function addDocs(files: FileList | null) {
-    if (!files?.length) return
+  async function addDocs(e: React.ChangeEvent<HTMLInputElement>) {
+    // Copied before the reset: a FileList is live, and clearing the input empties it. The
+    // reset is what lets the SAME file fire a change again, which is the retry.
+    const files = Array.from(e.currentTarget.files ?? [])
+    e.currentTarget.value = ''
+    if (!files.length) return
     setUploading(true)
-    try {
-      const keys: string[] = []
-      for (const file of Array.from(files)) {
-        const blob = file.type.startsWith('image/') ? await resizeImage(file, 1400) : file
-        const { key } = await api<{ key: string }>('care-log', { method: 'POST', body: blob })
-        keys.push(key)
+    setUploadFail(false)
+    for (const file of files) {
+      // Each key is kept as it lands: one bad file used to drop the ones already uploaded.
+      try {
+        const key = await uploadMedia('care-log', file, { resize: file.type.startsWith('image/') ? 1400 : false })
+        setMediaKeys((prev) => [...prev, key])
+      } catch (err) {
+        // A 503 is R2 unset: silent, like every optional binding.
+        if (!(err instanceof MediaUnavailableError)) setUploadFail(true)
       }
-      setMediaKeys((prev) => [...prev, ...keys])
-    } catch {
-      /* R2 unset / failed → keep what we had */
-    } finally {
-      setUploading(false)
     }
+    setUploading(false)
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!title.trim() || busy) return
+    if (!title.trim() || busy || uploading) return
     const body = {
       carnetId,
       at: dateToAnchorSec(at) ?? undefined,
@@ -148,12 +152,13 @@ export function CareLogForm({
         <span className="business-form__photo-add">
           <Icon name="receipt-bold" size={20} /> {uploading ? c.uploading : c.addDoc}
         </span>
-        <input type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => void addDocs(e.target.files)} />
+        <input type="file" accept="image/*,application/pdf" multiple hidden disabled={uploading} onChange={(e) => void addDocs(e)} />
       </label>
+      {uploadFail && <StatusMessage tone="error">{t.memo.uploadFailed}</StatusMessage>}
       <CarnetDocs keys={mediaKeys} onRemove={(k) => setMediaKeys((prev) => prev.filter((x) => x !== k))} />
 
       {err && <StatusMessage tone="error">{t.common.saveFailed}</StatusMessage>}
-      <FormFooter saveLabel={value ? t.common.save : c.addEntry} saveDisabled={!title.trim()} busy={busy} onCancel={onCancel} />
+      <FormFooter saveLabel={value ? t.common.save : c.addEntry} saveDisabled={!title.trim() || uploading} busy={busy} onCancel={onCancel} />
     </form>
   )
 }

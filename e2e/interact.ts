@@ -1,4 +1,5 @@
-import type { Page, Request } from '@playwright/test'
+import { expect, type Page, type Request } from '@playwright/test'
+import { boxOf } from './measure'
 import { mockApi, seedState, type Audience, type Lang } from './mocks'
 
 // What e2e/interactions-*.spec.ts and e2e/config-panels-*.spec.ts share. Those were two
@@ -43,6 +44,46 @@ export const isApi = (method: string, path: string) => (r: Request) =>
 // window closes, so a 15 s waiter raced it and flaked.
 export async function expectApi(page: Page, method: string, path: string, action: () => Promise<void>) {
   await Promise.all([page.waitForRequest(isApi(method, path), { timeout: 20_000 }), action()])
+}
+
+// The blob half of an endpoint that takes BOTH a raw upload and a JSON row on POST (carnets,
+// care-log, home-pins, pets). `reply` answers the nth upload (1 = first): a status to refuse
+// it with, or the stored key. Everything else falls through to the route registered before it.
+export async function stubUploads(page: Page, path: string, reply: (n: number) => number | string | Promise<string>) {
+  const uploads: { type: string; body: Buffer | null }[] = []
+  await page.route(`**/api/${path}**`, async (route) => {
+    const req = route.request()
+    const type = req.headers()['content-type'] ?? ''
+    if (req.method() !== 'POST' || type.startsWith('application/json')) return route.fallback()
+    uploads.push({ type, body: req.postDataBuffer() })
+    const r = await reply(uploads.length)
+    return typeof r === 'number'
+      ? route.fulfill({ status: r, json: { error: 'panne' } })
+      : route.fulfill({ json: { key: r } })
+  })
+  return uploads
+}
+
+export const PNG_FILE = {
+  name: 'photo.png',
+  mimeType: 'image/png',
+  buffer: Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64',
+  ),
+}
+
+/** The one line a failed photo/document upload leaves beside its field (t.memo.uploadFailed). */
+export const uploadFailed = (page: Page) =>
+  page.getByRole('alert').filter({ hasText: 'Le fichier n’a pas pu être envoyé' })
+
+/** …it fits a 320px phone, and it is not part of the file input's clickable label. */
+export async function expectLineFits320(page: Page) {
+  const box = await boxOf(uploadFailed(page))
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(320)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  await expect(page.locator('label [role="alert"]')).toHaveCount(0)
 }
 
 // Behavioural coverage for the Réglages config panels that were screenshot-only, so

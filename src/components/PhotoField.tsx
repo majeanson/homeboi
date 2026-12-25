@@ -1,8 +1,9 @@
-import { useState } from 'react'
-import { api } from '../lib/api'
-import { resizeImage, imgUrl } from '../lib/image'
+import { useT } from '../i18n'
+import { imgUrl } from '../lib/image'
+import { useMediaUpload } from '../lib/uploadMedia'
 import { Icon, type IconName } from './Icon'
 import { Img } from './Img'
+import { StatusMessage } from './StatusMessage'
 
 // THE optional-single-photo field — pick one image, see it, replace it by picking
 // again. The shape three forms had each written out for themselves (`CarnetForm`'s
@@ -15,11 +16,11 @@ import { Img } from './Img'
 // the WRITE — it stores that key in its own `media_key`/`mediaKey` field when the
 // form is saved — so a picked-then-cancelled photo never lands on a row.
 //
-// **R2-unset degrades silently, on purpose.** The upload throws, we swallow it and
-// keep the placeholder: the form still saves, just without a photo. That is the
-// house rule for every optional binding (`functions/_lib/env.ts`) and the reason
-// this component never surfaces an error — a household with no R2 is not broken,
-// it just has no pictures.
+// **Only R2-unset (a 503) degrades silently, on purpose.** We keep the placeholder
+// and the form still saves, just without a photo. That is the house rule for every
+// optional binding (`functions/_lib/env.ts`): a household with no R2 is not broken,
+// it just has no pictures. Any OTHER failure (too big, over the daily budget, a 5xx,
+// a dropped connection) says so under the field, and picking the file again retries.
 export function PhotoField({
   value,
   onChange,
@@ -43,33 +44,32 @@ export function PhotoField({
   uploadingLabel: string
   className?: string
 }) {
-  const [uploading, setUploading] = useState(false)
+  const t = useT()
+  const { upload, busy: uploading, error } = useMediaUpload({ endpoint, resize: 1024 })
   const photo = value ? imgUrl(value) : null
 
-  async function pick(file: File | undefined) {
+  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.currentTarget.files?.[0]
+    e.currentTarget.value = '' // so the SAME file fires a change again: that is the retry
     if (!file) return
-    setUploading(true)
-    try {
-      const blob = await resizeImage(file, 1024)
-      const { key } = await api<{ key: string }>(endpoint, { method: 'POST', body: blob })
-      onChange(key)
-    } catch {
-      /* R2 unset / failed upload → keep the placeholder; the form still saves */
-    } finally {
-      setUploading(false)
-    }
+    const key = await upload(file)
+    if (key) onChange(key)
   }
 
   return (
-    <label className={'business-form__photo' + (className ? ` ${className}` : '')}>
-      {photo ? (
-        <Img src={photo} alt="" className="business-form__photo-img" />
-      ) : (
-        <span className="business-form__photo-add">
-          <Icon name={icon} size={20} /> {uploading ? uploadingLabel : addLabel}
-        </span>
-      )}
-      <input type="file" accept="image/*" hidden onChange={(e) => void pick(e.target.files?.[0])} />
-    </label>
+    <>
+      <label className={'business-form__photo' + (className ? ` ${className}` : '')}>
+        {photo ? (
+          <Img src={photo} alt="" className="business-form__photo-img" />
+        ) : (
+          <span className="business-form__photo-add">
+            <Icon name={icon} size={20} /> {uploading ? uploadingLabel : addLabel}
+          </span>
+        )}
+        <input type="file" accept="image/*" hidden onChange={(e) => void pick(e)} />
+      </label>
+      {/* Outside the label, or it would join the file input's name. */}
+      {error && <StatusMessage tone="error">{t.memo.uploadFailed}</StatusMessage>}
+    </>
   )
 }

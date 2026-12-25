@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Request, type Route } from '@playwright/test'
 import { mockApi, seedState, BASE } from './mocks'
+import { expectLineFits320, PNG_FILE, stubUploads, uploadFailed } from './interact'
 
 // JOURNEY — CARNETS (review #43; was carnet-scene.spec.ts + carnet-restore.spec.ts).
 //
@@ -294,6 +295,159 @@ test.describe('carnet-scene', () => {
     const frame = page.locator('.carnet-docsheet__frame')
     await expect(frame).toBeVisible()
     await expect(frame).toHaveAttribute('src', '/api/img/care/fac1.pdf')
+  })
+
+  // ---- A failed upload is said, and what did land is kept (2026-12-25) ----------
+  //
+  // Every photo/document field here swallowed its upload error: the picture just never
+  // appeared. Only a 503 (no R2 on this install) may stay silent.
+
+  test.describe('a failed photo or document upload', () => {
+    const modal = (page: Page) => page.locator('.kit-modal')
+    const input = (page: Page) => modal(page).locator('.business-form__photo input[type="file"]')
+    const title = (page: Page) => modal(page).getByLabel('Titre')
+    const name = (page: Page) => modal(page).getByLabel('Nom', { exact: true })
+    // The row write, not the blob POST that shares its endpoint.
+    const saved = (page: Page, method: string, path: string) =>
+      page.waitForRequest(
+        (r) =>
+          r.method() === method &&
+          new URL(r.url()).pathname === `/api/${path}` &&
+          !!r.headers()['content-type']?.startsWith('application/json'),
+      )
+
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 })
+      await stubWritable(page).install()
+      await page.route('**/api/img/**', (route) =>
+        route.fulfill({ status: 200, contentType: 'image/png', body: PNG_FILE.buffer }),
+      )
+    })
+
+    async function openPin(page: Page) {
+      await page.goto('/cercle/carnet/ca1')
+      await page.locator('.sec-label__actbtn[aria-label="Ajouter un repère"]').click()
+      await modal(page).getByLabel('Quoi ?').fill('Valve principale')
+    }
+    async function openLog(page: Page) {
+      await page.goto('/cercle/carnet/ca1')
+      await page.locator('.sec-label__actbtn[aria-label="Ajouter au carnet"]').click()
+      await title(page).fill('Ramonage 2026')
+    }
+    // PhotoField, through the carnet's own form.
+    async function openCarnet(page: Page, mediaKey: string | null) {
+      await page.route('**/api/carnets**', (route) => {
+        if (route.request().method() !== 'GET') return route.fallback()
+        const archived = new URL(route.request().url()).searchParams.get('archived') === '1'
+        return route.fulfill({ json: archived ? { carnets: [] } : { carnets: [{ ...HOME, mediaKey }, HEATER], soon: [] } })
+      })
+      await page.goto('/cercle/carnet/ca1')
+      await page.locator('.scene__head .action-menu__btn').click()
+      await page.getByRole('menuitem', { name: 'Modifier le carnet' }).click()
+      await name(page).fill('Le chalet')
+    }
+
+    test('a carnet photo: the old photo and the typed name stay, the same file retries', async ({ page }) => {
+      await openCarnet(page, 'old.jpg')
+      await stubUploads(page, 'carnets', (n) => (n === 1 ? 500 : 'new.jpg'))
+      const img = modal(page).locator('.business-form__photo-img')
+      await input(page).setInputFiles(PNG_FILE)
+      await expect(uploadFailed(page)).toBeVisible()
+      await expectLineFits320(page)
+      await expect(img).toHaveAttribute('src', /old\.jpg/)
+      await expect(name(page)).toHaveValue('Le chalet')
+      // A browser fires no change for the SAME file while the input still holds it.
+      // Playwright always fires one, so the emptied input is what has to be checked.
+      await expect(input(page)).toHaveValue('')
+
+      await input(page).setInputFiles(PNG_FILE)
+      await expect(img).toHaveAttribute('src', /new\.jpg/)
+      await expect(uploadFailed(page)).toHaveCount(0)
+      const patch = saved(page, 'PATCH', 'carnets')
+      await modal(page).getByRole('button', { name: 'Enregistrer' }).click()
+      expect((await patch).postDataJSON()).toMatchObject({ name: 'Le chalet', mediaKey: 'new.jpg' })
+    })
+
+    test('a pin photo: a dropped connection is said, the same file retries', async ({ page }) => {
+      await openPin(page)
+      await stubUploads(page, 'home-pins', () => 'pin.jpg')
+      let dropped = false
+      await page.route('**/api/home-pins**', (route) => {
+        if (dropped || route.request().method() !== 'POST') return route.fallback()
+        dropped = true
+        return route.abort('connectionreset')
+      })
+      await input(page).setInputFiles(PNG_FILE)
+      await expect(uploadFailed(page)).toBeVisible()
+      await expectLineFits320(page)
+      await expect(modal(page).getByLabel('Quoi ?')).toHaveValue('Valve principale')
+      await expect(input(page)).toHaveValue('')
+
+      await input(page).setInputFiles(PNG_FILE)
+      await expect(modal(page).locator('.business-form__photo-img')).toHaveAttribute('src', /pin\.jpg/)
+      await expect(uploadFailed(page)).toHaveCount(0)
+      const post = saved(page, 'POST', 'home-pins')
+      await modal(page).getByRole('button', { name: 'Ajouter un repère' }).click()
+      expect((await post).postDataJSON()).toMatchObject({ label: 'Valve principale', mediaKey: 'pin.jpg' })
+    })
+
+    test('three documents, the second fails: the other two are kept and saved', async ({ page }) => {
+      await openLog(page)
+      const uploads = await stubUploads(page, 'care-log', (n) => (n === 2 ? 500 : n === 3 ? 'care3.pdf' : `care${n}.jpg`))
+      const pdf = { name: 'facture.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 facture') }
+      const second = { ...PNG_FILE, name: 'deux.png' }
+      const docs = modal(page).locator('.carnet-docs__doc')
+      await input(page).setInputFiles([PNG_FILE, second, pdf])
+      await expect(uploadFailed(page)).toBeVisible()
+      await expect(docs).toHaveCount(2)
+      await expectLineFits320(page)
+      await expect(title(page)).toHaveValue('Ramonage 2026')
+      await expect(input(page)).toHaveValue('')
+      // Images are re-encoded; a PDF goes up byte for byte.
+      expect(uploads.map((u) => u.type)).toEqual(['image/jpeg', 'image/jpeg', 'application/pdf'])
+      expect(uploads[2]?.body?.equals(pdf.buffer)).toBe(true)
+
+      await input(page).setInputFiles(second)
+      await expect(docs).toHaveCount(3)
+      await expect(uploadFailed(page)).toHaveCount(0)
+      const post = saved(page, 'POST', 'care-log')
+      await modal(page).getByRole('button', { name: 'Ajouter au carnet' }).click()
+      expect((await post).postDataJSON()).toMatchObject({
+        title: 'Ramonage 2026',
+        mediaKeys: ['care1.jpg', 'care3.pdf', 'care4.jpg'],
+      })
+    })
+
+    test('an entry cannot be saved while its document is still going up', async ({ page }) => {
+      await openLog(page)
+      let land = (_key: string) => {}
+      const uploads = await stubUploads(page, 'care-log', () => new Promise<string>((resolve) => (land = resolve)))
+      const save = modal(page).getByRole('button', { name: 'Ajouter au carnet' })
+      await expect(save).toBeEnabled()
+      await input(page).setInputFiles(PNG_FILE)
+      await expect.poll(() => uploads.length).toBe(1)
+      await expect(save).toBeDisabled()
+      land('late.jpg')
+      await expect(save).toBeEnabled()
+      await expect(modal(page).locator('.carnet-docs__doc')).toHaveCount(1)
+    })
+
+    for (const { what, path, open } of [
+      { what: 'a carnet photo', path: 'carnets', open: (page: Page) => openCarnet(page, null) },
+      { what: 'a pin photo', path: 'home-pins', open: openPin },
+      { what: 'a document', path: 'care-log', open: openLog },
+    ]) {
+      test(`no photo storage (503) stays silent: ${what}`, async ({ page }) => {
+        await open(page)
+        const uploads = await stubUploads(page, path, () => 503)
+        const add = modal(page).locator('.business-form__photo-add')
+        const idle = (await add.innerText()).trim()
+        await input(page).setInputFiles(PNG_FILE)
+        await expect.poll(() => uploads.length).toBe(1)
+        await expect(add).toHaveText(idle) // « Envoi… » is over
+        await expect(page.getByRole('alert')).toHaveCount(0)
+      })
+    }
   })
 
   // ---- Entretien rows are editable from the scene (REVIEW-PASS « crn ») ---------

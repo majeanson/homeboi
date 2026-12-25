@@ -2,6 +2,7 @@ import { type Page, type Request, test as test3, test as test6, test as test7 } 
 import { test, expect, type App } from './fixtures'
 import { boxOf, settled } from './measure'
 import { mockApi, seedState, type Theme, BASE } from './mocks'
+import { expectLineFits320, PNG_FILE, stubUploads, uploadFailed } from './interact'
 
 // JOURNEY — THE CERCLE (review #43; was cercle-crud.spec.ts + cercle-drag-group.spec.ts + cercle-visual.spec.ts + contact-photos.spec.ts + family-import.spec.ts + intake.spec.ts + postbox.spec.ts).
 //
@@ -69,6 +70,43 @@ test.describe('cercle-crud', () => {
     await expectApi(page, 'POST', 'pets', () =>
       page.getByRole('button', { name: 'Ajouter un animal' }).click(),
     )
+  })
+
+  // The photo field swallowed every upload error until 2026-12-25; only a 503 (no R2) may.
+  test('a pet photo that fails to upload says so, and the same file retries', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 })
+    await stubUploads(page, 'pets', (n) => (n === 1 ? 500 : 'rex.jpg'))
+    await page.goto('/cercle/pet/new')
+    await page.getByLabel('Nom', { exact: true }).fill('Rex')
+    await page.getByRole('button', { name: 'Détails / santé' }).click()
+    const input = page.locator('.business-form__photo input[type="file"]')
+
+    await input.setInputFiles(PNG_FILE)
+    await expect(uploadFailed(page)).toBeVisible()
+    await expectLineFits320(page)
+    await expect(page.getByLabel('Nom', { exact: true })).toHaveValue('Rex')
+    await expect(input).toHaveValue('')
+
+    await input.setInputFiles(PNG_FILE)
+    await expect(page.locator('.business-form__photo-img')).toHaveAttribute('src', /rex\.jpg/)
+    await expect(uploadFailed(page)).toHaveCount(0)
+    const post = page.waitForRequest(
+      (r) => isApi('POST', 'pets')(r) && !!r.headers()['content-type']?.startsWith('application/json'),
+    )
+    await page.getByRole('button', { name: 'Ajouter un animal' }).click()
+    expect((await post).postDataJSON()).toMatchObject({ name: 'Rex', photoKey: 'rex.jpg' })
+  })
+
+  test('with no photo storage (503) a pet photo stays silent', async ({ page }) => {
+    const uploads = await stubUploads(page, 'pets', () => 503)
+    await page.goto('/cercle/pet/new')
+    await page.getByRole('button', { name: 'Détails / santé' }).click()
+    const add = page.locator('.business-form__photo-add')
+    const idle = (await add.innerText()).trim()
+    await page.locator('.business-form__photo input[type="file"]').setInputFiles(PNG_FILE)
+    await expect.poll(() => uploads.length).toBe(1)
+    await expect(add).toHaveText(idle) // « Envoi… » is over
+    await expect(page.getByRole('alert')).toHaveCount(0)
   })
 
   // The weight log is one reading PER DATE. Re-entering a date you already logged

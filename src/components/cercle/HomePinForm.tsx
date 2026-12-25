@@ -1,8 +1,8 @@
 import { Field } from '../Field'
 import { useState } from 'react'
 import { useT } from '../../i18n'
-import { api } from '../../lib/api'
-import { resizeImage, imgUrl } from '../../lib/image'
+import { imgUrl } from '../../lib/image'
+import { useMediaUpload } from '../../lib/uploadMedia'
 import { useWrite } from '../../lib/write'
 import { HOME_PINS_KEY } from '../../lib/queryKeys'
 import { type HomePin, type HomePinKind, PIN_EMOJI } from '../../lib/carnets'
@@ -16,7 +16,8 @@ const PIN_KINDS: HomePinKind[] = ['where', 'howto', 'doc']
 // Add / edit one « En cas de pépin » map entry on a home carnet: a location (where's
 // the shutoff), a how-to (how the thermostat works), or a doc — with an optional
 // photo. Calm reference, never a quantity. POST/PATCH via useWrite; the photo blob
-// goes straight to /api/home-pins (returns a key), like the other carnet forms.
+// goes to /api/home-pins through useMediaUpload (returns a key). A failed upload is said;
+// only a 503 (no R2) keeps the text pin in silence.
 export function HomePinForm({
   carnetId,
   value,
@@ -36,27 +37,21 @@ export function HomePinForm({
   const [label, setLabel] = useState(value?.label ?? '')
   const [detail, setDetail] = useState(value?.detail ?? '')
   const [mediaKey, setMediaKey] = useState<string | null>(value?.mediaKey ?? null)
-  const [uploading, setUploading] = useState(false)
+  const { upload, busy: uploading, error: uploadFail } = useMediaUpload({ endpoint: 'home-pins', resize: 1200 })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(false)
 
-  async function pickPhoto(file: File | undefined) {
+  async function pickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.currentTarget.files?.[0]
+    e.currentTarget.value = '' // so the SAME file fires a change again: that is the retry
     if (!file) return
-    setUploading(true)
-    try {
-      const blob = await resizeImage(file, 1200)
-      const { key } = await api<{ key: string }>('home-pins', { method: 'POST', body: blob })
-      setMediaKey(key)
-    } catch {
-      /* R2 unset → keep the text pin */
-    } finally {
-      setUploading(false)
-    }
+    const key = await upload(file)
+    if (key) setMediaKey(key)
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!label.trim() || busy) return
+    if (!label.trim() || busy || uploading) return
     const body = { carnetId, kind, label: label.trim(), detail: detail.trim() || null, mediaKey }
     setBusy(true)
     setErr(false)
@@ -99,11 +94,12 @@ export function HomePinForm({
             <Icon name="camera-bold" size={20} /> {uploading ? c.uploading : c.addPhoto}
           </span>
         )}
-        <input type="file" accept="image/*" hidden onChange={(e) => pickPhoto(e.target.files?.[0])} />
+        <input type="file" accept="image/*" hidden disabled={uploading} onChange={(e) => void pickPhoto(e)} />
       </label>
+      {uploadFail && <StatusMessage tone="error">{t.memo.uploadFailed}</StatusMessage>}
 
       {err && <StatusMessage tone="error">{t.common.saveFailed}</StatusMessage>}
-      <FormFooter saveLabel={value ? t.common.save : c.addPin} saveDisabled={!label.trim()} busy={busy} onCancel={onCancel} />
+      <FormFooter saveLabel={value ? t.common.save : c.addPin} saveDisabled={!label.trim() || uploading} busy={busy} onCancel={onCancel} />
     </form>
   )
 }

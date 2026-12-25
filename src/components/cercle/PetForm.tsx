@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useT, useLang } from '../../i18n'
 import { api } from '../../lib/api'
-import { resizeImage, imgUrl } from '../../lib/image'
+import { imgUrl } from '../../lib/image'
+import { useMediaUpload } from '../../lib/uploadMedia'
 import { live } from '../../lib/query'
 import { useConfirm } from '../../lib/confirm'
 import { useWrite, writeFailed } from '../../lib/write'
@@ -43,7 +44,7 @@ const PET_GLYPH = '🐾'
 // birthday, microchip #, feeding schedule, sitter instructions, a small weight log,
 // and a VET picked from the existing Businesses. POST when new, PATCH when `value`.
 // Writes via useWrite (offline-safe, refreshes the cercle); the photo blob goes through
-// api() directly (blobs can't queue in the outbox).
+// useMediaUpload (blobs can't queue in the outbox), and only a 503 (no R2) fails silently.
 export function PetForm({ value, onSaved, onCancel }: { value?: Pet | null; onSaved: () => void; onCancel?: () => void }) {
   const t = useT()
   const { lang } = useLang()
@@ -65,7 +66,7 @@ export function PetForm({ value, onSaved, onCancel }: { value?: Pet | null; onSa
   // The pet's own glyph (0148), lent to the tasks filed under it. null = the kind's paw.
   const [icon, setIcon] = useState<string | null>(value?.icon ?? null)
   const [photoKey, setPhotoKey] = useState<string | null>(value?.photoKey ?? null)
-  const [uploading, setUploading] = useState(false)
+  const { upload, busy: uploading, error: uploadFail } = useMediaUpload({ endpoint: 'pets', resize: 1024 })
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState(false)
 
@@ -153,23 +154,17 @@ export function PetForm({ value, onSaved, onCancel }: { value?: Pet | null; onSa
     setWKg('')
   }
 
-  async function pickPhoto(file: File | undefined) {
+  async function pickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.currentTarget.files?.[0]
+    e.currentTarget.value = '' // so the SAME file fires a change again: that is the retry
     if (!file) return
-    setUploading(true)
-    try {
-      const blob = await resizeImage(file, 1024)
-      const { key } = await api<{ key: string }>('pets', { method: 'POST', body: blob })
-      setPhotoKey(key)
-    } catch {
-      /* R2 unset / failed upload → keep the initials tile */
-    } finally {
-      setUploading(false)
-    }
+    const key = await upload(file)
+    if (key) setPhotoKey(key)
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!name.trim() || busy) return
+    if (!name.trim() || busy || uploading) return
     const body = {
       name: name.trim(),
       species: species.trim() || null,
@@ -371,7 +366,7 @@ export function PetForm({ value, onSaved, onCancel }: { value?: Pet | null; onSa
 
         <textarea className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={p.notes} aria-label={p.notes} rows={2} />
 
-        {/* Optional photo (hidden gracefully if R2 is unset → upload fails). */}
+        {/* Optional photo (R2 unset → the upload 503s and the placeholder stays). */}
         <label className="business-form__photo">
           {photo ? (
             <Img src={photo} alt="" className="business-form__photo-img" />
@@ -380,15 +375,16 @@ export function PetForm({ value, onSaved, onCancel }: { value?: Pet | null; onSa
               <Icon name="smiley-bold" size={20} /> {uploading ? p.uploading : p.addPhoto}
             </span>
           )}
-          <input type="file" accept="image/*" hidden onChange={(e) => pickPhoto(e.target.files?.[0])} />
+          <input type="file" accept="image/*" hidden disabled={uploading} onChange={(e) => void pickPhoto(e)} />
         </label>
+        {uploadFail && <StatusMessage tone="error">{t.memo.uploadFailed}</StatusMessage>}
       </Disclosure>
 
 
       {err && <StatusMessage tone="error">{t.common.saveFailed}</StatusMessage>}
       <FormFooter
         saveLabel={value ? t.common.save : p.add}
-        saveDisabled={!name.trim()}
+        saveDisabled={!name.trim() || uploading}
         busy={busy}
         onCancel={onCancel}
         onDelete={value ? remove : undefined}

@@ -111,6 +111,8 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
+**2026-12-25, a photo or document that fails to upload in Maison says so.** `PhotoField` (carnet, commerce, trip cover) and the pin, pet and carnet-history forms swallowed every upload error. They now go through `lib/uploadMedia`: only a 503 (no R2) stays silent, anything else shows `t.memo.uploadFailed` beside the field, and picking the same file again retries. The history form keeps each document that landed; the last three also hold « Enregistrer » while an upload runs (e2e `journey-carnets`, `journey-cercle`).
+
 **2026-12-24, a drawing that fails to save is kept and offered again.** « Mes dessins » closed the pad, dropped the draft, then swallowed the save's rejection. The page now holds every unsaved drawing in memory under one line with « Réessayer » (same idempotency key each time); an older edit retried after a newer one landed becomes its own drawing. Pin, « Garder », delete and undo failures are said too (e2e `journey-drawings`). Leaving the page still loses what is waiting.
 
 **2026-12-23, a photo shared to the app lands, or says why not.** `/share` posted the raw blob, so a full-size phone photo hit `note-media`'s 3 MB cap, and only a 401 was handled. It now goes through `uploadMedia` (resized JPEG, HEIC converted); any failure shows above the buttons with the photo and caption kept, and a retry reuses an uploaded key (e2e « share-photo »).
@@ -130,8 +132,6 @@ now, so the repo-wide count is honest for the first time.
 **Search engines**: `/partage/<id>` carries `X-Robots-Tag: noindex, nofollow` (still crawlable for link previews), `/api/*` carries `noindex`, and `public/` gains `robots.txt` + `sitemap.xml` (`322a9dc5`).
 
 **No-JS pitch** is real markup in `#root` (FR then en-CA: what you do with it tonight, then « needs JavaScript, then try it without an account »), `.sr-only` until React renders (`967ac6e9`, `d94706ff`). 2026-12-22: no more links back to `/`, plus one board picture inside a `<noscript>` so a JS visitor never fetches it (`noscriptPitch.test.ts`, e2e « no-JS door »). `/confidentialite` and `/conditions` swap that pitch for the full French document, with their own title, description and og: tags and their own ETag, at the Worker (`worker/legalPage.ts`, copy in `shared/legal.ts`, `legalPage.d1.test.ts`).
-
-**Recipes and flyers**: Flipp's 404/410 images are cached as gone, not re-fetched (`5114366e`); telequebec pages are `reach: direct` again (`317e1f10`); the live contract reds a reach flip only on two runs in a row (`fd59bad0`). Deps: minor-and-patch group, 8 bumps (`9c1be42c`).
 
 ## 4. What still needs improvement — consolidated and ranked
 
