@@ -4,6 +4,7 @@ import { useLang, useT } from '../../i18n'
 import { formatAgo } from '../../lib/format'
 import { useWrite, writeFailed } from '../../lib/write'
 import { useConfirm } from '../../lib/confirm'
+import { useNotice } from '../../lib/toast'
 import { api, ApiError, isStatus } from '../../lib/api'
 import { BOARD_KEY, MEMBERS_KEY, MOTS_KEY } from '../../lib/queryKeys'
 import { useProfile } from '../../lib/profile'
@@ -93,6 +94,7 @@ export function Notes({
   // Keep a board drawing into « Mes dessins » WITHOUT opening the pad — an independent
   // copy, so clearing the note later never frees the kept drawing (#14, never lose one).
   const keepKeysInGallery = useKeepKeysInGalleryToast()
+  const notice = useNotice()
   const [kept, setKept] = useState<Set<string>>(new Set())
   // One shared <audio> so playing a voice memo (#38) stops any previous one.
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -191,11 +193,12 @@ export function Notes({
 
   async function keepNote(n: NoteRow) {
     if (!n.media_key) return
-    // Toast confirms + offers undo; on undo the badge reverts. Best-effort (null on fail).
+    // Toast confirms + offers undo; on undo the badge reverts. Null = nothing was kept.
     const id = await keepKeysInGallery(n.media_key, n.scene_key, () =>
       setKept((s) => { const x = new Set(s); x.delete(n.id); return x }),
     )
     if (id) setKept((s) => new Set(s).add(n.id))
+    else notice(t.common.saveFailed)
   }
 
   // Batch-dismiss every note this strip currently shows, as ONE undoable action

@@ -326,6 +326,84 @@ test.describe('drawing-zoom', () => {
   })
 })
 
+// A copy reads the stored bytes back first. `/api/img/<key>` answers a missing blob with a
+// JSON 404, and that body used to be uploaded as the picture or its scene (2026-12-25).
+test.describe('a stored blob that is gone is never copied', () => {
+  // Only the app's own fetch() of `gone` gets the 404: the thumbnails ask the same route as
+  // images, and still load. At a drawing's size: the mock's own picture has none, and the
+  // board card shrinks until its badges overlap.
+  const PICTURE = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240"/>'
+  async function goneBlob(page: Page, gone: string) {
+    const asked: string[] = []
+    await page.route('**/api/img/**', (route) => {
+      const req = route.request()
+      if (req.resourceType() !== 'fetch') return route.fulfill({ contentType: 'image/svg+xml', body: PICTURE })
+      const key = new URL(req.url()).pathname.split('/').pop() ?? ''
+      asked.push(key)
+      return key === gone ? route.fulfill({ status: 404, json: { error: 'Introuvable.' } }) : route.fallback()
+    })
+    const posts: { path: string; type: string; body: string | null }[] = []
+    page.on('request', (req) => {
+      const path = new URL(req.url()).pathname
+      if (req.method() !== 'POST' || !/^\/api\/(note-media|notes|drawings)$/.test(path)) return
+      posts.push({ path, type: req.headers()['content-type'] ?? '', body: req.postData() })
+    })
+    return { asked, posts }
+  }
+
+  async function phone(page: Page, board?: typeof BOARD) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await mockApi(page, board ? { overrides: { board } } : {})
+    await seedState(page, { theme: 'day', audience: 'parent', lang: 'fr', surface: 'mobile' })
+  }
+
+  const said = (page: Page) => page.locator('.undo-toast').getByText('Pas enregistré — réessaie.')
+
+  test('the picture is gone: nothing is pinned, and it says so', async ({ page }) => {
+    await phone(page)
+    const { asked, posts } = await goneBlob(page, 'nm_g1')
+    await page.goto('/drawings')
+    const pin = page.locator('[data-item="dg1"] .drawgallery__pin')
+    await pin.click()
+
+    await expect(said(page)).toHaveCount(1)
+    await expect(pin).not.toHaveClass(/is-done/)
+    expect(asked).toEqual(['nm_g1'])
+    expect(posts).toEqual([])
+  })
+
+  test('only the scene is gone: the picture is pinned without one', async ({ page }) => {
+    await phone(page)
+    const { asked, posts } = await goneBlob(page, 'ns_g1')
+    await page.goto('/drawings')
+    const pin = page.locator('[data-item="dg1"] .drawgallery__pin')
+    await pin.click()
+
+    await expect(pin).toHaveClass(/is-done/)
+    expect(asked).toEqual(['nm_g1', 'ns_g1'])
+    expect(posts.map((p) => p.path)).toEqual(['/api/note-media', '/api/notes'])
+    expect(posts[0]?.type).toMatch(/^image\//)
+    const note = JSON.parse(posts[1]?.body ?? '{}')
+    expect(note.media_key).toBe('nm_e2e')
+    expect(note).not.toHaveProperty('scene_key')
+  })
+
+  test('the board keeps nothing in « Mes dessins », and says so', async ({ page }) => {
+    const note = { ...BOARD.notes[0]!, id: 'nd1', text: '', media_kind: 'drawing', media_key: 'nm_gone', scene_key: null }
+    await phone(page, { ...BOARD, notes: [note] })
+    const { asked, posts } = await goneBlob(page, 'nm_gone')
+    await page.goto('/board')
+    // The first keep badge copies into the gallery; the other is the « Souvenirs » pin.
+    const keep = page.locator('[data-item="nd1"] .note-card__keep-badge:not(.note-card__shelf-badge)')
+    await keep.click()
+
+    await expect(said(page)).toHaveCount(1)
+    await expect(keep).not.toHaveClass(/is-done/)
+    expect(asked).toEqual(['nm_gone'])
+    expect(posts).toEqual([])
+  })
+})
+
 
 // ── folded from drawing-age.spec.ts ──────────────────────────────────────────────
 test3.describe('drawing-age', () => {

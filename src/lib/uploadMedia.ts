@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { api, isStatus } from './api'
-import { resizeImage, PHOTO_MAX } from './image'
+import { imgUrl, resizeImage, PHOTO_MAX } from './image'
 
 // The ONE client media-upload path. Every photo/audio/drawing control used to
 // hand-roll the same flow — resize the image small, POST the blob to its
@@ -71,6 +71,23 @@ export async function uploadMediaRow<T extends { key: string }>(
 export async function uploadMedia(endpoint: string, input: File | Blob, opts: UploadMediaOpts = {}): Promise<string> {
   const { key } = await uploadMediaRow<{ key: string }>(endpoint, input, opts)
   return key
+}
+
+/** Read a stored blob back by its key, to COPY it under a new one. Throws unless the server
+ *  answered with the blob: a missing or out-of-scope key is a JSON 404, and `note-media`
+ *  accepts JSON (an editable scene), so an unchecked body was stored as the copy. */
+export async function readStoredBlob(key: string): Promise<Blob> {
+  const res = await fetch(imgUrl(key))
+  if (!res.ok) throw new Error(`stored blob ${key}: ${res.status}`)
+  return res.blob()
+}
+
+/** The same for a picture, refusing any other type. `application/octet-stream` passes: it is
+ *  how the server serves a legacy blob stored without a known type (`mediaHeaders`). */
+export async function readStoredPicture(key: string): Promise<Blob> {
+  const blob = await readStoredBlob(key)
+  if (!/^(image\/|application\/octet-stream)/.test(blob.type)) throw new Error(`stored blob ${key}: not a picture (${blob.type})`)
+  return blob
 }
 
 export interface UseMediaUploadOpts extends UploadMediaOpts {

@@ -1,8 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
 import { useWrite, writeFailed } from './write'
-import { uploadMedia } from './uploadMedia'
-import { imgUrl } from './image'
+import { readStoredBlob, readStoredPicture, uploadMedia } from './uploadMedia'
 import { BOARD_KEY, DRAWINGS_KEY } from './queryKeys'
 import { useT } from '../i18n'
 import { useRecordUndo } from './toast'
@@ -105,13 +104,14 @@ export function useDeleteFromGallery() {
 // Fetch a drawing's bytes back from its served R2 URLs, so it can be COPIED into an
 // independent drawing elsewhere. This is the basis of "never lose a drawing": every
 // conversion (gallery ↔ fridge note, → routine card) makes its OWN blobs, so
-// deleting one copy never frees another's. Scene is optional (re-editable layers).
+// deleting one copy never frees another's. Scene is optional (re-editable layers); a
+// picture that cannot be read throws, before anything is uploaded.
 async function fetchDrawingBlobs(media_key: string, scene_key?: string | null): Promise<{ png: Blob; scene: string }> {
-  const png = await fetch(imgUrl(media_key)).then((r) => r.blob())
+  const png = await readStoredPicture(media_key)
   let scene = ''
   if (scene_key) {
     try {
-      scene = await fetch(imgUrl(scene_key)).then((r) => r.text())
+      scene = await (await readStoredBlob(scene_key)).text()
     } catch {
       /* scene optional — the PNG stands on its own */
     }

@@ -35,11 +35,10 @@ describe('api() is the only way to /api', () => {
     'lib/api.ts': 'it IS the seam',
     'components/DrawPad.tsx': 'reads a public R2 blob by opaque key',
     'lib/cacheWarm.ts': 'warms the SW cache for public blobs',
-    'lib/drawingGallery.ts': 'reads public R2 blobs by opaque key',
     'lib/ficheMerge.ts': 'reads a public R2 blob by opaque key',
-    'lib/photoGallery.ts': 'reads a public R2 blob by opaque key',
     'lib/recipeToRoutine.ts': 'reads a public R2 blob by opaque key',
     'lib/shareImport.ts': 'reads a public R2 blob by opaque key',
+    'lib/uploadMedia.ts': 'reads R2 blobs by opaque key, to copy them (readStoredBlob)',
     'lib/flippList.ts': 'bookmarklet source that runs on flipp.com, not here',
   }
   const hits = files.filter(({ text }) => /(^|[^.\w])fetch\(/m.test(text)).map((f) => f.rel)

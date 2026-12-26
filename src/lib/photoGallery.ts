@@ -1,8 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from './api'
-import { imgUrl } from './image'
 import { live } from './query'
-import { uploadMediaRow } from './uploadMedia'
+import { readStoredPicture, uploadMediaRow } from './uploadMedia'
 import { PHOTOS_KEY } from './queryKeys'
 import { useWrite } from './write'
 import { useT } from '../i18n'
@@ -71,7 +70,7 @@ export function useKeepPhotoInGalleryToast() {
     try {
       // A key (the already-uploaded note attachment) → fetch its bytes back; a Blob
       // (the file straight off the camera) → keep the original, full-size.
-      const blob = typeof source === 'string' ? await fetch(imgUrl(source)).then((r) => r.blob()) : source
+      const blob = typeof source === 'string' ? await readStoredPicture(source) : source
       const id = await save(blob)
       record({
         message: t.memo.savedToPhotos,
