@@ -131,7 +131,8 @@ function OperatorHub() {
   // Members GET is open (the agenda picker needs the faces even on a kiosk); the
   // WRITES under Membres stay operator-only and that tab is hidden for a kiosk.
   // Devices is operator-only top-to-bottom, so its read stays cookie-gated. Each
-  // strip is independent so one failing read never blanks the rest (data?? []).
+  // section gets its QUERY, not `data ?? []`, so it can tell « empty » from « not
+  // loaded » and fails on its own (2026-12-26).
   // A guest reads none of it: every sub these feed is dropped for them, so fetching
   // would be four pointless round-trips (and `pair/devices` a guaranteed 403).
   const loadHousehold = canEnter && !guest
@@ -142,10 +143,6 @@ function OperatorHub() {
   const eventsQ = useQuery({ queryKey: EVENTS_KEY, queryFn: () => api<{ events: EventRow[] }>('events'), enabled: loadHousehold })
 
   const members = membersQ.data?.members ?? []
-  const devices = devicesQ.data?.devices ?? []
-
-  const routines = routinesQ.data?.routines ?? []
-  const events = eventsQ.data?.events ?? []
   // The household AI on/off state. The SWITCH lives in the IA tab (components/
   // operator/ai.tsx) — this page only reads `enabled` to decide whether the AI
   // error log is worth showing at all. See lib/ai.ts.
@@ -395,7 +392,7 @@ function OperatorHub() {
   // an edit in lib/settingsNav and nothing here.
   const sectionNodes: Record<SettingsSectionKey, ReactNode> = {
     // board
-    events: <EventsSection events={events} members={members} onChange={load} help={operatorHelp} />,
+    events: <EventsSection q={eventsQ} members={members} onChange={load} help={operatorHelp} />,
     schoolYear: <SchoolYearSection help={operatorHelp} />,
     thisWeek: <ThisWeekTogetherSection help={operatorHelp} />,
     recap: <RecapSection help={operatorHelp} />,
@@ -416,17 +413,17 @@ function OperatorHub() {
     history: <HistorySection help={operatorHelp} />,
     ghost: <GhostSection help={operatorHelp} />,
     // maison
-    routines: <RoutinesSection routines={routines} onChange={load} help={operatorHelp} />,
+    routines: <RoutinesSection q={routinesQ} onChange={load} help={operatorHelp} />,
 
     todoTemplates: <TodoTemplatesSection help={operatorHelp} />,
-    members: <MembersSection members={members} onChange={load} help={operatorHelp} />,
+    members: <MembersSection q={membersQ} onChange={load} help={operatorHelp} />,
     cercleGroups: <CercleGroupsSection help={operatorHelp} />,
     cars: <CarsSection help={operatorHelp} />,
     schedule: <ScheduleSection help={operatorHelp} />,
     houseDiary: <HouseDiarySection help={operatorHelp} />,
     // settings (Système)
     claimTablet: <ClaimTablet onClaimed={load} />,
-    devices: <DevicesSection devices={devices} onChange={load} help={operatorHelp} />,
+    devices: <DevicesSection q={devicesQ} onChange={load} help={operatorHelp} />,
     mcpAgent: <AgentSection onChange={load} help={operatorHelp} />,
     coop: <CoOperatorsSection help={operatorHelp} />,
     sessions: <SessionsSection help={operatorHelp} />,

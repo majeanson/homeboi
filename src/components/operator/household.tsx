@@ -24,14 +24,17 @@ import { Chip, ChipGroup } from '../Chip'
 import { COMPANIONS, COMPANION_EMOJI } from '../../lib/companions'
 import { EditField } from '../EditField'
 import { StatusMessage } from '../StatusMessage'
+import { loadStateOf } from '../Fallback'
 import { Icon } from '../Icon'
 import { RowActions } from '../RowActions'
 import { OperatorSection } from './OperatorSection'
-import { type Member } from './types'
+import { type ListQuery, type Member } from './types'
 
 /* oxlint-disable jsx-a11y/no-autofocus -- revealed in place by the tap that asked to type (the keyboard opens on a tap, never on its own) */
 
-export function MembersSection({ members, onChange, help }: { members: Member[]; onChange: () => void; help?: HelpMode }) {
+export function MembersSection({ q, onChange, help }: { q: ListQuery<{ members: Member[] }>; onChange: () => void; help?: HelpMode }) {
+  const members = q.data?.members ?? []
+  const wait = loadStateOf(q, { shape: 'row', count: 2 })
   const o18n = useOperatorT()
   const t = useT()
   const confirm = useConfirm()
@@ -109,8 +112,9 @@ export function MembersSection({ members, onChange, help }: { members: Member[];
 
       {/* A brand-new household (fresh signup) lands here with nobody in it yet —
           three calm steps instead of a bare empty list. Disappears with the
-          first member; never comes back. */}
-      {members.length === 0 && (
+          first member; never comes back. Only once the read has ANSWERED « nobody ». */}
+      {wait}
+      {!wait && members.length === 0 && (
         <div className="welcome-steps">
           <p className="welcome-steps__title">{o18n.welcomeTitle}</p>
           <ol className="welcome-steps__list">
@@ -141,31 +145,34 @@ export function MembersSection({ members, onChange, help }: { members: Member[];
           />
         ))}
       </ul>
-      {/* Adding a member is operator-only — EditField hides itself for a guest. */}
-      <EditField
-        value={name}
-        onChange={setName}
-        onSubmit={() => add()}
-        submitLabel={o18n.addMember}
-        busy={busy}
-        placeholder={o18n.name}
-        ariaLabel={o18n.name}
-        secondaryActions={
-          <>
-            <label className="operator__check mono">
-              <input type="checkbox" checked={isChild} onChange={(e) => setIsChild(e.target.checked)} />
-              {o18n.isChild}
-            </label>
-            <ColorPicker
-              value={color}
-              onChange={setPick}
-              label={o18n.colorLabel}
-              taken={members.map((m) => m.colour)}
-              takenLabel={o18n.colourTaken}
-            />
-          </>
-        }
-      />
+      {/* Adding a member is operator-only — EditField hides itself for a guest. It waits for
+          the list: the colour it suggests, and sends, is the first one nobody wears yet. */}
+      {!wait && (
+        <EditField
+          value={name}
+          onChange={setName}
+          onSubmit={() => add()}
+          submitLabel={o18n.addMember}
+          busy={busy}
+          placeholder={o18n.name}
+          ariaLabel={o18n.name}
+          secondaryActions={
+            <>
+              <label className="operator__check mono">
+                <input type="checkbox" checked={isChild} onChange={(e) => setIsChild(e.target.checked)} />
+                {o18n.isChild}
+              </label>
+              <ColorPicker
+                value={color}
+                onChange={setPick}
+                label={o18n.colorLabel}
+                taken={members.map((m) => m.colour)}
+                takenLabel={o18n.colourTaken}
+              />
+            </>
+          }
+        />
+      )}
       {err && <StatusMessage tone="error">{t.common.saveFailed}</StatusMessage>}
 
       {/* The household's own animals — a calm list mirroring the member cards. Add /

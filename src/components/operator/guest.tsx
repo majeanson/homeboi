@@ -15,7 +15,7 @@ import { isGuest, type GuestKind } from '../../lib/device'
 import { useWrite } from '../../lib/write'
 import { CERCLE_KEY, SHARES_KEY, HOUSEHOLD_KEY } from '../../lib/queryKeys'
 import { useConfirm } from '../../lib/confirm'
-import { useShares, revokeShare, type ShareKind } from '../../lib/share'
+import { useShares, revokeShare, type ShareKind, type ShareLedgerEntry } from '../../lib/share'
 import type { IconName } from '../Icon'
 import {
   unifyCircle,
@@ -27,6 +27,7 @@ import {
 } from '../../lib/cercle'
 import { encodeIntakeScope, type IntakeScope } from '../../lib/intake'
 import { InlineIcon } from '../Icon'
+import { loadStateOf } from '../Fallback'
 import { LoadError } from '../LoadError'
 import { StatusMessage } from '../StatusMessage'
 import { QrCode } from '../QrCode'
@@ -599,13 +600,11 @@ const SHARE_KIND_ICON: Record<ShareKind, IconName> = {
   family: 'user-bold',
 }
 
-function ShareRows() {
+function ShareRows({ shares }: { shares: ShareLedgerEntry[] }) {
   const t = useT()
   const { lang } = useLang()
   const qc = useQueryClient()
   const confirm = useConfirm()
-  const { data } = useShares()
-  const shares = data?.shares ?? []
   const [busyId, setBusyId] = useState<string | null>(null)
   if (shares.length === 0) return null
   const loc = lang === 'fr' ? 'fr-CA' : 'en-CA'
@@ -661,13 +660,11 @@ interface GuestLinkRow {
   expires_at: number
 }
 
-function LinkRows() {
+function LinkRows({ links }: { links: GuestLinkRow[] }) {
   const t = useT()
   const { lang } = useLang()
   const qc = useQueryClient()
   const confirm = useConfirm()
-  const { data } = useQuery({ queryKey: GUEST_LINKS_KEY, queryFn: () => api<{ links: GuestLinkRow[] }>('guest-links') })
-  const links = data?.links ?? []
   const [busyId, setBusyId] = useState<string | null>(null)
   const [revoked, setRevoked] = useState(false)
   if (links.length === 0) return null
@@ -739,19 +736,33 @@ function LinkRows() {
 // session into this household is the thing most worth withdrawing), then the copies
 // sent out. Each row keeps its own withdrawal — a link is REVOKED (the token dies at
 // once), a copy is RETIRED (the /partage page dies, its media copies are freed).
+//
+// Nothing shared renders nothing, but only once BOTH reads have said so: a failed one used
+// to look the same, and hid a live link together with its « Révoquer » (2026-12-26). The two
+// reads share one wait and one retry, which asks again only for what failed.
 function SharedOutList() {
   const t = useT()
-  const { data: linkData } = useQuery({ queryKey: GUEST_LINKS_KEY, queryFn: () => api<{ links: GuestLinkRow[] }>('guest-links') })
-  const { data: shareData } = useShares()
-  if (!linkData?.links?.length && !shareData?.shares?.length) return null
+  const linksQ = useQuery({ queryKey: GUEST_LINKS_KEY, queryFn: () => api<{ links: GuestLinkRow[] }>('guest-links') })
+  const sharesQ = useShares()
+  const links = linksQ.data?.links ?? []
+  const shares = sharesQ.data?.shares ?? []
+  const missing = [linksQ, sharesQ].filter((q) => q.data === undefined)
+  const failed = missing.filter((q) => q.isError)
+  const retry = () => failed.forEach((q) => void q.refetch())
+  const wait = missing.length > 0 ? loadStateOf({ data: undefined, isError: failed.length > 0, refetch: retry }, { shape: 'row', count: 1 }) : null
+  const hasRows = links.length > 0 || shares.length > 0
+  if (!wait && !hasRows) return null
   return (
     <div className="operator__guest-links">
       <h4 className="mono">{t.guest.sharedOut}</h4>
       <p className="operator__hint mono">{t.guest.sharedOutHint}</p>
-      <ul className="operator__list meal-slots">
-        <LinkRows />
-        <ShareRows />
-      </ul>
+      {hasRows && (
+        <ul className="operator__list meal-slots">
+          <LinkRows links={links} />
+          <ShareRows shares={shares} />
+        </ul>
+      )}
+      {wait}
     </div>
   )
 }

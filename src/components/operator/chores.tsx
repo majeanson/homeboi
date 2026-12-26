@@ -12,12 +12,13 @@ import { Chip } from '../Chip'
 import { RowActions } from '../RowActions'
 import { type HelpMode } from '../../lib/helpMode'
 import { EmptyState } from '../EmptyState'
+import { loadStateOf } from '../Fallback'
 import { OperatorSection } from './OperatorSection'
 import { useNavigate } from 'react-router-dom'
 import { ROUTINES_KEY } from '../../lib/queryKeys'
-import { type Routine } from './types'
+import { type ListQuery, type Routine } from './types'
 
-export function RoutinesSection({ routines, onChange, help }: { routines: Routine[]; onChange: () => void; help?: HelpMode }) {
+export function RoutinesSection({ q, onChange, help }: { q: ListQuery<{ routines: Routine[] }>; onChange: () => void; help?: HelpMode }) {
   const o18n = useOperatorT()
   const t = useT()
   const { open } = useAddSheet()
@@ -27,6 +28,8 @@ export function RoutinesSection({ routines, onChange, help }: { routines: Routin
   const navigate = useNavigate()
   // Read-only guest: hide the ToD cycle chip (a write) + the add-routine button.
   const ro = isGuest()
+  const routines = q.data?.routines ?? []
+  const wait = loadStateOf(q, { shape: 'row', count: 3 })
   function remove(r: Routine) {
     // No .catch: a rejected delete must un-hide the row (useDeferredRemoval reads the
     // rejection to tell "gone, refetch failed" from "the delete failed").
@@ -67,7 +70,7 @@ export function RoutinesSection({ routines, onChange, help }: { routines: Routin
 
   return (
     <OperatorSection title={o18n.routines} help={help} helpKey="routines">
-      {routines.length === 0 && <EmptyState>{o18n.noRoutines}</EmptyState>}
+      {wait ?? (routines.length === 0 && <EmptyState>{o18n.noRoutines}</EmptyState>)}
       <ul className="operator__list">
         {removal.visible(routines).map((r) => {
           // The moment-of-day cue's inner label — one definition, rendered either as

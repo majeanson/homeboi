@@ -24,7 +24,7 @@ import { StatusMessage } from '../StatusMessage'
 import { Cluster } from '../Layout'
 import { MONTH_KEY, EVENTS_KEY, BOARD_KEY, CAR_KEY } from '../../lib/queryKeys'
 import { OperatorSection } from './OperatorSection'
-import { type EventRow, type Member } from './types'
+import { type EventRow, type ListQuery, type Member } from './types'
 import { eventMembers } from '../../lib/eventPeople'
 
 // Events: the operator manages the agenda here (edit/delete + reschedule), but
@@ -32,12 +32,12 @@ import { eventMembers } from '../../lib/eventPeople'
 // rather than carrying a duplicate blank form. The shared <EventForm> still
 // appears inline, but only to EDIT an existing event. 🔁 marks a recurring series.
 export function EventsSection({
-  events,
+  q,
   members,
   onChange,
   help,
 }: {
-  events: EventRow[]
+  q: ListQuery<{ events: EventRow[] }>
   members: Member[]
   onChange: () => void
   help?: HelpMode
@@ -52,6 +52,8 @@ export function EventsSection({
   // already hides its own ✏️/🗑️, so a guest can't open the editor anyway).
   const ro = isGuest()
   const [editing, setEditing] = useState<EventRow | null>(null)
+  const events = q.data?.events ?? []
+  const wait = loadStateOf(q, { shape: 'row', count: 3 })
 
   // useDeferredRemoval — and since 2026-09-09 there is no other choice (REVIEW-PASS, 2026-08-28). The latter
   // hides the row by mutating the cache (`setQueryData`), which is fine while the only
@@ -79,7 +81,9 @@ export function EventsSection({
 
   return (
     <OperatorSection title={o18n.events} help={help} helpKey="events">
-      {events.length === 0 ? (
+      {wait ? (
+        wait
+      ) : events.length === 0 ? (
         <EmptyState>{o18n.noEvents}</EmptyState>
       ) : (
         <ul className="operator__list">

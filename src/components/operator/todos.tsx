@@ -14,6 +14,7 @@ import { EditField } from '../EditField'
 import { ListRow } from '../ListRow'
 import { RowActions } from '../RowActions'
 import { EmptyState } from '../EmptyState'
+import { loadStateOf } from '../Fallback'
 import { OperatorSection } from './OperatorSection'
 
 // Réglages ▸ Maison ▸ Tâches de la maison ▸ À compléter. Reusable check-off checklists
@@ -34,7 +35,7 @@ export function TodoTemplatesSection({ help }: { help?: HelpMode }) {
   const nav = useNavigate()
   const write = useWrite()
   const ro = isGuest()
-  const { data } = useQuery({
+  const templatesQ = useQuery({
     queryKey: TODO_TEMPLATES_KEY,
     queryFn: () => api<TemplatesData>('todo-templates'),
     ...live,
@@ -44,7 +45,8 @@ export function TodoTemplatesSection({ help }: { help?: HelpMode }) {
   // (useDeferredRemoval) — the list is live-polled, and a held row must not come
   // back on the next frame.
   const removal = useDeferredRemoval(TODO_TEMPLATES_KEY)
-  const templates = removal.visible(data?.templates ?? [])
+  const templates = removal.visible(templatesQ.data?.templates ?? [])
+  const wait = loadStateOf(templatesQ, { shape: 'row', count: 3 })
 
   const [newName, setNewName] = useState('')
 
@@ -91,7 +93,9 @@ export function TodoTemplatesSection({ help }: { help?: HelpMode }) {
 
   return (
     <OperatorSection title={t.todos.templatesTitle} help={help} helpKey="todoTemplates">
-      {templates.length === 0 ? (
+      {wait ? (
+        wait
+      ) : templates.length === 0 ? (
         <EmptyState guide={{ card: 'todos' }}>{t.todos.noTemplates}</EmptyState>
       ) : (
         <ul className="operator__list todo-tpl-rows">

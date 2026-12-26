@@ -111,6 +111,8 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
+**2026-12-26, Réglages no longer calls a list empty when it did not load.** Tablets, rendez-vous, routines, departure lists and members read « Aucun… » while loading or after a failed GET, and « Ce que j’ai partagé » vanished with its « Révoquer ». Sections now get the query, not `data ?? []`, and go through `loadStateOf`; the two shared-out reads share one retry (e2e `journey-settings`). « Animaux de la maisonnée » still has the same flaw.
+
 **2026-12-26, saving one sitter fact no longer wipes the other three.** « Infos à partager » PATCHed all four fields, blank when its read had failed or a keystroke beat it. `ShareInfoEditor` now reads `HOUSEHOLD_KEY`, keeps only the typed fields and sends those alone; a failed read shows `LoadError`, a refused save says so. « Année scolaire » shows no form until its read has answered, since its save replaces the breaks too (e2e `journey-settings`).
 
 **2026-12-25, copying a stored drawing or photo never copies an error.** Pinning or keeping one read `/api/img/<key>` without checking the answer, so a JSON 404 became the new picture (or its scene) under a success message. Both galleries now read through `readStoredPicture` / `readStoredBlob` (`lib/uploadMedia`): a picture that cannot be read stops the copy, a scene that cannot is left out, and the board's « Ajouter à Mes dessins » says when it fails (e2e `journey-drawings`). Copies already broken stay as they are.
@@ -122,8 +124,6 @@ now, so the repo-wide count is honest for the first time.
 **2026-12-23, a photo shared to the app lands, or says why not.** `/share` posted the raw blob, so a full-size phone photo hit `note-media`'s 3 MB cap, and only a 401 was handled. It now goes through `uploadMedia` (resized JPEG, HEIC converted); any failure shows above the buttons with the photo and caption kept, and a retry reuses an uploaded key (e2e « share-photo »).
 
 **2026-12-23, a relative's message leaves the phone.** On a real `/courrier` link, the read-only backstop in `api.ts` refused `guest/postbox-submit` and `guest/postbox-media` before the network; the server allowed both. The four guest writes are now one list for both sides (`shared/guestWrites.ts`), and the e2e opens the box through `?guest=` as a real link does.
-
-**2026-12-22, an add that landed is never reported lost.** The creates that keep the client's row id (list, tasks, loose and departure to-dos) go through `insertRow` (`_lib/clientRow.ts`): a replay whose ledger row was lost answers the same id instead of a primary-key 500, and an id another household holds gets a fresh one. A failed list re-sort or to-do sweep after the insert is logged, not a 500. Prompted by one logged D1 error on `POST /api/list`; the log was cut, so its exact statement was not identified.
 
 **Scanner probes get a plain 404, not the SPA shell**, in three rounds in `worker/neverARoute.ts`: by extension and dotfile (`be95c45e`, `/.git/config`, `/phpinfo.php~`), then a case-insensitive first-segment denylist (`d81244fd`, `/actuator`, `/sidekiq`, `/id_rsa`), then lockfiles, `/phpinfo`, `/console`, `/debug` (`c740abfa`; `f9f3f1cd` adds `/env`, `/info`; 2026-12-12 adds the WordPress/Drupal/OpenCart `/files`, `/uploads`, `/images`, `/sites`, `/admin`). Never an allowlist: a new route must not start with one of those words.
 

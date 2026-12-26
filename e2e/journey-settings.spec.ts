@@ -1027,6 +1027,183 @@ test.describe('config-panels-system', () => {
 })
 
 
+// ─────────────────────────── a list that did not load ───────────────────────────
+test.describe('settings lists say when they did not load', () => {
+  // Réglages flattened each read to `data?.x ?? []`, so a failed one read « Aucune tablette
+  // jumelée. » and live guest links vanished with their « Révoquer » (2026-12-26).
+  test.beforeEach(async ({ page }) => panelsReady(page))
+
+  type Answer = 'fail' | 'hold' | object
+  /** Answer GET /api/<path>; `set` changes what the next GET gets. Writes fall through. */
+  async function stubGet(page: Page, path: string, first: Answer) {
+    let answer = first
+    await page.route(
+      (url) => url.pathname === `/api/${path}`,
+      (route) => {
+        if (route.request().method() !== 'GET') return route.fallback()
+        if (answer === 'hold') return // never answered: the read stays in flight
+        return answer === 'fail' ? route.fulfill({ status: 500, json: { error: 'panne' } }) : route.fulfill({ json: answer })
+      },
+    )
+    return { set: (next: Answer) => (answer = next) }
+  }
+
+  const LINK = { id: 'l1', kind: 'sitter', target_key: null, standing: 0, label: 'Mamie', created_at: BASE, expires_at: BASE + 86_400 }
+  const SHARE = { id: 's1', kind: 'recipe', label: 'Pâté chinois', createdAt: BASE, expiresAt: null }
+
+  // `stays` = the control that does not depend on the list, so it survives every state.
+  const LISTS = [
+    { path: 'pair/devices', focus: 'devices', tab: 'settings', rows: ROUTES['pair/devices'], none: { devices: [] }, row: 'Tablette cuisine', empty: 'Aucune tablette jumelée.', stays: null },
+    { path: 'events', focus: 'events', tab: 'board', rows: ROUTES.events, none: { events: [] }, row: (ROUTES.events as { events: { title: string }[] }).events[0]!.title, empty: 'Aucun rendez-vous à venir.', stays: '.operator__add' },
+    { path: 'routines', focus: 'routines', tab: 'maison', rows: ROUTES.routines, none: { routines: [] }, row: (ROUTES.routines as { routines: { name: string }[] }).routines[0]!.name, empty: 'Aucune routine encore', stays: '.operator__add' },
+    { path: 'todo-templates', focus: 'todoTemplates', tab: 'maison', rows: ROUTES['todo-templates'], none: { templates: [] }, row: 'Avant de partir', empty: 'Aucune liste pour l’instant.', stays: 'form.edit-field' },
+    { path: 'members', focus: 'members', tab: 'maison', rows: ROUTES.members, none: { members: [] }, row: 'Maman', empty: 'Bienvenue ! Trois petites étapes', stays: '.operator__pets-add' },
+  ]
+
+  for (const l of LISTS) {
+    const open = async (page: Page) => {
+      await page.goto(`/settings?tab=${l.tab}&focus=${l.focus}`)
+      const card = page.locator(`#op-${l.focus}`)
+      await expect(card.getByRole('heading', { level: 2 })).toBeVisible({ timeout: 15_000 })
+      return card
+    }
+
+    test(`${l.path}: a failed read offers « Réessayer », never the empty line, and the retry brings the rows`, async ({ page }) => {
+      const api = await stubGet(page, l.path, 'fail')
+      const card = await open(page)
+      const retry = card.getByRole('button', { name: 'Réessayer' })
+      await expect(retry).toBeVisible({ timeout: 20_000 })
+      await expect(card.getByText(l.empty)).toHaveCount(0)
+      if (l.stays) await expect(card.locator(l.stays)).toBeVisible()
+      api.set(l.rows as object)
+      await retry.click()
+      await expect(card.getByText(l.row).first()).toBeVisible()
+      await expect(retry).toHaveCount(0)
+    })
+
+    test(`${l.path}: a read in flight shows the rows’ shape, an empty answer shows the empty line`, async ({ page }) => {
+      const api = await stubGet(page, l.path, 'hold')
+      const card = await open(page)
+      await expect(card.locator('.skeleton')).toBeVisible()
+      await expect(card.getByText(l.empty)).toHaveCount(0)
+      if (l.stays) await expect(card.locator(l.stays)).toBeVisible()
+      api.set(l.none)
+      await page.reload()
+      await expect(card.getByText(l.empty)).toBeVisible({ timeout: 15_000 })
+      await expect(card.locator('.skeleton')).toHaveCount(0)
+      await expect(card.getByRole('button', { name: 'Réessayer' })).toHaveCount(0)
+    })
+  }
+
+  test('one failed read leaves the section beside it alone', async ({ page }) => {
+    await stubGet(page, 'routines', 'fail')
+    await page.goto('/settings?tab=maison&focus=routines')
+    await expect(page.locator('#op-routines').getByRole('button', { name: 'Réessayer' })).toBeVisible({ timeout: 20_000 })
+    await expect(page.locator('#op-todoTemplates').getByText('Avant de partir')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Réessayer' })).toHaveCount(1)
+  })
+
+  test('a failed refetch keeps the rows already on screen', async ({ page }) => {
+    const api = await stubGet(page, 'pair/devices', ROUTES['pair/devices'] as object)
+    await page.goto('/settings?tab=settings&focus=devices')
+    const card = page.locator('#op-devices')
+    await expect(card.getByText('Tablette cuisine')).toBeVisible({ timeout: 15_000 })
+    api.set('fail')
+    // The rename's own invalidate is the refetch; wait out its two retries (three 500s).
+    let failures = 0
+    const failed = page.waitForResponse(
+      (r) => isApi('GET', 'pair/devices')(r.request()) && r.status() === 500 && ++failures === 3,
+      { timeout: 20_000 },
+    )
+    await card.getByRole('button', { name: 'Renommer la tablette' }).click()
+    await card.getByLabel('Nom de la tablette').fill('Tablette du salon')
+    await card.getByLabel('Nom de la tablette').press('Enter')
+    await failed
+    await expect(card.getByText('Tablette du salon')).toBeVisible()
+    await expect(card.getByRole('button', { name: 'Réessayer' })).toHaveCount(0)
+  })
+
+  const openShared = async (page: Page) => {
+    await page.goto('/settings?tab=settings&focus=guestLinks')
+    await expect(page.locator('#op-guestLinks')).toBeVisible({ timeout: 15_000 })
+    return page.locator('.operator__guest-links')
+  }
+
+  test('guest links: a failed read keeps the heading and the copies, and one retry brings « Révoquer »', async ({ page }) => {
+    const links = await stubGet(page, 'guest-links', 'fail')
+    await stubGet(page, 'share', { shares: [SHARE] })
+    const list = await openShared(page)
+    const retry = list.getByRole('button', { name: 'Réessayer' })
+    await expect(retry).toBeVisible({ timeout: 20_000 })
+    await expect(list.getByRole('heading', { name: 'Ce que j’ai partagé' })).toBeVisible()
+    await expect(list.getByText('Pâté chinois')).toBeVisible()
+    expect(await list.locator('ul > :not(li)').count(), 'a <ul> holds only <li>').toBe(0)
+    links.set({ links: [LINK] })
+    await retry.click()
+    // A copy's button reads « Révoquer » too: it is the live link's own that must be back.
+    await expect(list.locator('li', { hasText: 'Mamie' }).getByRole('button', { name: 'Révoquer' })).toBeVisible()
+    await expect(retry).toHaveCount(0)
+  })
+
+  test('guest links: two failed reads share one retry, which asks for both', async ({ page }) => {
+    const links = await stubGet(page, 'guest-links', 'fail')
+    const shares = await stubGet(page, 'share', 'fail')
+    const list = await openShared(page)
+    const retry = list.getByRole('button', { name: 'Réessayer' })
+    await expect(retry).toHaveCount(1, { timeout: 20_000 })
+    links.set({ links: [LINK] })
+    shares.set({ shares: [SHARE] })
+    await retry.click()
+    await expect(list.getByText('Mamie')).toBeVisible()
+    await expect(list.getByText('Pâté chinois')).toBeVisible()
+  })
+
+  test('guest links: nothing shared renders nothing', async ({ page }) => {
+    await stubGet(page, 'guest-links', { links: [] })
+    await stubGet(page, 'share', { shares: [] })
+    const answered = Promise.all(
+      ['guest-links', 'share'].map((p) => page.waitForResponse((r) => isApi('GET', p)(r.request()), { timeout: 20_000 })),
+    )
+    const list = await openShared(page)
+    await answered
+    await expect(list).toHaveCount(0)
+  })
+
+  test('the failed lists fit a 320px phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 })
+    await stubGet(page, 'pair/devices', 'fail')
+    await stubGet(page, 'guest-links', 'fail')
+    await stubGet(page, 'share', { shares: [SHARE] })
+    const list = await openShared(page)
+    for (const card of [page.locator('#op-devices'), list]) {
+      const retry = card.getByRole('button', { name: 'Réessayer' })
+      await expect(retry).toBeVisible({ timeout: 20_000 })
+      const box = await boxOf(card.locator('.load-error'))
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(320)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  })
+
+  // The two viewers whose reads are DISABLED: a disabled query reads as loading for ever, so
+  // the sections it feeds must not be there at all.
+  for (const [who, key] of [['a paired kiosk', 'babillard-device-token'], ['a guest', 'babillard-guest-token']] as const) {
+    test10(`${who} never meets an endless skeleton in a pill they can open`, async ({ page, app }) => {
+      await page.addInitScript((k) => localStorage.setItem(k, 'e2e-token'), key)
+      await app.boot({ api: { signedIn: false }, state: { surface: 'kiosk' } })
+      for (const [tab, subs] of Object.entries(SETTINGS_TREE)) {
+        for (const sub of Object.keys(subs)) {
+          await page.goto(`/settings?tab=${tab}&lens=regler&sub=${sub}`)
+          await expect(page.locator('.operator__panel h2, .operator__panel .guide').first()).toBeVisible({ timeout: 15_000 })
+          await expect(page.locator('.operator__panel .skeleton'), `${tab} ▸ ${sub}`).toHaveCount(0)
+          await expect(page.locator('#op-devices, #op-members, #op-guestLinks')).toHaveCount(0)
+        }
+      }
+    })
+  }
+})
+
+
 // ── folded from settings-advanced.spec.ts ──────────────────────────────────────────────
 test7.describe('settings-advanced', () => {
   // Review #18 (2026-11-17; Marco, Geneviève, Thérèse): the page a parent opens to pair a

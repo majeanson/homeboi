@@ -5,6 +5,14 @@
 // Réglages sections keep importing it as `Member` for continuity.
 import type { OperatorMember } from '../../lib/members'
 export type Member = OperatorMember
+
+/** What a section needs of its query to tell « empty » from « not loaded » (Fallback.tsx). */
+export interface ListQuery<T> {
+  data: T | undefined
+  isError: boolean
+  refetch: () => unknown
+}
+
 export interface Device {
   id: string
   label: string

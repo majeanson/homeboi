@@ -13,9 +13,10 @@ import { type HelpMode } from '../../lib/helpMode'
 import { ListRow } from '../ListRow'
 import { Cluster } from '../Layout'
 import { EmptyState } from '../EmptyState'
+import { loadStateOf } from '../Fallback'
 import { StatusMessage } from '../StatusMessage'
 import { OperatorSection } from './OperatorSection'
-import { type Device } from './types'
+import { type Device, type ListQuery } from './types'
 
 /* oxlint-disable jsx-a11y/no-autofocus -- revealed in place by the tap that asked to type: rename a device (the keyboard opens on a tap, never on its own) */
 
@@ -84,14 +85,15 @@ export function ClaimTablet({ onClaimed }: { onClaimed: () => void }) {
   )
 }
 
-export function DevicesSection({ devices, onChange, help }: { devices: Device[]; onChange: () => void; help?: HelpMode }) {
+export function DevicesSection({ q, onChange, help }: { q: ListQuery<{ devices: Device[] }>; onChange: () => void; help?: HelpMode }) {
   const o18n = useOperatorT()
   const t = useT()
   const removal = useDeferredRemoval(DEVICES_KEY)
   // `visible` is the half that makes the deferred hook work: it drops the rows whose
   // removal is still settling, on every surface in this scope, until a FRESH frame
   // proves the write landed. Without it the row would sit there until the next fetch.
-  const active = removal.visible(devices.filter((d) => !d.revoked_at))
+  const active = removal.visible((q.data?.devices ?? []).filter((d) => !d.revoked_at))
+  const wait = loadStateOf(q, { shape: 'row', count: 2 })
   // A mis-tapped revoke forces someone to re-pair the wall tablet — defer it
   // behind the undo toast like the other destructive rows. (Revoke IS the
   // device's delete; the trash glyph reads the same as everywhere.)
@@ -105,7 +107,9 @@ export function DevicesSection({ devices, onChange, help }: { devices: Device[];
   }
   return (
     <OperatorSection title={o18n.devices} help={help} helpKey="devices">
-      {active.length === 0 ? (
+      {wait ? (
+        wait
+      ) : active.length === 0 ? (
         <EmptyState>{o18n.noDevices}</EmptyState>
       ) : (
         <ul className="operator__list">

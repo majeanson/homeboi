@@ -171,6 +171,15 @@
 .operator__section > .field {
   margin-bottom: 1rem;
 }
+/* A list still loading inside a card: the shared block wears the card's own colour, so on
+   the card it was a blank gap. And the wait keeps the list's gap above the ＋ under it. */
+.operator__section .skeleton__block {
+  background: color-mix(in srgb, var(--ink) 10%, var(--card));
+}
+.operator__section > .skeleton + *,
+.operator__section > .load-error + * {
+  margin-top: 1rem;
+}
 .operator__household-name .input {
   max-width: 22rem;
 }
