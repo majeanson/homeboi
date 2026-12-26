@@ -68,3 +68,15 @@ for (const lens of LENSES) {
     })
   }
 }
+
+// The webfonts come from node_modules (e2e/fonts.ts). Google is made to hang here, as it did on
+// 2026-12-26: a page that still asks it never reaches `load`, and this goto times out.
+test('a page loads, in its real fonts, while Google Fonts hangs', async ({ page, context }) => {
+  await context.route(/fonts\.(googleapis|gstatic)\.com/, () => {})
+  await mockApi(page)
+  await seedState(page, { theme: 'day', audience: 'parent', lang: 'fr', surface: 'mobile' })
+  await page.goto('/board')
+  const loaded = () =>
+    page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, '')))
+  await expect.poll(loaded).toEqual(expect.arrayContaining(['Baloo 2', 'Hanken Grotesk']))
+})

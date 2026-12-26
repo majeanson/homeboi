@@ -15,6 +15,7 @@
   ],
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
-    "sharp"
+    "sharp",
+    "@fontsource-variable/.*"
   ]
 }

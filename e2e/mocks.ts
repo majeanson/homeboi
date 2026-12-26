@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import type { BoardEvent, BoardMealBrief, BoardNote, CercleContact, DealRow, EventsWire, HabitsWire, HealthWire, MealRow, MemberRow, RecipeWireRow, TaskItem, TransfersWire, Wire } from '../functions/_lib/wire'
 import { addLocalDays, localDayStart } from '../src/lib/localDay'
+import { serveFonts } from './fonts'
 
 // Deterministic API stubs so screenshots render populated, calm surfaces with
 // no backend. Shapes mirror the page-level interfaces (Board.tsx, Kitchen.tsx,
@@ -1084,6 +1085,7 @@ export async function mockApi(
     taskRows?: TaskOneRow[]
   } = {},
 ) {
+  await serveFonts(page)
   const signedIn = opts.signedIn ?? true
   // Deep-replace user-content strings with a worst-case value: a real long phrase
   // (wrap stress) plus an unbreakable word (word-break / overflow stress).
