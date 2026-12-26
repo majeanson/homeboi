@@ -111,6 +111,8 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
+**2026-12-26, saving one sitter fact no longer wipes the other three.** « Infos à partager » PATCHed all four fields, blank when its read had failed or a keystroke beat it. `ShareInfoEditor` now reads `HOUSEHOLD_KEY`, keeps only the typed fields and sends those alone; a failed read shows `LoadError`, a refused save says so. « Année scolaire » shows no form until its read has answered, since its save replaces the breaks too (e2e `journey-settings`).
+
 **2026-12-25, copying a stored drawing or photo never copies an error.** Pinning or keeping one read `/api/img/<key>` without checking the answer, so a JSON 404 became the new picture (or its scene) under a success message. Both galleries now read through `readStoredPicture` / `readStoredBlob` (`lib/uploadMedia`): a picture that cannot be read stops the copy, a scene that cannot is left out, and the board's « Ajouter à Mes dessins » says when it fails (e2e `journey-drawings`). Copies already broken stay as they are.
 
 **2026-12-25, a photo or document that fails to upload in Maison says so.** `PhotoField` (carnet, commerce, trip cover) and the pin, pet and carnet-history forms swallowed every upload error. They now go through `lib/uploadMedia`: only a 503 (no R2) stays silent, anything else shows `t.memo.uploadFailed` beside the field, and picking the same file again retries. The history form keeps each document that landed; the last three also hold « Enregistrer » while an upload runs (e2e `journey-carnets`, `journey-cercle`).
@@ -120,8 +122,6 @@ now, so the repo-wide count is honest for the first time.
 **2026-12-23, a photo shared to the app lands, or says why not.** `/share` posted the raw blob, so a full-size phone photo hit `note-media`'s 3 MB cap, and only a 401 was handled. It now goes through `uploadMedia` (resized JPEG, HEIC converted); any failure shows above the buttons with the photo and caption kept, and a retry reuses an uploaded key (e2e « share-photo »).
 
 **2026-12-23, a relative's message leaves the phone.** On a real `/courrier` link, the read-only backstop in `api.ts` refused `guest/postbox-submit` and `guest/postbox-media` before the network; the server allowed both. The four guest writes are now one list for both sides (`shared/guestWrites.ts`), and the e2e opens the box through `?guest=` as a real link does.
-
-**2026-12-22, a failed « Essayer sans compte » says so.** The door shows it as a `StatusMessage` (role=alert) right under the buttons, and a 429 reads « Trop d’essais », as on /login. `StatusMessage` left `scripts/lazy-shared-modules.txt` for it: listed there, the import took the door from 11 to 58 chunks; unlisted, it stays at 11 / 535 KB.
 
 **2026-12-22, an add that landed is never reported lost.** The creates that keep the client's row id (list, tasks, loose and departure to-dos) go through `insertRow` (`_lib/clientRow.ts`): a replay whose ledger row was lost answers the same id instead of a primary-key 500, and an id another household holds gets a fresh one. A failed list re-sort or to-do sweep after the insert is logged, not a 500. Prompted by one logged D1 error on `POST /api/list`; the log was cut, so its exact statement was not identified.
 

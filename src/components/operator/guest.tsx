@@ -1,6 +1,6 @@
 import { useTabParam } from '../../lib/tabParam'
 import { SettingsRow } from './SettingsRow'
-import { useEffect, useMemo, useState, useRef } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useT, useLang } from '../../i18n'
@@ -10,7 +10,7 @@ import { settingsHref } from '../../lib/settingsNav'
 import { OperatorSection } from './OperatorSection'
 import { IntakeReview } from './IntakeReview'
 import { PostboxReview } from './PostboxReview'
-import { api } from '../../lib/api'
+import { api, isUnauthorized } from '../../lib/api'
 import { isGuest, type GuestKind } from '../../lib/device'
 import { useWrite } from '../../lib/write'
 import { CERCLE_KEY, SHARES_KEY, HOUSEHOLD_KEY } from '../../lib/queryKeys'
@@ -27,6 +27,7 @@ import {
 } from '../../lib/cercle'
 import { encodeIntakeScope, type IntakeScope } from '../../lib/intake'
 import { InlineIcon } from '../Icon'
+import { LoadError } from '../LoadError'
 import { StatusMessage } from '../StatusMessage'
 import { QrCode } from '../QrCode'
 import { Chip } from '../Chip'
@@ -763,57 +764,51 @@ interface ShareFields {
   houseRules: string
   binDay: string
 }
-const EMPTY: ShareFields = { wifiSsid: '', wifiPassword: '', houseRules: '', binDay: '' }
+type ShareKey = keyof ShareFields
 
 function ShareInfoEditor({ help }: { help?: HelpMode | undefined }) {
   const t = useT()
-  const [fields, setFields] = useState<ShareFields>(EMPTY)
-  const [saving, setSaving] = useState(false)
   const write = useWrite()
-  const [saved, setSaved] = useState(false)
-  // Has anyone typed yet? The seed below must never overwrite a keystroke: these
-  // four fields start EMPTY and are filled by a mount fetch, so on a slow phone
-  // (or a slow CI runner — this is how it was found, 2026-09-08) a fast typer
-  // could lose their first characters the moment the household answered, and the
-  // save would then PATCH the value they thought they had replaced.
-  const typed = useRef(false)
+  const household = useQuery({
+    queryKey: HOUSEHOLD_KEY,
+    queryFn: () => api<Partial<Record<ShareKey, string | null>>>('household'),
+  })
+  // Only what was TYPED lives here; every other field reads the household. So a late
+  // seed or a background refetch fills the untouched fields and can never overwrite a
+  // keystroke (lost on a slow phone, 2026-09-08), and a save sends the touched keys
+  // alone: it used to send all four, and one edit after a failed read wiped the other
+  // three on the server (2026-12-26).
+  const [edits, setEdits] = useState<Partial<ShareFields>>({})
+  // What the last saves sent: an edit equal to it has nothing left to send.
+  const [landed, setLanded] = useState<Partial<ShareFields>>({})
+  const [saving, setSaving] = useState(false)
+  const [failed, setFailed] = useState(false)
 
-  useEffect(() => {
-    let alive = true
-    api<Partial<Record<keyof ShareFields, string | null>>>('household')
-      .then((h) => {
-        if (!alive || typed.current) return
-        setFields({
-          wifiSsid: h.wifiSsid ?? '',
-          wifiPassword: h.wifiPassword ?? '',
-          houseRules: h.houseRules ?? '',
-          binDay: h.binDay ?? '',
-        })
-      })
-      .catch(() => {
-        /* offline — leave blank; saving still works once back online */
-      })
-    return () => {
-      alive = false
-    }
-  }, [])
+  const touched = Object.keys(edits) as ShareKey[]
+  const unsent = touched.filter((k) => edits[k] !== landed[k])
+  const saved = touched.length > 0 && unsent.length === 0
+  const value = (k: ShareKey) => edits[k] ?? household.data?.[k] ?? ''
+  const readFailed = household.data === undefined && household.isError
 
-  const set = (k: keyof ShareFields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    typed.current = true
-    setFields((f) => ({ ...f, [k]: e.target.value }))
-    setSaved(false)
+  const set = (k: ShareKey) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const next = e.target.value
+    setEdits((f) => ({ ...f, [k]: next }))
+    setFailed(false)
   }
 
   async function save() {
-    if (saving) return
+    if (saving || unsent.length === 0) return
+    const body: Partial<ShareFields> = Object.fromEntries(unsent.map((k) => [k, edits[k]]))
     setSaving(true)
+    setFailed(false)
     try {
       // Through useWrite: the Wi-Fi / house-rules block a sitter reads is ordinary
       // household content, so an edit saved offline queues instead of being dropped.
-      await write('household', { method: 'PATCH', body: fields, affectedKeys: [HOUSEHOLD_KEY] })
-      setSaved(true)
-    } catch {
-      /* surfaced nowhere fancy — the operator can retry */
+      await write('household', { method: 'PATCH', body, affectedKeys: [HOUSEHOLD_KEY] })
+      setLanded((l) => ({ ...l, ...body }))
+    } catch (err) {
+      // A 401 stays quiet: the auth-lost path owns that screen (lib/writeFailed).
+      if (!isUnauthorized(err)) setFailed(true)
     } finally {
       setSaving(false)
     }
@@ -822,21 +817,31 @@ function ShareInfoEditor({ help }: { help?: HelpMode | undefined }) {
   return (
     <OperatorSection title={t.shareMode.editorTitle} help={help} helpKey="guest">
       <p className="operator__hint mono">{t.shareMode.editorHint}</p>
-      <SettingsRow as="label" label={t.shareMode.wifiNetwork}>
-        <input className="input" value={fields.wifiSsid} onChange={set('wifiSsid')} autoComplete="off" />
-      </SettingsRow>
-      <SettingsRow as="label" label={t.shareMode.wifiPassword}>
-        <input className="input mono" value={fields.wifiPassword} onChange={set('wifiPassword')} autoComplete="off" />
-      </SettingsRow>
-      <SettingsRow as="label" label={t.shareMode.binDay}>
-        <input className="input" value={fields.binDay} onChange={set('binDay')} autoComplete="off" />
-      </SettingsRow>
-      <SettingsRow as="label" label={t.shareMode.houseRules}>
-        <textarea className="input" value={fields.houseRules} onChange={set('houseRules')} rows={3} />
-      </SettingsRow>
-      <button type="button" className="btn" onClick={save} disabled={saving}>
-        <InlineIcon name="check-bold" /> {saved ? t.shareMode.saved : t.common.save}
-      </button>
+      {readFailed && <LoadError onRetry={() => void household.refetch()} />}
+      {/* Four blanks after a failed read would say « nothing saved ». Text already typed
+          stays on screen, though: the read failing is no reason to take it away. */}
+      {(!readFailed || touched.length > 0) && (
+        <>
+          <SettingsRow as="label" label={t.shareMode.wifiNetwork}>
+            <input className="input" value={value('wifiSsid')} onChange={set('wifiSsid')} autoComplete="off" />
+          </SettingsRow>
+          <SettingsRow as="label" label={t.shareMode.wifiPassword}>
+            <input className="input mono" value={value('wifiPassword')} onChange={set('wifiPassword')} autoComplete="off" />
+          </SettingsRow>
+          <SettingsRow as="label" label={t.shareMode.binDay}>
+            <input className="input" value={value('binDay')} onChange={set('binDay')} autoComplete="off" />
+          </SettingsRow>
+          <SettingsRow as="label" label={t.shareMode.houseRules}>
+            <textarea className="input" value={value('houseRules')} onChange={set('houseRules')} rows={3} />
+          </SettingsRow>
+          <Cluster>
+            <button type="button" className="btn" onClick={save} disabled={saving || unsent.length === 0}>
+              <InlineIcon name="check-bold" /> {saved ? t.shareMode.saved : t.common.save}
+            </button>
+            {failed && <StatusMessage tone="error">{t.common.saveFailed}</StatusMessage>}
+          </Cluster>
+        </>
+      )}
     </OperatorSection>
   )
 }

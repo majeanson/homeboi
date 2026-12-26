@@ -17,6 +17,7 @@ import { EventForm } from '../forms/EventForm'
 import { InlineIcon } from '../Icon'
 import { RowActions } from '../RowActions'
 import { EmptyState } from '../EmptyState'
+import { loadStateOf } from '../Fallback'
 import { ListRow } from '../ListRow'
 import { useSingleOpen } from '../Disclosure'
 import { StatusMessage } from '../StatusMessage'
@@ -187,10 +188,11 @@ export function SchoolYearSection({ help }: { help?: HelpMode }) {
   const qc = useQueryClient()
   const confirm = useConfirm()
   const ro = isGuest()
-  const { data } = useQuery({
+  const household = useQuery({
     queryKey: HOUSEHOLD_KEY,
     queryFn: () => api<{ schoolYear?: SchoolYear | null }>('household'),
   })
+  const { data } = household
   const [firstDay, setFirstDay] = useState('')
   const [lastDay, setLastDay] = useState('')
   const [breaks, setBreaks] = useState<BreakDraft[]>([])
@@ -259,6 +261,17 @@ export function SchoolYearSection({ help }: { help?: HelpMode }) {
     } catch {
       setStatus('bad')
     }
+  }
+
+  // No form before the read has answered: the save replaces the WHOLE year, so one filled
+  // in over a failed read wrote « no breaks » over the stored ones (2026-12-26).
+  const wait = loadStateOf(household)
+  if (wait) {
+    return (
+      <OperatorSection title={o18n.schoolYearTitle} help={help} helpKey="schoolYear">
+        {wait}
+      </OperatorSection>
+    )
   }
 
   if (ro) {

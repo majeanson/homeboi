@@ -3,7 +3,7 @@ import { APP, settle, isApi, expectApi, panelsReady } from './interact'
 import { mockApi, seedState, BASE, MMID, ROUTES } from './mocks'
 import { test as test7, test as test8, test as test9, test as test10, test as test11, test as test13 } from './fixtures'
 import { LEGACY_SUB, LEGACY_TAB, SETTINGS_TREE, SUB_LABEL_KEY } from '../src/lib/settingsNav'
-import { fontsReady, settled } from './measure'
+import { boxOf, fontsReady, settled } from './measure'
 
 // JOURNEY — RÉGLAGES (review #43; was interactions-settings.spec.ts + config-panels-board.spec.ts + config-panels-kitchen.spec.ts + config-panels-liste.spec.ts + config-panels-maison.spec.ts + config-panels-system.spec.ts + settings-advanced.spec.ts + settings-aliases.spec.ts + settings-delete-undo.spec.ts + settings-sections.spec.ts + settings-tree.spec.ts + ai-toggle.spec.ts + sound-toggle.spec.ts).
 //
@@ -204,6 +204,34 @@ test.describe('config-panels-board', () => {
     expect(body.schoolYear).toBeTruthy()
     expect(body.schoolYear!.firstDay).toBeLessThan(body.schoolYear!.lastDay)
     expect(Array.isArray(body.schoolYear!.breaks)).toBe(true)
+  })
+
+  // The save replaces the whole school year, so a form filled in over a read that had
+  // not answered wrote « no breaks » over the stored ones (2026-12-26).
+  test('the school year cannot be saved until its read has answered, so stored breaks survive', async ({ page }) => {
+    const day = 24 * 3600
+    const stored = { firstDay: MMID, lastDay: MMID + 250 * day, breaks: [{ from: MMID + 60 * day, to: MMID + 65 * day, label: 'Relâche' }] }
+    let up = false
+    await page.route('**/api/household**', (route) => {
+      if (route.request().method() !== 'GET') return route.fallback()
+      return up
+        ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...ROUTES.household, schoolYear: stored }) })
+        : route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"panne"}' })
+    })
+    await page.goto('/settings?tab=board&sub=events')
+    const section = page.locator('.operator__section', { hasText: 'Année scolaire' })
+    const retry = section.getByRole('button', { name: 'Réessayer' })
+    await expect(retry).toBeVisible({ timeout: 20_000 })
+    await expect(section.getByRole('button', { name: 'Enregistrer' })).toHaveCount(0)
+    up = true
+    await retry.click()
+    await expect(section.getByText('Relâche', { exact: true })).toBeVisible()
+    const [req] = await Promise.all([
+      page.waitForRequest(isApi('PATCH', 'household'), { timeout: 20_000 }),
+      section.getByRole('button', { name: 'Enregistrer' }).click(),
+    ])
+    const body = JSON.parse(req.postData() || '{}') as { schoolYear?: { breaks: { label?: string }[] } }
+    expect(body.schoolYear?.breaks.map((b) => b.label)).toEqual(['Relâche'])
   })
 
   // The READ side of the same feature: a household whose school-year bounds make
@@ -813,6 +841,115 @@ test.describe('config-panels-system', () => {
     release()
     await page.waitForResponse((r) => r.url().includes('/api/household') && r.request().method() === 'GET')
     await expect(wifi, 'the seed clobbered a keystroke').toHaveValue('Maison-5G')
+  })
+
+  // Four facts already stored. Saving one of them must never cost the other three
+  // (2026-12-26): the block PATCHed all four, blank when the read had failed.
+  const STORED = { wifiSsid: 'Tremblay', wifiPassword: 'bleuet-42', houseRules: 'Pas de souliers', binDay: 'Mardi' }
+  // `gate` is awaited before each GET answers, and says whether it answers or fails.
+  async function shareInfo(page: Page, opts: { gate?: () => Promise<boolean> | boolean; patchStatus?: number } = {}) {
+    await page.route('**/api/household**', async (route) => {
+      if (route.request().method() !== 'GET') {
+        return opts.patchStatus
+          ? route.fulfill({ status: opts.patchStatus, contentType: 'application/json', body: '{"error":"panne"}' })
+          : route.fallback()
+      }
+      const up = opts.gate ? await opts.gate() : true
+      return up
+        ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...ROUTES.household, ...STORED }) })
+        : route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":"panne"}' })
+    })
+    await page.goto('/settings?tab=settings&focus=guestLinks')
+    const card = page.locator('.operator__section', { hasText: 'Infos à partager' })
+    const field = {
+      wifi: card.getByLabel('Réseau Wi-Fi'),
+      password: card.getByLabel('Mot de passe Wi-Fi'),
+      bin: card.getByLabel('Jour des poubelles'),
+      rules: card.getByLabel('Règles de la maison'),
+    }
+    const save = async () => {
+      const [req] = await Promise.all([
+        page.waitForRequest(isApi('PATCH', 'household'), { timeout: 20_000 }),
+        card.getByRole('button', { name: 'Enregistrer' }).click(),
+      ])
+      return JSON.parse(req.postData() || '{}') as unknown
+    }
+    return { card, field, save }
+  }
+
+  test('editing one sitter fact patches that key alone', async ({ page }) => {
+    const { card, field, save } = await shareInfo(page)
+    await expect(field.password).toHaveValue(STORED.wifiPassword)
+    await field.bin.fill('Jeudi')
+    expect(await save()).toEqual({ binDay: 'Jeudi' })
+    // The next save carries the next edit, not the one that already landed.
+    await expect(card.getByRole('button', { name: 'Enregistré' })).toBeVisible()
+    await field.rules.fill('Pas d’écran')
+    expect(await save()).toEqual({ houseRules: 'Pas d’écran' })
+  })
+
+  test('typing before a slow sitter seed keeps the keystroke and still fills the other three', async ({ page }) => {
+    let release = () => {}
+    const held = new Promise<boolean>((r) => (release = () => r(true)))
+    const { field, save } = await shareInfo(page, { gate: () => held })
+    await field.wifi.fill('Maison-5G')
+    release()
+    await expect(field.password).toHaveValue(STORED.wifiPassword)
+    await expect(field.bin).toHaveValue(STORED.binDay)
+    await expect(field.rules).toHaveValue(STORED.houseRules)
+    await expect(field.wifi).toHaveValue('Maison-5G')
+    expect(await save()).toEqual({ wifiSsid: 'Maison-5G' })
+  })
+
+  test('a failed sitter read offers the retry, never four blank fields', async ({ page }) => {
+    let up = false
+    const { card, field } = await shareInfo(page, { gate: () => up })
+    const retry = card.getByRole('button', { name: 'Réessayer' })
+    await expect(retry).toBeVisible({ timeout: 20_000 })
+    await expect(field.wifi).toHaveCount(0)
+    up = true
+    await retry.click()
+    await expect(field.wifi).toHaveValue(STORED.wifiSsid)
+    await expect(field.password).toHaveValue(STORED.wifiPassword)
+    await expect(field.bin).toHaveValue(STORED.binDay)
+    await expect(field.rules).toHaveValue(STORED.houseRules)
+    await expect(retry).toHaveCount(0)
+  })
+
+  test('text typed before the sitter read fails stays on screen, beside the retry', async ({ page }) => {
+    let release = () => {}
+    const held = new Promise<boolean>((r) => (release = () => r(false)))
+    const { card, field, save } = await shareInfo(page, { gate: () => held })
+    await field.wifi.fill('Maison-5G')
+    release()
+    await expect(card.getByRole('button', { name: 'Réessayer' })).toBeVisible({ timeout: 20_000 })
+    await expect(field.wifi).toHaveValue('Maison-5G')
+    expect(await save()).toEqual({ wifiSsid: 'Maison-5G' })
+  })
+
+  test('a sitter fact emptied on purpose is sent as an empty string', async ({ page }) => {
+    const { field, save } = await shareInfo(page)
+    await expect(field.password).toHaveValue(STORED.wifiPassword)
+    await field.password.fill('')
+    expect(await save()).toEqual({ wifiPassword: '' })
+  })
+
+  test('a refused sitter save says so, keeps the text, and fits a 320px phone', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 })
+    const { card, field, save } = await shareInfo(page, { patchStatus: 500 })
+    await expect(field.rules).toHaveValue(STORED.houseRules)
+    await field.rules.fill('Pas de souliers, pas d’écran')
+    await save()
+    const error = card.getByRole('alert')
+    await expect(error).toContainText('Pas enregistré')
+    await expect(field.rules).toHaveValue('Pas de souliers, pas d’écran')
+    const box = await boxOf(error)
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(320)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+    await field.rules.press('End')
+    await field.rules.pressSequentially('.')
+    await expect(error).toHaveCount(0)
   })
 
   test('« Tester l’IA » probes the binding with a POST (never a queued write)', async ({ page }) => {
