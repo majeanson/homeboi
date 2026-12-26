@@ -1,6 +1,6 @@
 import { test, expect, type Request, type Page, type Route } from '@playwright/test'
 import { mockApi, seedState } from './mocks'
-import { boxOf } from './measure'
+import { boxOf, settled } from './measure'
 import { test as test4 } from './fixtures'
 
 // JOURNEY — ACCOUNT (review #43; was password-reset.spec.ts + verify-email.spec.ts + operator-join.spec.ts + sessions.spec.ts + leave-and-legal.spec.ts).
@@ -109,10 +109,14 @@ test.describe('password-reset', () => {
       await page.goto(route)
       const submit = page.locator('form.auth__card button[type="submit"]')
       await page.locator('form.auth__card input').first().fill('Motdepasse123!')
+      await settled(page)
       const before = await boxOf(submit)
       await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2)
       await page.mouse.down()
-      await expect.poll(async () => (await boxOf(submit)).y).toBe(before.y)
+      // Read once the press has landed. `.btn:active` sinks 1px by design, so an exact match
+      // passed only when the first read beat that transition. The bug moved the button 34px.
+      await settled(page)
+      expect(Math.abs((await boxOf(submit)).y - before.y)).toBeLessThanOrEqual(1)
       await page.mouse.up()
     })
   }
