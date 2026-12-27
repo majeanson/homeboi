@@ -111,6 +111,8 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
+**2026-12-27, AI turned off stays off after a quick reload.** The saved cache runs up to 1.5 s behind, so a reload right after the toggle restored « AI on », fresh for 5 minutes, and the AI buttons came back. `restorePersistedCache` now restores health, and only health, as stale: one `/api/health` read per boot (e2e `journey-settings`, whose flaky AI test this explains).
+
 **2026-12-26/27, Réglages and Maison no longer call a list empty when it did not load.** Tablets, rendez-vous, routines, departure lists and members read « Aucun… » while loading or after a failed GET, and « Ce que j’ai partagé » vanished with its « Révoquer ». Sections now get the query, not `data ?? []`, and go through `loadStateOf`; the two shared-out reads share one retry (e2e `journey-settings`). Same for Les carnets, Les commerces and « Animaux de la maisonnée »; a failed poll never unmounts an open commerce form (e2e `journey-offline`).
 
 **2026-12-26, saving one sitter fact no longer wipes the other three.** « Infos à partager » PATCHed all four fields, blank when its read had failed or a keystroke beat it. `ShareInfoEditor` now reads `HOUSEHOLD_KEY`, keeps only the typed fields and sends those alone; a failed read shows `LoadError`, a refused save says so. « Année scolaire » shows no form until its read has answered, since its save replaces the breaks too (e2e `journey-settings`).
@@ -120,8 +122,6 @@ now, so the repo-wide count is honest for the first time.
 **2026-12-25, a photo or document that fails to upload in Maison says so.** `PhotoField` (carnet, commerce, trip cover) and the pin, pet and carnet-history forms swallowed every upload error. They now go through `lib/uploadMedia`: only a 503 (no R2) stays silent, anything else shows `t.memo.uploadFailed` beside the field, and picking the same file again retries. The history form keeps each document that landed; the last three also hold « Enregistrer » while an upload runs (e2e `journey-carnets`, `journey-cercle`).
 
 **2026-12-24, a drawing that fails to save is kept and offered again.** « Mes dessins » closed the pad, dropped the draft, then swallowed the save's rejection. The page now holds every unsaved drawing in memory under one line with « Réessayer » (same idempotency key each time); an older edit retried after a newer one landed becomes its own drawing. Pin, « Garder », delete and undo failures are said too (e2e `journey-drawings`). Leaving the page still loses what is waiting.
-
-**2026-12-23, a photo shared to the app lands, or says why not.** `/share` posted the raw blob, so a full-size phone photo hit `note-media`'s 3 MB cap, and only a 401 was handled. It now goes through `uploadMedia` (resized JPEG, HEIC converted); any failure shows above the buttons with the photo and caption kept, and a retry reuses an uploaded key (e2e « share-photo »).
 
 **2026-12-23, a relative's message leaves the phone.** On a real `/courrier` link, the read-only backstop in `api.ts` refused `guest/postbox-submit` and `guest/postbox-media` before the network; the server allowed both. The four guest writes are now one list for both sides (`shared/guestWrites.ts`), and the e2e opens the box through `?guest=` as a real link does.
 

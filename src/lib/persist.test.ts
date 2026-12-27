@@ -1,6 +1,7 @@
 import { QueryClient } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from './api'
+import { HEALTH_KEY } from './queryKeys'
 
 // The promise (NFR-OFFLINE-1): a kiosk that reboots with no network still shows the last
 // board, not an empty shell. Going offline must never erase the one thing offline needs,
@@ -140,6 +141,18 @@ describe('the round trip', () => {
   it('a shape that drifted across a deploy is ignored, the queries refill', async () => {
     idb.rows.set('rq', { at: Date.now(), state: { queries: 'not-a-list' } })
     await expect(persist.restorePersistedCache(new QueryClient())).resolves.toBeUndefined()
+  })
+
+  it('a restored « AI is on » still paints, but is asked again; no other query is', async () => {
+    const before = watched()
+    before.setQueryData(HEALTH_KEY, { ai: true })
+    before.setQueryData(['board'], { list: ['lait'] })
+    await elapse()
+    const after = new QueryClient()
+    await persist.restorePersistedCache(after)
+    expect(after.getQueryData(HEALTH_KEY)).toEqual({ ai: true })
+    expect(after.getQueryState(HEALTH_KEY)).toMatchObject({ isInvalidated: true, fetchStatus: 'idle' })
+    expect(after.getQueryState(['board'])?.isInvalidated).toBe(false)
   })
 })
 

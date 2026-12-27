@@ -8,6 +8,7 @@
 // at boot, before first paint. Cleared on auth-loss so a revoked device keeps no
 // household snapshot on disk.
 import { dehydrate, hydrate, type QueryClient } from '@tanstack/react-query'
+import { HEALTH_KEY } from './queryKeys'
 
 const DB = 'babillard'
 const STORE = 'cache'
@@ -101,6 +102,13 @@ export async function restorePersistedCache(qc: QueryClient): Promise<void> {
   if (!snap || typeof snap.at !== 'number' || Date.now() - snap.at > MAX_AGE) return
   try {
     hydrate(qc, snap.state as never)
+    // The snapshot runs up to 1.5 s behind the cache, so a reload right after turning AI
+    // off restores « AI on ». useAi calls that fresh for five minutes: nothing asked the
+    // server and the AI buttons came back (2026-12-27). So health, alone, is restored as
+    // stale: its first reader asks once per boot while the restored value paints, and
+    // offline it stays. Not every query: that would add reads to each kiosk boot.
+    // « none » starts no request here, so this never holds up the first paint.
+    await qc.invalidateQueries({ queryKey: HEALTH_KEY, refetchType: 'none' })
   } catch {
     /* ignore — stale shape, queries will refill */
   }

@@ -1708,6 +1708,71 @@ test.describe('ai-toggle', () => {
     await page.locator('.search__input .searchfield__input').fill('souper')
     await expect(page.locator('.search__ask')).toHaveCount(0)
   })
+
+  // The snapshot in IndexedDB is up to 1.5 s behind the cache (lib/persist), so a reload
+  // right after the toggle restores « AI on ». Here the old snapshot is certain, not a race:
+  // it is on disk before the server's answer changes.
+  async function bootWithSnapshot(page: Page, ai: boolean) {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await mockApi(page)
+    const state = await withAiState(page)
+    state.aiEnabled = ai
+    await seedState(page, { theme: 'day', audience: 'parent', lang: 'fr', surface: 'mobile' })
+    await page.goto('/search')
+    await page.locator('.search__input .searchfield__input').fill('souper')
+    await expect(page.locator('.search__ask')).toHaveCount(ai ? 1 : 0, { timeout: 15_000 })
+    const savedAi = () =>
+      page.evaluate(
+        () =>
+          new Promise<boolean | undefined>((resolve, reject) => {
+            const open = indexedDB.open('babillard')
+            open.onerror = () => reject(open.error)
+            open.onsuccess = () => {
+              const get = open.result.transaction('cache').objectStore('cache').get('rq')
+              get.onerror = () => reject(get.error)
+              get.onsuccess = () => {
+                open.result.close()
+                const queries: { queryHash: string; state: { data: { ai: boolean } } }[] = get.result?.state.queries ?? []
+                resolve(queries.find((q) => q.queryHash === '["health"]')?.state.data.ai)
+              }
+            }
+          }),
+      )
+    await expect.poll(savedAi, { timeout: 10_000 }).toBe(ai)
+    return state
+  }
+
+  test('a snapshot from before AI was turned off paints, then gives way to the server', async ({ page }) => {
+    const state = await bootWithSnapshot(page, true)
+    state.aiEnabled = false
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route('**/api/health', async (route) => {
+      await held
+      await route.fallback()
+    })
+    await page.goto('/search')
+    await page.locator('.search__input .searchfield__input').fill('souper')
+    // The restored value is on screen while the answer is on its way.
+    await expect(page.locator('.search__ask')).toBeVisible({ timeout: 15_000 })
+    release()
+    await expect(page.locator('.search__ask')).toHaveCount(0)
+  })
+
+  test('with no network the restored AI state stays on screen', async ({ page }) => {
+    // Off, because « on » is also what useAi says when it holds nothing.
+    await bootWithSnapshot(page, false)
+    let asked = 0
+    await page.route('**/api/health', (route) => {
+      asked++
+      return route.abort('failed')
+    })
+    await page.goto('/search')
+    await page.locator('.search__input .searchfield__input').fill('souper')
+    // One try and two retries (lib/query): after the third the read has failed for good.
+    await expect.poll(() => asked, { timeout: 15_000 }).toBe(3)
+    await expect(page.locator('.search__ask')).toHaveCount(0)
+  })
 })
 
 
