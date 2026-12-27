@@ -111,7 +111,7 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
-**2026-12-26, Réglages no longer calls a list empty when it did not load.** Tablets, rendez-vous, routines, departure lists and members read « Aucun… » while loading or after a failed GET, and « Ce que j’ai partagé » vanished with its « Révoquer ». Sections now get the query, not `data ?? []`, and go through `loadStateOf`; the two shared-out reads share one retry (e2e `journey-settings`). « Animaux de la maisonnée » still has the same flaw.
+**2026-12-26/27, Réglages and Maison no longer call a list empty when it did not load.** Tablets, rendez-vous, routines, departure lists and members read « Aucun… » while loading or after a failed GET, and « Ce que j’ai partagé » vanished with its « Révoquer ». Sections now get the query, not `data ?? []`, and go through `loadStateOf`; the two shared-out reads share one retry (e2e `journey-settings`). Same for Les carnets, Les commerces and « Animaux de la maisonnée »; a failed poll never unmounts an open commerce form (e2e `journey-offline`).
 
 **2026-12-26, saving one sitter fact no longer wipes the other three.** « Infos à partager » PATCHed all four fields, blank when its read had failed or a keystroke beat it. `ShareInfoEditor` now reads `HOUSEHOLD_KEY`, keeps only the typed fields and sends those alone; a failed read shows `LoadError`, a refused save says so. « Année scolaire » shows no form until its read has answered, since its save replaces the breaks too (e2e `journey-settings`).
 

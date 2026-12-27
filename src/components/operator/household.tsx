@@ -193,10 +193,12 @@ function HouseholdPets() {
   const confirm = useConfirm()
   const write = useWrite()
   const p = t.cercle.pet
-  const { data } = useQuery({
+  const cercleQ = useQuery({
     queryKey: CERCLE_KEY,
     queryFn: () => api<{ members: { id: string }[]; links: ContactLink[]; pets: Pet[] }>('cercle'),
   })
+  const { data } = cercleQ
+  const wait = loadStateOf(cercleQ, { shape: 'row', count: 1 })
   const owners = useMemo(() => petOwners(data?.links ?? []), [data])
   const memberKeys = useMemo(() => new Set((data?.members ?? []).map((m) => personKey('member', m.id))), [data])
   const mine = useMemo(
@@ -212,7 +214,9 @@ function HouseholdPets() {
   return (
     <div className="operator__pets">
       <h3 className="operator__field-label">{p.householdTitle}</h3>
-      {mine.length === 0 ? (
+      {wait ? (
+        wait
+      ) : mine.length === 0 ? (
         <p className="operator__field-hint mono">{p.none}</p>
       ) : (
         <ul className="member-cards">

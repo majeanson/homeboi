@@ -1,7 +1,7 @@
-import { type Page, test as test2, type Request, test as test3, test as test4, test as test7, type WebSocketRoute, test as test8, test as test10 } from '@playwright/test'
+import { type Locator, type Page, test as test2, type Request, test as test3, test as test4, test as test7, type WebSocketRoute, test as test8, test as test10 } from '@playwright/test'
 import { test, expect, test as base } from './fixtures'
-import { mockApi, seedState, type Theme, BOARD } from './mocks'
-import { settled } from './measure'
+import { mockApi, seedState, type Theme, BOARD, CERCLE } from './mocks'
+import { boxOf, settled } from './measure'
 
 // JOURNEY — OFFLINE, ERRORS & RECOVERY (review #43; was error-paths.spec.ts + offline-boot.spec.ts + offline-outbox.spec.ts + recovery.spec.ts + degraded-states.spec.ts + gap-states.spec.ts + data-staleness.spec.ts + realtime.spec.ts + midsession.spec.ts + pull-to-refresh.spec.ts).
 //
@@ -232,6 +232,164 @@ test.describe('error-paths', () => {
       await expect(page.locator('.loading')).toHaveCount(0)
     })
   }
+})
+
+// ───────────── The same promise for a LIST inside a section (2026-12-27) ─────────────
+// Les carnets, Les commerces and « Animaux de la maisonnée » flattened their read to
+// `data?.x ?? []`, so one still loading or already failed read « you have nothing here ».
+// Every locator is scoped to the section: the page around it may read the same endpoint.
+test.describe('a section list says when it did not load', () => {
+  test.beforeEach(async ({ app }) => app.boot())
+
+  type Answer = 'hold' | number | object
+  const carnet = (id: string, name: string) => ({ id, name, parentId: null, kind: 'home', mediaKey: null, color: '#88a36f', facts: null, installedAt: null, lifespanMonths: null, linkId: null, notes: null, sort: 0 })
+  const shop = (id: string, name: string) => ({ id, name, category: null, phone: '514-555-0100', email: null, address: null, website: null, notes: null, photoKey: null, colour: null })
+  const SHOPS = { businesses: [shop('b1', 'Plomberie Roy'), shop('b2', 'Clinique du Parc')] }
+
+  const LISTS = [
+    { api: 'carnets', route: '/maison?section=carnets', section: '.cercle-carnets', rows: { carnets: [carnet('ca1', 'Notre maison')], soon: [] }, none: { carnets: [], soon: [] }, row: 'Notre maison', empty: 'Aucun carnet pour l’instant', stays: [] },
+    { api: 'businesses', route: '/maison?section=business', section: '.cercle-business', rows: SHOPS, none: { businesses: [] }, row: 'Plomberie Roy', empty: 'Aucun commerce encore', stays: [] },
+    {
+      api: 'cercle',
+      route: '/settings?tab=maison&focus=members',
+      section: '.operator__pets',
+      rows: { ...CERCLE, pets: [{ id: 'pet1', name: 'Rex', species: 'chien', colour: null, photoKey: null }] },
+      none: CERCLE,
+      row: 'Rex',
+      empty: 'Aucun animal.',
+      stays: ['h3', '.operator__pets-add'],
+    },
+  ]
+
+  /** Answer GET /api/<path> (a number is a failing status); `set` changes the next GET. */
+  async function stubGet(page: Page, path: string, first: Answer) {
+    const state = { answer: first, failures: 0 }
+    await page.route(
+      (url) => url.pathname === `/api/${path}` && !url.search,
+      (route) => {
+        if (route.request().method() !== 'GET') return route.fallback()
+        if (state.answer === 'hold') return // never answered: the read stays in flight
+        if (typeof state.answer !== 'number') return route.fulfill({ json: state.answer })
+        state.failures++
+        return route.fulfill({ status: state.answer, json: { error: 'panne' } })
+      },
+    )
+    return state
+  }
+
+  for (const l of LISTS) {
+    const staysPut = async (list: Locator) => {
+      for (const s of l.stays) await expect(list.locator(s)).toBeVisible()
+    }
+
+    for (const width of [320, 820]) {
+      test(`${l.api} at ${width}px: a failed cold read offers « Réessayer », never the empty text, and the retry brings the rows`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 860 })
+        const read = await stubGet(page, l.api, 500)
+        await page.goto(l.route)
+        const list = page.locator(l.section)
+        const retry = list.getByRole('button', { name: 'Réessayer' })
+        await expect(retry).toBeVisible({ timeout: 20_000 })
+        await expect(list.getByText(l.empty)).toHaveCount(0)
+        await expect(list.locator('.skeleton')).toHaveCount(0)
+        await staysPut(list)
+        const box = await boxOf(list.locator('.load-error'))
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width).toBeLessThanOrEqual(width)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+
+        read.answer = l.rows
+        await retry.click()
+        // .first(): the « Joindre » rail under the commerces repeats a vendor's name.
+        await expect(list.getByText(l.row, { exact: true }).first()).toBeVisible()
+        await expect(retry).toHaveCount(0)
+      })
+    }
+
+    test(`${l.api}: a read in flight shows the rows’ shape, an empty answer shows the empty text`, async ({ page }) => {
+      const read = await stubGet(page, l.api, 'hold')
+      await page.goto(l.route)
+      const list = page.locator(l.section)
+      await expect(list.locator('.skeleton')).toBeVisible({ timeout: 15_000 })
+      expect((await boxOf(list.locator('.skeleton'))).width, 'the skeleton fills the list').toBeGreaterThan(200)
+      await expect(list.getByText(l.empty)).toHaveCount(0)
+      await staysPut(list)
+
+      read.answer = l.none
+      await page.reload()
+      await expect(list.getByText(l.empty)).toBeVisible({ timeout: 15_000 })
+      await expect(list.locator('.skeleton')).toHaveCount(0)
+      await expect(list.getByRole('button', { name: 'Réessayer' })).toHaveCount(0)
+    })
+  }
+
+  test('businesses: a search hit still opens its peek when the rows only arrive on the retry', async ({ page }) => {
+    const read = await stubGet(page, 'businesses', 500)
+    await page.goto('/maison?section=business&item=b2')
+    const list = page.locator('.cercle-business')
+    const retry = list.getByRole('button', { name: 'Réessayer' })
+    await expect(retry).toBeVisible({ timeout: 20_000 })
+    read.answer = SHOPS
+    await retry.click()
+    await expect(page.locator('.detail-sheet__title')).toHaveText('Clinique du Parc')
+    await expect(list.locator('.cercle-row.is-focus')).toContainText('Clinique du Parc')
+  })
+
+  // A 500 is asked three times before it counts as failed; a 401 once.
+  for (const { status, asks } of [{ status: 500, asks: 3 }, { status: 401, asks: 1 }]) {
+    test(`businesses: a poll answered ${status} leaves the open edit form and its typing alone`, async ({ page }) => {
+      await page.clock.install()
+      const read = await stubGet(page, 'businesses', SHOPS)
+      await page.goto('/maison?section=business')
+      await page.locator('.cercle-business .cercle-row__open', { hasText: 'Plomberie Roy' }).click()
+      await page.locator('.detail-sheet').getByRole('button', { name: 'Modifier' }).click()
+      const name = page.getByRole('dialog', { name: 'Modifier le commerce' }).locator('input.input').first()
+      await name.fill('Plomberie Roy et filles')
+
+      read.answer = status
+      await expect
+        .poll(async () => {
+          await page.clock.fastForward(60_000)
+          return read.failures
+        }, { timeout: 20_000 })
+        .toBeGreaterThanOrEqual(asks)
+      if (status === 401) await expect(page.locator('.pairprompt')).toHaveCount(1)
+      else {
+        // The rows already on screen stay, with no retry line in their place.
+        await expect(page.locator('.cercle-business .cercle-row')).toHaveCount(2)
+        await expect(page.locator('.load-error')).toHaveCount(0)
+      }
+      await expect(name).toHaveValue('Plomberie Roy et filles')
+    })
+  }
+
+  for (const l of LISTS.slice(0, 2)) {
+    test(`${l.api}: a signed-out device meets one pairing prompt, not a retry`, async ({ page }) => {
+      await stubGet(page, l.api, 401)
+      await page.goto(l.route)
+      await expect(page.locator('.pairprompt')).toHaveCount(1, { timeout: 15_000 })
+      await expect(page.locator('.load-error')).toHaveCount(0)
+      await expect(page.getByText(l.empty)).toHaveCount(0)
+    })
+  }
+
+  test('carnets: a failed archive read leaves the main list alone', async ({ page }) => {
+    await stubGet(page, 'carnets', LISTS[0]!.rows)
+    let asked = 0
+    await page.route(
+      (url) => url.pathname === '/api/carnets' && url.searchParams.get('archived') === '1',
+      (route) => {
+        asked++
+        return route.fulfill({ status: 500, json: { error: 'panne' } })
+      },
+    )
+    await page.goto('/maison?section=carnets')
+    const list = page.locator('.cercle-carnets')
+    await expect(list.getByText('Notre maison', { exact: true })).toBeVisible({ timeout: 15_000 })
+    await expect.poll(() => asked, { timeout: 15_000 }).toBeGreaterThanOrEqual(3)
+    await expect(list.getByText('Notre maison', { exact: true })).toBeVisible()
+    await expect(page.locator('.load-error')).toHaveCount(0)
+  })
 })
 
 // ── folded from offline-boot.spec.ts ──────────────────────────────────────────────

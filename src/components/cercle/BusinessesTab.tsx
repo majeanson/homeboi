@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useT, useLang } from '../../i18n'
-import { api } from '../../lib/api'
+import { api, isUnauthorized } from '../../lib/api'
 import { live } from '../../lib/query'
 import { useWrite } from '../../lib/write'
 import { useDeferredRemoval } from '../../lib/useDeferredRemoval'
@@ -19,6 +19,7 @@ import { useEntityDetail } from '../detail/DetailProvider'
 import { buildBusiness } from '../detail/adapters'
 import { Icon, InlineIcon } from '../Icon'
 import { EmptyState } from '../EmptyState'
+import { PairPrompt, loadStateOf } from '../Fallback'
 import { Modal } from '../Modal'
 import { BusinessForm } from './BusinessForm'
 import { JoindreRail } from './JoindreRail'
@@ -59,8 +60,12 @@ export function BusinessesTab({
   // Upcoming events → the « Prochain rendez-vous » glance on a vendor's peek.
   const eventsQ = useQuery({ queryKey: EVENTS_KEY, queryFn: () => api<{ events: EventInit[] }>('events'), ...live })
 
-  const { data } = useQuery({ queryKey: BUSINESSES_KEY, queryFn: () => api<{ businesses: Business[] }>('businesses'), ...live })
-  const all = data?.businesses ?? []
+  const businessesQ = useQuery({ queryKey: BUSINESSES_KEY, queryFn: () => api<{ businesses: Business[] }>('businesses'), ...live })
+  const all = businessesQ.data?.businesses ?? []
+  // Shown in the list's place, never as an early return: a poll that fails must not
+  // unmount the edit and rendez-vous modals below, with what was typed in them.
+  const unauth = isUnauthorized(businessesQ.error)
+  const wait = unauth ? <PairPrompt /> : loadStateOf(businessesQ, { shape: 'row', count: 3 })
   const removal = useDeferredRemoval(BUSINESSES_KEY)
   const shown = removal.visible(all)
 
@@ -112,7 +117,9 @@ export function BusinessesTab({
   // bubble TWICE. One anchor, on the pill that names the section.
   return (
     <section className="cercle-group cercle-business">
-      {shown.length === 0 ? (
+      {wait ? (
+        wait
+      ) : shown.length === 0 ? (
         <EmptyState
           guide={{ card: 'cercle', point: 7 }}
           action={{ to: '/maison?section=business&plus=business', label: bz.add, icon: 'plus-bold' }}
@@ -171,7 +178,7 @@ export function BusinessesTab({
 
       {/* « Joindre » (A-6) — the quick-dial rail at the foot of the Business tab,
           scoped to vendors. Mobile only, self-hides under 2 eligible + for a guest. */}
-      <JoindreRail people={[]} businesses={shown} />
+      {!unauth && <JoindreRail people={[]} businesses={shown} />}
 
       <Modal open={!!editing} onClose={() => setEditing(null)} title={bz.edit}>
         {editing && <BusinessForm value={editing} onSaved={() => setEditing(null)} onCancel={() => setEditing(null)} />}

@@ -194,7 +194,8 @@
   gap: 0.6rem;
   align-items: flex-start;
 }
-.operator__pets .member-cards {
+.operator__pets .member-cards,
+.operator__pets .skeleton {
   width: 100%;
 }
 /* "Ajouter…" in a settings section opens the shared ＋ sheet now (not an inline

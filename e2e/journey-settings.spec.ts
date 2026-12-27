@@ -1084,7 +1084,8 @@ test.describe('settings lists say when they did not load', () => {
     test(`${l.path}: a read in flight shows the rows’ shape, an empty answer shows the empty line`, async ({ page }) => {
       const api = await stubGet(page, l.path, 'hold')
       const card = await open(page)
-      await expect(card.locator('.skeleton')).toBeVisible()
+      // .first(): the members card also holds the pets list, which waits on its own read.
+      await expect(card.locator('.skeleton').first()).toBeVisible()
       await expect(card.getByText(l.empty)).toHaveCount(0)
       if (l.stays) await expect(card.locator(l.stays)).toBeVisible()
       api.set(l.none)

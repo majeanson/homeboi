@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useT } from '../../i18n'
-import { api } from '../../lib/api'
+import { api, isUnauthorized } from '../../lib/api'
 import { useWrite, writeFailed } from '../../lib/write'
 import { isGuest } from '../../lib/device'
 import { imgUrl } from '../../lib/image'
@@ -11,6 +11,7 @@ import { CARNETS_KEY, BOARD_KEY } from '../../lib/queryKeys'
 import { Icon } from '../Icon'
 import { Disclosure } from '../Disclosure'
 import { EmptyState } from '../EmptyState'
+import { PairPrompt, loadStateOf } from '../Fallback'
 import { Img } from '../Img'
 
 const ARCHIVED_CARNETS_KEY = [...CARNETS_KEY, 'archived']
@@ -29,7 +30,8 @@ export function CarnetsTab() {
 
   const write = useWrite()
   const ro = isGuest()
-  const { data } = useCarnets()
+  const carnetsQ = useCarnets()
+  const { data } = carnetsQ
   const tops = (data?.carnets ?? []).filter((x) => !x.parentId)
   const soonIds = new Set((data?.soon ?? []).map((s) => s.carnetId))
 
@@ -54,13 +56,20 @@ export function CarnetsTab() {
   const childrenOf = (id: string) => (data?.carnets ?? []).filter((x) => x.parentId === id)
   const needsLook = (x: Carnet) => soonIds.has(x.id) || childrenOf(x.id).some((ch) => soonIds.has(ch.id))
 
+  if (isUnauthorized(carnetsQ.error)) return <PairPrompt />
+  // Only the main list waits: the archive below is a secondary read, and a failed one
+  // simply does not show.
+  const wait = loadStateOf(carnetsQ, { shape: 'row', count: 3 })
+
   // Same as the Business tab beside it: the lit section pill already says « Carnets »,
   // the empty state already says what a carnet is for, and the pill row already owns
   // the 'carnets' help anchor — this heading was a second one, which made an armed
   // « ? » paint the bubble twice.
   return (
     <section className="cercle-group cercle-carnets">
-      {tops.length === 0 ? (
+      {wait ? (
+        wait
+      ) : tops.length === 0 ? (
         <EmptyState
           guide={{ card: 'carnets' }}
           action={{ to: '/maison?section=carnets&plus=carnet', label: c.add, icon: 'plus-bold' }}
