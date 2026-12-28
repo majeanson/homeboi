@@ -1388,6 +1388,203 @@ test.describe('settings lists say when they did not load', () => {
     expect(tags.saved(JSON.parse(req.postData() || '{}'))).toEqual(tags.mine)
   })
 
+  // ── the history, the ghost list, the photos, the diary and « Qui a fait quoi » (2026-12-27) ──
+  /** stubGet for one `?view=` of an endpoint: the bare path answers another shape. */
+  async function stubView(page: Page, path: string, view: string | null, first: Answer) {
+    const state = { answer: first, asked: 0 }
+    await page.route(
+      (url) => url.pathname === `/api/${path}` && url.searchParams.get('view') === view,
+      (route) => {
+        if (route.request().method() !== 'GET') return route.fallback()
+        state.asked++
+        if (state.answer === 'hold') return
+        return state.answer === 'fail' ? route.fulfill({ status: 500, json: { error: 'panne' } }) : route.fulfill({ json: state.answer })
+      },
+    )
+    return state
+  }
+  const HISTORY = { items: ['Beurre', 'Bananes'].map((text) => ({ key: text.toLowerCase(), text, count: 3, lastAt: BASE })) }
+  const ghost = (label: string, cadenceDays: number) => ({ key: label.toLowerCase(), label, cadenceDays, source: 'manual', muted: false, standing: false, count: 3, lastAt: BASE })
+  const LEDGER = { since: 0, ledger: [{ date: BASE - 86_400, choreId: 'c1', choreTitle: 'Vider le lave-vaisselle', choreColor: null, helpers: [{ memberId: 'm1', name: 'Maman', role: 'adult', avatarKind: null, avatarRef: null, colour: null }] }] }
+  // Off the real clock: the diary keeps the last twelve months only, and BASE is older.
+  const CARE = { entries: [{ id: 'cl1', carnetId: 'x1', at: Math.floor(Date.now() / 1000) - 3600, kind: 'service', title: 'Ramonage', note: null, costCents: null, businessId: null, mediaKeys: [] }] }
+
+  const SECTIONS: { name: string; path: string; view: string | null; url: string; card: string; rows: object; none: object; row: (c: Locator) => Locator; empty: string; stays: string | null }[] = [
+    { name: 'history', path: 'list', view: 'history', url: '/settings?tab=liste&focus=history', card: '#op-history', rows: HISTORY, none: { items: [] }, row: (c) => c.getByText('Bananes', { exact: true }), empty: 'Rien encore : l’historique', stays: null },
+    { name: 'ghost', path: 'ghost', view: 'manage', url: '/settings?tab=liste&focus=ghost', card: '#op-ghost', rows: { items: [ghost('Café', 14)], candidates: [] }, none: { items: [], candidates: [] }, row: (c) => c.getByText('Café', { exact: true }), empty: 'Rien encore. Ajoute un item à suivre.', stays: 'form.operator__inline-form' },
+    { name: 'photos', path: 'photos', view: null, url: '/settings?tab=settings&focus=photos', card: '#op-photos', rows: { photos: [{ id: 'p1', key: 'k1', saved_at: null }] }, none: { photos: [] }, row: (c) => c.locator('.photo-grid__item'), empty: 'Aucune photo pour le moment.', stays: 'label.btn' },
+    { name: 'chore ledger', path: 'chores-ledger', view: null, url: '/board?view=taches&par=qui', card: '.tasks-view .operator__section', rows: LEDGER, none: { since: 0, ledger: [] }, row: (c) => c.getByText('Vider le lave-vaisselle'), empty: 'Rien de noté pour l’instant.', stays: null },
+  ]
+
+  for (const s of SECTIONS) {
+    const open = async (page: Page) => {
+      await page.goto(s.url)
+      const card = page.locator(s.card)
+      await expect(card.getByRole('heading', { level: 2 })).toBeVisible({ timeout: 15_000 })
+      return card
+    }
+
+    for (const width of [320, 390, 820]) {
+      test(`${s.name} at ${width}px: a failed read offers « Réessayer », never the empty line, and the retry brings the rows`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 })
+        const read = await stubView(page, s.path, s.view, 'fail')
+        const card = await open(page)
+        const retry = card.getByRole('button', { name: 'Réessayer' })
+        await expect(retry).toBeVisible({ timeout: 20_000 })
+        await expect(card.getByText(s.empty)).toHaveCount(0)
+        if (s.stays) await expect(card.locator(s.stays)).toBeVisible()
+        const box = await boxOf(card.locator('.load-error'))
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width).toBeLessThanOrEqual(width)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+        read.answer = s.rows
+        await retry.click()
+        await expect(s.row(card)).toBeVisible()
+        await expect(retry).toHaveCount(0)
+      })
+    }
+
+    test(`${s.name}: a read in flight shows a skeleton that fits, an empty answer shows the empty line`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 900 })
+      const read = await stubView(page, s.path, s.view, 'hold')
+      const card = await open(page)
+      await expect(card.locator('.skeleton')).toBeVisible()
+      const block = await boxOf(card.locator('.skeleton__block').first())
+      expect(block.x + block.width).toBeLessThanOrEqual(320)
+      await expect(card.getByText(s.empty)).toHaveCount(0)
+      if (s.stays) await expect(card.locator(s.stays)).toBeVisible()
+      read.answer = s.none
+      await page.reload()
+      await expect(card.getByText(s.empty)).toBeVisible({ timeout: 15_000 })
+      await expect(card.locator('.skeleton')).toHaveCount(0)
+      await expect(card.getByRole('button', { name: 'Réessayer' })).toHaveCount(0)
+    })
+  }
+
+  test('history: a removed row stays gone through the undo window, « Annuler » brings it back, a failed reload keeps the rest', async ({ page }) => {
+    const read = await stubView(page, 'list', 'history', HISTORY)
+    await page.goto('/settings?tab=liste&focus=history')
+    const card = page.locator('#op-history')
+    const row = (name: string) => card.locator('.ghost-admin__row', { hasText: name })
+    await row('Bananes').getByRole('button', { name: 'Retirer' }).click()
+    await expect(row('Bananes')).toHaveCount(0)
+    // A rename refetches while the delete is still held: the server still has the row.
+    const before = read.asked
+    await row('Beurre').getByRole('button', { name: 'Renommer' }).click()
+    await card.locator('form.edit-field input').fill('Beurre salé')
+    await card.locator('form.edit-field').getByRole('button', { name: 'Enregistrer' }).click()
+    await expect.poll(() => read.asked).toBeGreaterThan(before)
+    await expect(row('Beurre')).toBeVisible()
+    await expect(row('Bananes')).toHaveCount(0)
+    await page.locator('.undo-toast').getByRole('button', { name: 'Annuler' }).click()
+    await expect(row('Bananes')).toBeVisible()
+
+    // Removed for good this time, and every reload after it fails.
+    await row('Bananes').getByRole('button', { name: 'Retirer' }).click()
+    read.answer = 'fail'
+    const failedFrom = read.asked
+    await Promise.all([
+      page.waitForRequest(isApi('DELETE', 'list'), { timeout: 20_000 }),
+      page.evaluate(() => window.dispatchEvent(new Event('pagehide'))),
+    ])
+    await expect.poll(() => read.asked, { timeout: 15_000 }).toBeGreaterThanOrEqual(failedFrom + 3)
+    await expect(row('Beurre')).toBeVisible()
+    await expect(row('Bananes')).toHaveCount(0)
+    await expect(card.getByRole('button', { name: 'Réessayer' })).toHaveCount(0)
+  })
+
+  test('ghost: a failed reload after an edit keeps the rows, and a fresher cadence reaches its field', async ({ page }) => {
+    const read = await stubView(page, 'ghost', 'manage', { items: [ghost('Café', 14)], candidates: [] })
+    await page.goto('/settings?tab=liste&focus=ghost')
+    const card = page.locator('#op-ghost')
+    const add = async (name: string) => {
+      await card.locator('form.operator__inline-form input').first().fill(name)
+      await card.locator('form.operator__inline-form button[type="submit"]').click()
+    }
+    const days = card.locator('.ghost-admin__row', { hasText: 'Café' }).locator('input[type="number"]')
+    await expect(days).toHaveValue('14', { timeout: 15_000 })
+    read.answer = { items: [ghost('Café', 9)], candidates: [] }
+    await add('Savon')
+    await expect(days).toHaveValue('9')
+    read.answer = 'fail'
+    const from = read.asked
+    await add('Thé')
+    await expect.poll(() => read.asked, { timeout: 15_000 }).toBeGreaterThanOrEqual(from + 3)
+    await expect(days).toBeVisible()
+    await expect(card.getByRole('button', { name: 'Réessayer' })).toHaveCount(0)
+  })
+
+  // The diary reads four sources: one line says something is missing, whichever it is.
+  const DIARY = ['care-log', 'chores-ledger', 'drawings', 'trips'] as const
+  const DIARY_EMPTY = 'L’année s’écrira ici'
+  const openDiary = async (page: Page) => {
+    await page.goto('/settings?tab=maison&focus=houseDiary')
+    const card = page.locator('#op-houseDiary')
+    await expect(card.getByRole('heading', { level: 2 })).toBeVisible({ timeout: 15_000 })
+    return card
+  }
+
+  for (const width of [320, 390, 820]) {
+    test(`diary at ${width}px: two failed sources share one retry, and the others keep their rows`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      const care = await stubView(page, 'care-log', null, 'fail')
+      const trips = await stubView(page, 'trips', null, 'fail')
+      const ledger = await stubView(page, 'chores-ledger', null, LEDGER)
+      const card = await openDiary(page)
+      const retry = card.getByRole('button', { name: 'Réessayer' })
+      await expect(retry).toHaveCount(1, { timeout: 20_000 })
+      await expect(card.getByText('Vider le lave-vaisselle')).toBeVisible()
+      await expect(card.getByText(DIARY_EMPTY)).toHaveCount(0)
+      const box = await boxOf(card.locator('.load-error'))
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+      // Wait for the slower failure too, so the one tap asks for both.
+      await expect.poll(() => care.asked, { timeout: 15_000 }).toBeGreaterThanOrEqual(3)
+      const [tripsAsked, ledgerAsked] = [trips.asked, ledger.asked]
+      care.answer = CARE
+      trips.answer = { trips: [] }
+      await expect(async () => {
+        if (await retry.isVisible()) await retry.click()
+        await expect(card.getByText('Ramonage')).toBeVisible({ timeout: 1_000 })
+      }).toPass({ timeout: 15_000 })
+      await expect(retry).toHaveCount(0)
+      expect(trips.asked).toBeGreaterThan(tripsAsked)
+      expect(ledger.asked, 'what loaded is not asked again').toBe(ledgerAsked)
+    })
+  }
+
+  test('diary: nothing loaded offers the retry, not the empty line; four empty answers show it', async ({ page }) => {
+    const reads = []
+    for (const path of DIARY) reads.push(await stubView(page, path, null, 'fail'))
+    const card = await openDiary(page)
+    await expect(card.getByRole('button', { name: 'Réessayer' })).toHaveCount(1, { timeout: 20_000 })
+    await expect(card.getByText(DIARY_EMPTY)).toHaveCount(0)
+    for (const r of reads) r.answer = { entries: [], ledger: [], drawings: [], trips: [] }
+    await page.reload()
+    await expect(card.getByText(DIARY_EMPTY)).toBeVisible({ timeout: 15_000 })
+    await expect(card.getByRole('button', { name: 'Réessayer' })).toHaveCount(0)
+  })
+
+  test('diary: a failed carnets or members read hides nothing', async ({ page }) => {
+    await stubView(page, 'care-log', null, CARE)
+    const carnets = await stubView(page, 'carnets', null, 'fail')
+    const members = await stubView(page, 'members', null, 'fail')
+    const card = await openDiary(page)
+    await expect.poll(() => Math.min(carnets.asked, members.asked), { timeout: 15_000 }).toBeGreaterThanOrEqual(3)
+    await expect(card.getByText('Ramonage')).toBeVisible()
+    await expect(card.locator('.load-error, .skeleton')).toHaveCount(0)
+  })
+
+  test10('diary: a kiosk, which never asks for the trips, still reaches the empty line', async ({ page, app }) => {
+    await page.addInitScript(() => localStorage.setItem('babillard-device-token', 'e2e-token'))
+    await app.boot({ api: { signedIn: false, overrides: { drawings: { drawings: [] } } }, state: { surface: 'kiosk' } })
+    await page.goto('/settings?tab=maison&focus=houseDiary')
+    const card = page.locator('#op-houseDiary')
+    await expect(card.getByText(DIARY_EMPTY)).toBeVisible({ timeout: 15_000 })
+    await expect(card.locator('.load-error, .skeleton')).toHaveCount(0)
+  })
+
   // The two viewers whose reads are DISABLED: a disabled query reads as loading for ever, so
   // the sections it feeds must not be there at all.
   for (const [who, key] of [['a paired kiosk', 'babillard-device-token'], ['a guest', 'babillard-guest-token']] as const) {

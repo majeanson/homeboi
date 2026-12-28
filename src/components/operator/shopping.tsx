@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useLang, useT } from '../../i18n'
 import { useOperatorT } from '../../i18n.operator'
 import { type HelpMode } from '../../lib/helpMode'
@@ -7,7 +7,7 @@ import { OperatorSection } from './OperatorSection'
 import { api, isStatus } from '../../lib/api'
 import { useWrite, writeFailed } from '../../lib/write'
 import { useConfirm } from '../../lib/confirm'
-import { useUndoToast } from '../../lib/toast'
+import { useDeferredRemoval } from '../../lib/useDeferredRemoval'
 import { BOARD_KEY, FLYERS_KEY, GHOSTS_KEY, HISTORY_KEY, HOUSEHOLD_KEY } from '../../lib/queryKeys'
 import { refreshEndedDeals, type ListItem } from '../../lib/picks'
 import { useNotice } from '../../lib/toast'
@@ -18,6 +18,7 @@ import { Icon, InlineIcon } from '../Icon'
 import { EditField } from '../EditField'
 import { Chip, ChipGroup } from '../Chip'
 import { EmptyState } from '../EmptyState'
+import { loadStateOf } from '../Fallback'
 import { StatusMessage } from '../StatusMessage'
 import { Cluster } from '../Layout'
 import { flippBookmarklet } from '../../lib/flippList'
@@ -319,37 +320,35 @@ interface HistRow {
   lastAt: number
 }
 
+// Sub-keys: quickItems keeps other shapes under the bare HISTORY_KEY and GHOSTS_KEY, and
+// invalidating either one still refreshes these by prefix.
+const HISTORY_MANAGE_KEY = [...HISTORY_KEY, 'manage']
+const GHOSTS_MANAGE_KEY = [...GHOSTS_KEY, 'manage']
+
 export function HistorySection({ help }: { help?: HelpMode }) {
   const o18n = useOperatorT()
   const t = useT()
-  const qc = useQueryClient()
   const write = useWrite()
-  const undo = useUndoToast()
-  const [items, setItems] = useState<HistRow[] | null>(null)
+  const historyQ = useQuery({
+    queryKey: HISTORY_MANAGE_KEY,
+    queryFn: () => api<{ items: HistRow[] }>('list?view=history'),
+  })
+  const removal = useDeferredRemoval(HISTORY_KEY)
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const [busy, setBusy] = useState<Set<string>>(new Set())
   // Read-only guest: history reads as plain rows — no rename / remove.
   const ro = isGuest()
 
-  const load = useCallback(async () => {
-    const r = await api<{ items: HistRow[] }>('list?view=history').catch(() => ({ items: [] as HistRow[] }))
-    // Only genuinely bought-and-cleared entries (the purchase_log side, count > 0)
-    // are tidied here — a count-0 row is just a line still on the open list, which
-    // the list itself owns and quick-add already hides.
-    setItems(r.items.filter((i) => i.count > 0))
-  }, [])
-  useEffect(() => {
-    load()
-  }, [load])
+  // Only genuinely bought-and-cleared entries (the purchase_log side, count > 0)
+  // are tidied here — a count-0 row is just a line still on the open list, which
+  // the list itself owns and quick-add already hides.
+  const items = (historyQ.data?.items ?? []).filter((i) => i.count > 0 && !removal.isPending(i.key))
+  const wait = loadStateOf(historyQ, { shape: 'row', count: 3 })
 
   // After a change, refresh this list AND the Liste page's quick-add caches so the
   // suggestion panel reflects the cleanup without a reload.
-  function refresh() {
-    load()
-    qc.invalidateQueries({ queryKey: HISTORY_KEY })
-    qc.invalidateQueries({ queryKey: GHOSTS_KEY })
-  }
+  const affectedKeys = [HISTORY_KEY, GHOSTS_KEY]
   const mark = (key: string, on: boolean) =>
     setBusy((b) => {
       const n = new Set(b)
@@ -360,36 +359,25 @@ export function HistorySection({ help }: { help?: HelpMode }) {
 
   // Removing a folded purchase-history entry is DEFERRED behind the undo toast, like
   // every other destructive tap in the app — a mis-tap costs nothing and never
-  // round-trips. Hide the row now (local `items`, not a live-polled cache), hold the
-  // DELETE, and a tap of Annuler leaves it (onUndo reloads it back from the server,
-  // where it still lives until commit).
+  // round-trips. No .catch: the hook reads the rejection to show the row again.
   function remove(it: HistRow) {
-    setItems((prev) => (prev ? prev.filter((r) => r.key !== it.key) : prev))
-    undo({
-      message: t.undo.cleared(it.text),
-      onUndo: () => void load(),
-      onCommit: async () => {
-        // HISTORY_KEY: QuickAddPage's suggestions read the purchase history —
-        // this section's own list is local state, but that cache isn't.
-        await write('list', { method: 'DELETE', body: { historyKey: it.key }, affectedKeys: [HISTORY_KEY] }).catch(writeFailed)
-        refresh()
-      },
-    })
+    removal.remove([it.key], t.undo.cleared(it.text), () =>
+      write('list', { method: 'DELETE', body: { historyKey: it.key }, affectedKeys }),
+    )
   }
   async function rename(it: HistRow) {
     const text = draft.trim()
     setEditing(null)
     if (!text || text === it.text) return
     mark(it.key, true)
-    await write('list', { method: 'PATCH', body: { historyKey: it.key, renameTo: text }, affectedKeys: [HISTORY_KEY] }).catch(writeFailed)
-    refresh()
+    await write('list', { method: 'PATCH', body: { historyKey: it.key, renameTo: text }, affectedKeys }).catch(writeFailed)
     mark(it.key, false)
   }
 
   return (
     <OperatorSection title={o18n.history} help={help} helpKey="history">
-      {items === null ? (
-        <EmptyState>{t.shop.searching}</EmptyState>
+      {wait ? (
+        wait
       ) : items.length === 0 ? (
         <EmptyState>{o18n.historyEmpty}</EmptyState>
       ) : (
@@ -454,36 +442,28 @@ export function GhostSection({ help }: { help?: HelpMode }) {
   const t = useT()
   const write = useWrite()
   const confirm = useConfirm()
-  const [items, setItems] = useState<GhostManageItem[]>([])
-  const [candidates, setCandidates] = useState<GhostCandidate[]>([])
+  const ghostsQ = useQuery({ queryKey: GHOSTS_MANAGE_KEY, queryFn: fetchGhostManage })
+  const items = ghostsQ.data?.items ?? []
+  const candidates = ghostsQ.data?.candidates ?? []
+  const wait = loadStateOf(ghostsQ, { shape: 'row', count: 3 })
   const [label, setLabel] = useState('')
   const [days, setDays] = useState('7')
   // Read-only guest: hide the track-candidate chips + the add-staple form. The
   // GhostRow controls are gated inside that component.
   const ro = isGuest()
 
-  const load = useCallback(async () => {
-    const r = await fetchGhostManage().catch(() => ({ items: [], candidates: [] }))
-    setItems(r.items)
-    setCandidates(r.candidates)
-  }, [])
-  useEffect(() => {
-    load()
-  }, [load])
-
   // The conscious step: one tap turns a frequent buy into a tracked item, with
   // its learned cadence as the starting point.
   // All four ghost mutations go through useWrite (not the raw api() wrappers) so a
   // retune/track/remove/add made offline queues + replays instead of being lost —
   // matching the sibling list writes here and QuickAddPage's ghost-mute (D4, Wave O).
-  // affectedKeys refreshes the Liste quick-add panel; load() refreshes this view.
+  // affectedKeys refreshes the Liste quick-add panel and, by prefix, this view.
   async function track(c: GhostCandidate) {
     await write('ghost', {
       method: 'PATCH',
       body: { key: c.key, label: c.label, cadenceDays: c.cadenceDays },
       affectedKeys: [GHOSTS_KEY],
     }).catch(writeFailed)
-    load()
   }
 
   async function save(
@@ -502,13 +482,11 @@ export function GhostSection({ help }: { help?: HelpMode }) {
       },
       affectedKeys: [GHOSTS_KEY],
     }).catch(writeFailed)
-    load()
   }
   async function remove(item: GhostManageItem) {
     // Removing a tracked staple is permanent (no undo here) — confirm first.
     if (!(await confirm({ message: o18n.ghostStopConfirm, tone: 'danger' }))) return
     await write('ghost', { method: 'DELETE', body: { key: item.key }, affectedKeys: [GHOSTS_KEY] }).catch(writeFailed)
-    load()
   }
   async function add(e: React.FormEvent) {
     e.preventDefault()
@@ -518,12 +496,13 @@ export function GhostSection({ help }: { help?: HelpMode }) {
     await write('ghost', { method: 'PATCH', body: { label: name, cadenceDays: n }, affectedKeys: [GHOSTS_KEY] }).catch(writeFailed)
     setLabel('')
     setDays('7')
-    load()
   }
 
   return (
     <OperatorSection title={o18n.ghost} help={help} helpKey="ghost">
-      {items.length === 0 ? (
+      {wait ? (
+        wait
+      ) : items.length === 0 ? (
         <EmptyState>{t.ghost.emptyManage}</EmptyState>
       ) : (
         <ul className="operator__list ghost-admin">
@@ -593,6 +572,13 @@ function GhostRow({
 }) {
   const t = useT()
   const [days, setDays] = useState(String(item.cadenceDays ?? ''))
+  // The first paint can be a cached frame: take the server's number when a fresher one lands,
+  // or the next blur would save the old one back over it.
+  const [seeded, setSeeded] = useState(item.cadenceDays)
+  if (seeded !== item.cadenceDays) {
+    setSeeded(item.cadenceDays)
+    setDays(String(item.cadenceDays ?? ''))
+  }
   const sourceLabel = item.source === 'staple' ? t.ghost.sourceStaple : t.ghost.sourceManual
   // Read-only guest: cadence reads as text, no mute/unmute, no remove.
   const ro = isGuest()

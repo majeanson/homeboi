@@ -8,6 +8,7 @@ import { api } from '../../lib/api'
 import { needsOperator } from '../../lib/device'
 import { Avatar } from '../Avatar'
 import { EmptyState } from '../EmptyState'
+import { loadStateOf } from '../Fallback'
 import { Disclosure } from '../Disclosure'
 import { colourFor } from '../../lib/things'
 import { groupByMonth, ageAt } from '../../lib/year'
@@ -80,6 +81,7 @@ export function HouseDiarySection({ help }: { help?: HelpMode }) {
   // is finished. DST-safe: setHours pins the real local boundary.
   const todayStart = Math.floor(new Date(new Date().setHours(0, 0, 0, 0)).getTime() / 1000)
 
+  const asksTrips = !needsOperator()
   const care = useQuery({
     // Household-wide read (no ?carnet) — a distinct sub-key under CARE_LOG_KEY so
     // any care-log write still refreshes it via the prefix invalidation.
@@ -100,7 +102,7 @@ export function HouseDiarySection({ help }: { help?: HelpMode }) {
     // Trips are operator-scoped server-side; on a kiosk the diary simply shows no
     // trips — and does not ask (a known 403 is not a question). `retry: false` stays
     // for the day the answer is a surprise.
-    enabled: !needsOperator(),
+    enabled: asksTrips,
     retry: false,
     ...cold,
   })
@@ -188,7 +190,13 @@ export function HouseDiarySection({ help }: { help?: HelpMode }) {
   const dayLabel = (sec: number) =>
     new Date(sec * 1000).toLocaleDateString(loc, { weekday: 'short', day: 'numeric' })
 
-  const loading = care.isLoading || chores.isLoading || drawings.isLoading
+  // One wait and one retry for every source that gives rows, asking again only for what
+  // failed. Trips count only where they are asked for (a disabled query reads as loading for
+  // ever); carnets and members only decorate rows, so they never hold the diary up.
+  const missing = [care, chores, drawings, ...(asksTrips ? [trips] : [])].filter((q) => q.data === undefined)
+  const failed = missing.filter((q) => q.isError)
+  const retry = () => failed.forEach((q) => void q.refetch())
+  const wait = missing.length > 0 ? loadStateOf({ data: undefined, isError: failed.length > 0, refetch: retry }, { shape: 'row', count: 3 }) : null
 
   const monthRows = (rows: Entry[]) => (
     <ul className="ledger__rows">
@@ -225,9 +233,8 @@ export function HouseDiarySection({ help }: { help?: HelpMode }) {
 
   return (
     <OperatorSection title={o18n.diaryTitle} hint={o18n.diaryHint} help={help} helpKey="houseDiary">
-      {loading ? null : months.length === 0 ? (
-        <EmptyState tone="calm">{o18n.diaryEmpty}</EmptyState>
-      ) : (
+      {!wait && months.length === 0 && <EmptyState tone="calm">{o18n.diaryEmpty}</EmptyState>}
+      {months.length > 0 && (
         <div className="ledger">
           {months.map(([monthSec, rows], i) =>
             // The newest month reads openly; older months rest folded behind a calm
@@ -246,6 +253,7 @@ export function HouseDiarySection({ help }: { help?: HelpMode }) {
           )}
         </div>
       )}
+      {wait}
     </OperatorSection>
   )
 }

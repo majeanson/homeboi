@@ -15,6 +15,7 @@ import { usePhotos } from '../../lib/photoGallery'
 import { PHOTOS_KEY } from '../../lib/queryKeys'
 import { Icon } from '../Icon'
 import { EmptyState } from '../EmptyState'
+import { loadStateOf } from '../Fallback'
 import { Img } from '../Img'
 
 // Weekly recap: an on-demand, calm reflection (NFR-CALM/COST — a button, never a
@@ -59,10 +60,12 @@ export function PhotosSection({ help }: { help?: HelpMode }) {
   const o18n = useOperatorT()
   const t = useT()
   const qc = useQueryClient()
-  const { data, isPending } = usePhotos()
+  const photosQ = usePhotos()
   const removal = useDeferredRemoval(PHOTOS_KEY)
   // The rows still settling drop out here — see the note on `remove` below.
-  const photos = removal.visible(data?.photos ?? [])
+  const photos = removal.visible(photosQ.data?.photos ?? [])
+  // Rows, not cards: the card skeleton's 300px tiles are wider than this card on a small phone.
+  const wait = loadStateOf(photosQ, { shape: 'row', count: 2 })
   const write = useWrite()
   // Read-only guest: photos are viewable, but no delete-per-tile and no upload.
   const ro = isGuest()
@@ -112,9 +115,10 @@ export function PhotosSection({ help }: { help?: HelpMode }) {
   if (unavailable) return null
   return (
     <OperatorSection title={o18n.photos} help={help} helpKey="photos">
-      {photos.length === 0 ? (
-        // Guard the cold load: don't flash "no photos" before the query settles.
-        isPending ? null : <EmptyState>{o18n.noPhotos}</EmptyState>
+      {wait ? (
+        wait
+      ) : photos.length === 0 ? (
+        <EmptyState>{o18n.noPhotos}</EmptyState>
       ) : (
         <div className="photo-grid">
           {photos.map((p) => (

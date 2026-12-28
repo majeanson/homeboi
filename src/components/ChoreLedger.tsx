@@ -7,6 +7,7 @@ import { api } from '../lib/api'
 import { CHORES_LEDGER_KEY } from '../lib/queryKeys'
 import { Avatar } from './Avatar'
 import { EmptyState } from './EmptyState'
+import { loadStateOf } from './Fallback'
 import { colourFor } from '../lib/things'
 
 // "Qui a fait quoi cette semaine ?" — the calm, READ-ONLY chore fairness ledger.
@@ -37,11 +38,12 @@ export function ChoreLedger({ help }: { help?: HelpMode | undefined }) {
   const o18n = useOperatorT()
   const { lang } = useLang()
   const loc = lang === 'fr' ? 'fr-CA' : 'en-CA'
-  const { data, isLoading } = useQuery({
+  const ledgerQ = useQuery({
     queryKey: CHORES_LEDGER_KEY,
     queryFn: () => api<{ since: number; ledger: LedgerRow[] }>('chores-ledger'),
   })
-  const ledger = data?.ledger ?? []
+  const ledger = ledgerQ.data?.ledger ?? []
+  const wait = loadStateOf(ledgerQ, { shape: 'row', count: 3 })
 
   // Group rows under a day subheading, newest day first (the API already sorts
   // newest-first; rows of the same day are contiguous).
@@ -57,7 +59,9 @@ export function ChoreLedger({ help }: { help?: HelpMode | undefined }) {
 
   return (
     <OperatorSection title={o18n.ledgerTitle} help={help} helpKey="choreLedger">
-      {isLoading ? null : days.length === 0 ? (
+      {wait ? (
+        wait
+      ) : days.length === 0 ? (
         <EmptyState tone="calm">{o18n.ledgerEmpty}</EmptyState>
       ) : (
         <div className="ledger">

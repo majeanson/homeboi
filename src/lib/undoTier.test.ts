@@ -39,7 +39,6 @@ const RAW_TOAST_ALLOWED: Record<string, string> = {
   'lib/householdListSetting.ts': 'a settings LIST edit (add/rename a location) — compensating undo, no row hidden',
   'components/board/MonthView.tsx': 'moving a meal to another day — an undoable MOVE, nothing is removed',
   'components/kitchen/ReserveSection.tsx': 'the reserve edit + its own removal already rides useDeferredRemoval',
-  'components/operator/shopping.tsx': 'store/aisle list edits — compensating undo',
   'pages/QuickAddPage.tsx': 'the ⚡ add chips — a compensating undo on a CREATE',
 }
 
