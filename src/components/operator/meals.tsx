@@ -1,11 +1,12 @@
 import { SettingsRow } from './SettingsRow'
 import { IconButton } from '../IconButton'
-import { Loading } from '../Fallback'
+import { loadStateOf } from '../Fallback'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useT, useLang } from '../../i18n'
 import { useOperatorT } from '../../i18n.operator'
 import { type HelpMode } from '../../lib/helpMode'
 import { api } from '../../lib/api'
+import { useHouseholdRead } from '../../lib/householdRead'
 import { useWrite } from '../../lib/write'
 import { BOARD_KEY, HOUSEHOLD_KEY, MONTH_KEY } from '../../lib/queryKeys'
 import { MEALS_KEY } from '../kitchen/types'
@@ -85,17 +86,13 @@ export function MealSlotsSection({ help }: { help?: HelpMode }) {
   // show-hide / reorder controls.
   const ro = isGuest()
 
-  useEffect(() => {
-    api<HouseholdSettings>('household')
-      .then((r) => {
-        setColors(r.mealColors ?? {})
-        setHidden(new Set(r.mealHidden ?? []))
-        setOrder(normalize(r.mealOrder))
-        if (isMealSlot(r.mealHero)) setHero(r.mealHero)
-        setHours({ ...DEFAULT_SLOT_HOURS, ...(r.mealHours as Partial<Record<MealSlot, number>>) })
-      })
-      .catch(() => setOrder([...DEFAULT_SLOT_ORDER]))
-  }, [])
+  const read = useHouseholdRead<HouseholdSettings>((r) => {
+    setColors(r.mealColors ?? {})
+    setHidden(new Set(r.mealHidden ?? []))
+    setOrder(normalize(r.mealOrder))
+    if (isMealSlot(r.mealHero)) setHero(r.mealHero)
+    setHours({ ...DEFAULT_SLOT_HOURS, ...(r.mealHours as Partial<Record<MealSlot, number>>) })
+  })
 
   // One save path for every field — PATCH sends only what changed, then we refresh
   // the shared household cache so the board/kitchen re-order/re-tint without a reload.
@@ -183,8 +180,6 @@ export function MealSlotsSection({ help }: { help?: HelpMode }) {
     holdMs: DND_HOLD_MS,
   })
 
-  if (order === null) return <Loading />
-
   return (
     <OperatorSection
       title={o18n.mealColors}
@@ -192,96 +187,100 @@ export function MealSlotsSection({ help }: { help?: HelpMode }) {
       help={help}
       helpKey="mealSlots"
       action={
-        !ro ? (
+        !ro && order !== null ? (
           <button type="button" className="btn btn--ghost btn--sm" onClick={resetLayout}>
             <InlineIcon name="arrows-counter-clockwise-bold" /> {o18n.mealReset}
           </button>
         ) : undefined
       }
     >
-      <ul className="operator__list meal-slots">
-        {order.map((slot, i) => {
-          const resolved = colors[slot] ?? SLOT_COLOR[slot]
-          const shown = !hidden.has(slot)
-          const overridden = slot in colors
-          const isHero = slot === hero
-          return (
-            <DragPill
-              key={slot}
-              dnd={dnd}
-              index={i}
-              label={t.kitchen.slots[slot]}
-              className={'meal-slots__row' + (shown ? '' : ' is-off') + (isHero ? ' is-hero' : '')}
-              showGrip={!ro}
-              onMove={ro ? undefined : (dir) => move(i, dir === 'up' ? i - 1 : i + 1)}
-              edge={dropCueOf(dnd, String(i))}
-            >
-              <span className="meal-slots__name">
-                <span
-                  className="meal-slots__chip"
-                  style={{ background: wash(resolved), color: resolved }}
-                  aria-hidden="true"
-                >
-                  <Icon name={SLOT_ICON_NAME[slot]} size={20} color={resolved} />
+      {order === null ? (
+        loadStateOf(read, { shape: 'row', count: 5 })
+      ) : (
+        <ul className="operator__list meal-slots">
+          {order.map((slot, i) => {
+            const resolved = colors[slot] ?? SLOT_COLOR[slot]
+            const shown = !hidden.has(slot)
+            const overridden = slot in colors
+            const isHero = slot === hero
+            return (
+              <DragPill
+                key={slot}
+                dnd={dnd}
+                index={i}
+                label={t.kitchen.slots[slot]}
+                className={'meal-slots__row' + (shown ? '' : ' is-off') + (isHero ? ' is-hero' : '')}
+                showGrip={!ro}
+                onMove={ro ? undefined : (dir) => move(i, dir === 'up' ? i - 1 : i + 1)}
+                edge={dropCueOf(dnd, String(i))}
+              >
+                <span className="meal-slots__name">
+                  <span
+                    className="meal-slots__chip"
+                    style={{ background: wash(resolved), color: resolved }}
+                    aria-hidden="true"
+                  >
+                    <Icon name={SLOT_ICON_NAME[slot]} size={20} color={resolved} />
+                  </span>
+                  {t.kitchen.slots[slot]}
                 </span>
-                {t.kitchen.slots[slot]}
-              </span>
 
-              {/* When the meal starts — "à partir de". Drives « Prochain repas ». */}
-              <span className="meal-slots__hour">
-                {!ro && (
-                  <IconButton icon="minus-bold" label={`${o18n.mealHourEarlier} · ${t.kitchen.slots[slot]}`} size="sm" iconSize={16} onClick={() => nudgeHour(slot, -STEP_MIN)} />
-                )}
-                <span className="mono meal-slots__hour-val">{formatSlotHour(hours[slot], lang)}</span>
-                {!ro && (
-                  <IconButton icon="plus-bold" label={`${o18n.mealHourLater} · ${t.kitchen.slots[slot]}`} size="sm" iconSize={16} onClick={() => nudgeHour(slot, STEP_MIN)} />
-                )}
-              </span>
-
-              {!ro && (
-                <div className="meal-slots__pick">
-                  <ColorPicker value={resolved} onChange={(c) => pickColor(slot, c)} label={o18n.mealColors} />
-                  {overridden && (
-                    <button type="button" className="btn btn--ghost mono meal-slots__reset" onClick={() => resetColor(slot)}>
-                      {o18n.mealColorReset}
-                    </button>
+                {/* When the meal starts — "à partir de". Drives « Prochain repas ». */}
+                <span className="meal-slots__hour">
+                  {!ro && (
+                    <IconButton icon="minus-bold" label={`${o18n.mealHourEarlier} · ${t.kitchen.slots[slot]}`} size="sm" iconSize={16} onClick={() => nudgeHour(slot, -STEP_MIN)} />
                   )}
-                </div>
-              )}
-
-              {/* The day's headline meal. A radio, not a toggle — exactly one wins. */}
-              {ro ? (
-                isHero ? <span className="mono meal-slots__hero-tag">{o18n.mealHero}</span> : null
-              ) : (
-                <button
-                  type="button"
-                  className={'btn mono meal-slots__hero' + (isHero ? ' btn--primary' : ' btn--ghost')}
-                  onClick={() => pickHero(slot)}
-                  aria-pressed={isHero}
-                  title={o18n.mealHeroHint}
-                >
-                  <InlineIcon name="star-fill" /> {o18n.mealHero}
-                </button>
-              )}
-
-              {ro ? (
-                <span className="mono meal-slots__toggle">
-                  {shown ? o18n.mealVisible : o18n.mealHidden}
+                  <span className="mono meal-slots__hour-val">{formatSlotHour(hours[slot], lang)}</span>
+                  {!ro && (
+                    <IconButton icon="plus-bold" label={`${o18n.mealHourLater} · ${t.kitchen.slots[slot]}`} size="sm" iconSize={16} onClick={() => nudgeHour(slot, STEP_MIN)} />
+                  )}
                 </span>
-              ) : (
-                <button
-                  type="button"
-                  className={'btn mono meal-slots__toggle' + (shown ? ' btn--primary' : ' btn--ghost')}
-                  onClick={() => toggleVisible(slot)}
-                  aria-pressed={shown}
-                >
-                  {shown ? o18n.mealVisible : o18n.mealHidden}
-                </button>
-              )}
-            </DragPill>
-          )
-        })}
-      </ul>
+
+                {!ro && (
+                  <div className="meal-slots__pick">
+                    <ColorPicker value={resolved} onChange={(c) => pickColor(slot, c)} label={o18n.mealColors} />
+                    {overridden && (
+                      <button type="button" className="btn btn--ghost mono meal-slots__reset" onClick={() => resetColor(slot)}>
+                        {o18n.mealColorReset}
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {/* The day's headline meal. A radio, not a toggle — exactly one wins. */}
+                {ro ? (
+                  isHero ? <span className="mono meal-slots__hero-tag">{o18n.mealHero}</span> : null
+                ) : (
+                  <button
+                    type="button"
+                    className={'btn mono meal-slots__hero' + (isHero ? ' btn--primary' : ' btn--ghost')}
+                    onClick={() => pickHero(slot)}
+                    aria-pressed={isHero}
+                    title={o18n.mealHeroHint}
+                  >
+                    <InlineIcon name="star-fill" /> {o18n.mealHero}
+                  </button>
+                )}
+
+                {ro ? (
+                  <span className="mono meal-slots__toggle">
+                    {shown ? o18n.mealVisible : o18n.mealHidden}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className={'btn mono meal-slots__toggle' + (shown ? ' btn--primary' : ' btn--ghost')}
+                    onClick={() => toggleVisible(slot)}
+                    aria-pressed={shown}
+                  >
+                    {shown ? o18n.mealVisible : o18n.mealHidden}
+                  </button>
+                )}
+              </DragPill>
+            )
+          })}
+        </ul>
+      )}
       {/* A hidden hero means no headline anywhere — say so rather than letting the
           board quietly lose its « Ce soir ». */}
       {hidden.has(hero) && <StatusMessage tone="info">{o18n.mealHeroHidden}</StatusMessage>}

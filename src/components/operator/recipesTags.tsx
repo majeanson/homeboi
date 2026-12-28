@@ -19,6 +19,7 @@ import { Cluster } from '../Layout'
 import { MEAL_SLOTS, type MealSlot } from '../../lib/mealSlots'
 import { RowActions } from '../RowActions'
 import { EmptyState } from '../EmptyState'
+import { loadStateOf } from '../Fallback'
 import { OperatorSection } from './OperatorSection'
 import { BookmarkletHowTo } from '../BookmarkletHowTo'
 
@@ -49,6 +50,9 @@ export function RecipeTagsSection({ help }: { help?: HelpMode }) {
   // add (every interactive control here is a write).
   const ro = isGuest()
   const tagsQ = useQuery({ queryKey: RECIPE_TAGS_KEY, queryFn: () => api<RecipeTagsData>('recipe-tags') })
+  // No answer yet = no list and no control: with presets unknown, `effective` below is the
+  // built-in starters, and the first edit saved those over the household's own (2026-12-27).
+  const wait = loadStateOf(tagsQ, { shape: 'row', count: 4 })
   const presets = tagsQ.data?.presets ?? []
   const used = tagsQ.data?.used ?? []
   const colors = tagsQ.data?.colors ?? {}
@@ -162,9 +166,10 @@ export function RecipeTagsSection({ help }: { help?: HelpMode }) {
 
   return (
     <OperatorSection title={o18n.tagsTitle} help={help} helpKey="recipeTags">
-      {effective.length === 0 ? (
-        // Guard the cold load: don't flash the empty state before the query settles.
-        tagsQ.isPending ? null : <EmptyState>{o18n.tagNoneUsed}</EmptyState>
+      {wait ? (
+        wait
+      ) : effective.length === 0 ? (
+        <EmptyState>{o18n.tagNoneUsed}</EmptyState>
       ) : (
         <ul className="operator__list tag-admin__list">
           {effective.map((tg, i) => {
@@ -274,7 +279,7 @@ export function RecipeTagsSection({ help }: { help?: HelpMode }) {
           })}
         </ul>
       )}
-      {!ro && (
+      {!ro && !wait && (
         <EditField
           value={pillInput}
           onChange={setPillInput}

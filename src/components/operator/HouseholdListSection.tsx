@@ -1,4 +1,4 @@
-import { Loading } from '../Fallback'
+import { loadStateOf } from '../Fallback'
 import { useState } from 'react'
 import { useT } from '../../i18n'
 import { useOperatorT } from '../../i18n.operator'
@@ -44,7 +44,7 @@ export function HouseholdListSection<T extends HouseholdListItem>({
 }) {
   const t = useT()
   const o18n = useOperatorT()
-  const { items, status, setItems, rename, recolor, remove, add } = useHouseholdListSetting<T>(
+  const { items, read, status, setItems, rename, recolor, remove, add } = useHouseholdListSetting<T>(
     field,
     seed,
     (name) => t.undo.cleared(name),
@@ -52,11 +52,11 @@ export function HouseholdListSection<T extends HouseholdListItem>({
   const [adding, setAdding] = useState('')
   const ro = isGuest()
 
-  if (items === null) return <Loading />
-
   return (
     <OperatorSection title={labels.title} help={help} helpKey={helpKey}>
-      {items.length === 0 ? (
+      {items === null ? (
+        loadStateOf(read, { shape: 'row', count: 2 })
+      ) : items.length === 0 ? (
         <EmptyState>{labels.empty}</EmptyState>
       ) : (
         <ul className="operator__list meal-slots">
@@ -90,7 +90,7 @@ export function HouseholdListSection<T extends HouseholdListItem>({
           ))}
         </ul>
       )}
-      {!ro && (
+      {!ro && items !== null && (
         <EditField
           value={adding}
           onChange={setAdding}

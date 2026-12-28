@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from 'react'
-import { api } from './api'
+import { useCallback, useState, type Dispatch, type SetStateAction } from 'react'
+import { useHouseholdRead, type HouseholdRead } from './householdRead'
 import { useWrite } from './write'
 import { useUndoToast } from './toast'
 import { HOUSEHOLD_KEY } from './queryKeys'
@@ -12,9 +12,11 @@ import { PALETTE } from './colors'
 // undoable-delete logic. This hook owns all of it so the two can't drift and a future
 // such setting reuses it instead of hand-rolling.
 //
-// READ: once on mount via `api('household')` (the editor owns local state — it does NOT
+// READ: once on mount via `useHouseholdRead` (the editor owns local state — it does NOT
 // re-render on the board's HOUSEHOLD_KEY poll), seeded with localized defaults when the
-// column was never set. WRITE: a whole-array PATCH via `useWrite` (offline-safe,
+// server ANSWERED that the column was never set. Until it answers `items` is null and
+// `read` says why: a failed read used to show the seed, and the next edit saved it over
+// the real list. WRITE: a whole-array PATCH via `useWrite` (offline-safe,
 // invalidates HOUSEHOLD_KEY so every reader — useCars / useReserveLocations — re-reads).
 // KNOWN LIMITATION (carried, not introduced): the whole-array PATCH means two concurrent
 // operator tabs last-write-win; acceptable under one-operator-per-household (kiosks are
@@ -30,7 +32,8 @@ export function useHouseholdListSetting<T extends HouseholdListItem>(
   seed: () => T[], // localized defaults when the column was never set
   clearedMessage: (name: string) => string, // undo-toast copy for a delete
 ): {
-  items: T[] | null
+  items: T[] | null // null until the read has answered
+  read: HouseholdRead // for loadStateOf: the wait, or the failure and its retry
   status: 'idle' | 'saved' | 'bad'
   setItems: Dispatch<SetStateAction<T[] | null>>
   rename: (id: string, name: string) => void
@@ -43,14 +46,8 @@ export function useHouseholdListSetting<T extends HouseholdListItem>(
   const [items, setItems] = useState<T[] | null>(null)
   const [status, setStatus] = useState<'idle' | 'saved' | 'bad'>('idle')
 
-  // Seed from the stored list, or the localized defaults when never set. Mount-once —
-  // the seed labels are stable for the session (the read hook owns freshness elsewhere).
-  useEffect(() => {
-    api<Record<string, T[] | null | undefined>>('household')
-      .then((r) => setItems(r[field] ?? seed()))
-      .catch(() => setItems(seed()))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  // Seed from the stored list, or the localized defaults when never set.
+  const read = useHouseholdRead<Record<string, T[] | null | undefined>>((r) => setItems(r[field] ?? seed()))
 
   const persist = useCallback(
     async (next: T[]) => {
@@ -104,5 +101,5 @@ export function useHouseholdListSetting<T extends HouseholdListItem>(
     save([...items, { id, name, color } as T])
   }
 
-  return { items, status, setItems, rename, recolor, remove, add }
+  return { items, read, status, setItems, rename, recolor, remove, add }
 }

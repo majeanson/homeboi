@@ -57,13 +57,15 @@ const EMPTY: MeasureOverrides = {}
 // re-renders every pill/scoop. Falls back to {} (pure defaults) before the
 // household settings load or where the actor can't read them (e.g. a 401 kiosk).
 export function useMeasureColors(): MeasureOverrides {
-  const { data } = useQuery({
+  return useMeasureQuery().data?.measureColors ?? EMPTY
+}
+
+const useMeasureQuery = () =>
+  useQuery({
     queryKey: HOUSEHOLD_KEY,
     queryFn: () => api<HouseholdSettings>('household'),
     staleTime: 5 * 60_000,
   })
-  return data?.measureColors ?? EMPTY
-}
 
 // The current colour shown for a swatch in the settings grid (override or default).
 export function swatchColor(s: MeasureSwatch, ov: MeasureOverrides): string {
@@ -76,14 +78,15 @@ export function swatchColor(s: MeasureSwatch, ov: MeasureOverrides): string {
 export function useMeasureColorsEditor() {
   const qc = useQueryClient()
   const write = useWrite()
-  const overrides = useMeasureColors()
+  // The save replaces the whole map, so the section shows no picker until this has data:
+  // over an unanswered read, one new colour erased all the others (2026-12-27).
+  const query = useMeasureQuery()
+  const overrides = query.data?.measureColors ?? EMPTY
 
   // Paint the shared household cache so every pill/scoop (and the settings preview)
   // updates instantly — no network. Used on each colour-input change.
   const paint = (next: MeasureOverrides) => {
-    qc.setQueryData<HouseholdSettings>(HOUSEHOLD_KEY, (old) =>
-      old ? { ...old, measureColors: next } : { measureColors: next },
-    )
+    qc.setQueryData<HouseholdSettings>(HOUSEHOLD_KEY, (old) => old && { ...old, measureColors: next })
   }
 
   // The COMMIT goes through useWrite like every other household write, so a colour
@@ -98,6 +101,7 @@ export function useMeasureColorsEditor() {
   }
 
   return {
+    query,
     overrides,
     // live preview (no save) — for the picker's onChange while dragging
     preview: (id: string, color: string) => paint({ ...overrides, [id]: color }),

@@ -111,6 +111,8 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
+**2026-12-27, a Réglages editor never saves its defaults over the household's own.** Recipe tags, recipe pills, cars, reserve spots, aisle order, meals and measure colours fell back to built-in defaults when their read had not answered, stayed editable, then PATCHed the whole list. Now no control shows before a real answer (`loadStateOf`, plus `lib/householdRead` for the editors that own local state); defaults show only when the server says nothing was saved (e2e `journey-settings`).
+
 **2026-12-27, AI turned off stays off after a quick reload.** The saved cache runs up to 1.5 s behind, so a reload right after the toggle restored « AI on », fresh for 5 minutes, and the AI buttons came back. `restorePersistedCache` now restores health, and only health, as stale: one `/api/health` read per boot (e2e `journey-settings`, whose flaky AI test this explains).
 
 **2026-12-26/27, Réglages and Maison no longer call a list empty when it did not load.** Tablets, rendez-vous, routines, departure lists and members read « Aucun… » while loading or after a failed GET, and « Ce que j’ai partagé » vanished with its « Révoquer ». Sections now get the query, not `data ?? []`, and go through `loadStateOf`; the two shared-out reads share one retry (e2e `journey-settings`). Same for Les carnets, Les commerces and « Animaux de la maisonnée »; a failed poll never unmounts an open commerce form (e2e `journey-offline`).
@@ -122,8 +124,6 @@ now, so the repo-wide count is honest for the first time.
 **2026-12-25, a photo or document that fails to upload in Maison says so.** `PhotoField` (carnet, commerce, trip cover) and the pin, pet and carnet-history forms swallowed every upload error. They now go through `lib/uploadMedia`: only a 503 (no R2) stays silent, anything else shows `t.memo.uploadFailed` beside the field, and picking the same file again retries. The history form keeps each document that landed; the last three also hold « Enregistrer » while an upload runs (e2e `journey-carnets`, `journey-cercle`).
 
 **2026-12-24, a drawing that fails to save is kept and offered again.** « Mes dessins » closed the pad, dropped the draft, then swallowed the save's rejection. The page now holds every unsaved drawing in memory under one line with « Réessayer » (same idempotency key each time); an older edit retried after a newer one landed becomes its own drawing. Pin, « Garder », delete and undo failures are said too (e2e `journey-drawings`). Leaving the page still loses what is waiting.
-
-**2026-12-23, a relative's message leaves the phone.** On a real `/courrier` link, the read-only backstop in `api.ts` refused `guest/postbox-submit` and `guest/postbox-media` before the network; the server allowed both. The four guest writes are now one list for both sides (`shared/guestWrites.ts`), and the e2e opens the box through `?guest=` as a real link does.
 
 **Scanner probes get a plain 404, not the SPA shell**, in three rounds in `worker/neverARoute.ts`: by extension and dotfile (`be95c45e`, `/.git/config`, `/phpinfo.php~`), then a case-insensitive first-segment denylist (`d81244fd`, `/actuator`, `/sidekiq`, `/id_rsa`), then lockfiles, `/phpinfo`, `/console`, `/debug` (`c740abfa`; `f9f3f1cd` adds `/env`, `/info`; 2026-12-12 adds the WordPress/Drupal/OpenCart `/files`, `/uploads`, `/images`, `/sites`, `/admin`). Never an allowlist: a new route must not start with one of those words.
 

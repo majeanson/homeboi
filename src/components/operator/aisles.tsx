@@ -1,8 +1,8 @@
-import { Loading } from '../Fallback'
-import { useEffect, useState } from 'react'
+import { loadStateOf } from '../Fallback'
+import { useState } from 'react'
 import { useLang } from '../../i18n'
 import { useOperatorT } from '../../i18n.operator'
-import { api } from '../../lib/api'
+import { useHouseholdRead } from '../../lib/householdRead'
 import { useWrite } from '../../lib/write'
 import { HOUSEHOLD_KEY } from '../../lib/queryKeys'
 import { isGuest } from '../../lib/device'
@@ -42,11 +42,7 @@ export function AisleOrderSection() {
   const [order, setOrder] = useState<AisleId[] | null>(null)
   const [status, setStatus] = useState<'idle' | 'saved' | 'bad'>('idle')
 
-  useEffect(() => {
-    api<{ aisleOrder?: AisleId[] | null }>('household')
-      .then((r) => setOrder(normalize(r.aisleOrder)))
-      .catch(() => setOrder([...ORDERABLE]))
-  }, [])
+  const read = useHouseholdRead<{ aisleOrder?: AisleId[] | null }>((r) => setOrder(normalize(r.aisleOrder)))
 
   function save(next: AisleId[]) {
     setOrder(next)
@@ -72,15 +68,13 @@ export function AisleOrderSection() {
     holdMs: DND_HOLD_MS,
   })
 
-  if (order === null) return <Loading />
-
   return (
     <OperatorSection
       helpKey="aisleOrder"
       title={o18n.aisleOrder}
       hint={o18n.aisleOrderHint}
       action={
-        !ro ? (
+        !ro && order !== null ? (
           <button
             type="button"
             className="btn btn--ghost btn--sm"
@@ -93,38 +87,42 @@ export function AisleOrderSection() {
         ) : undefined
       }
     >
-      <ul className="operator__list aisle-order">
-        {order.map((id, i) => {
-          const a = AISLE_BY_ID[id]
-          return (
-            <DragPill
-              key={id}
-              dnd={dnd}
-              index={i}
-              label={a.label[lang]}
-              className="aisle-order__row"
-              showGrip={!ro}
-              onMove={ro ? undefined : (dir) => move(i, dir === 'up' ? i - 1 : i + 1)}
-              edge={dropCueOf(dnd, String(i))}
-            >
-              <span className="aisle-order__pos mono" aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className="aisle-order__emoji" aria-hidden="true">
-                {a.emoji}
-              </span>
-              <span className="aisle-order__name">{a.label[lang]}</span>
-            </DragPill>
-          )
-        })}
-        {/* "Autres" is always last — shown greyed so it's clear unclassified items
-            land at the end, but it can't be reordered. */}
-        <li className="aisle-order__row aisle-order__row--pinned" aria-hidden="true">
-          <span className="aisle-order__pos mono">{order.length + 1}</span>
-          <span className="aisle-order__emoji">{AISLE_BY_ID.autres.emoji}</span>
-          <span className="aisle-order__name">{AISLE_BY_ID.autres.label[lang]}</span>
-        </li>
-      </ul>
+      {order === null ? (
+        loadStateOf(read, { shape: 'row', count: 5 })
+      ) : (
+        <ul className="operator__list aisle-order">
+          {order.map((id, i) => {
+            const a = AISLE_BY_ID[id]
+            return (
+              <DragPill
+                key={id}
+                dnd={dnd}
+                index={i}
+                label={a.label[lang]}
+                className="aisle-order__row"
+                showGrip={!ro}
+                onMove={ro ? undefined : (dir) => move(i, dir === 'up' ? i - 1 : i + 1)}
+                edge={dropCueOf(dnd, String(i))}
+              >
+                <span className="aisle-order__pos mono" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <span className="aisle-order__emoji" aria-hidden="true">
+                  {a.emoji}
+                </span>
+                <span className="aisle-order__name">{a.label[lang]}</span>
+              </DragPill>
+            )
+          })}
+          {/* "Autres" is always last — shown greyed so it's clear unclassified items
+              land at the end, but it can't be reordered. */}
+          <li className="aisle-order__row aisle-order__row--pinned" aria-hidden="true">
+            <span className="aisle-order__pos mono">{order.length + 1}</span>
+            <span className="aisle-order__emoji">{AISLE_BY_ID.autres.emoji}</span>
+            <span className="aisle-order__name">{AISLE_BY_ID.autres.label[lang]}</span>
+          </li>
+        </ul>
+      )}
       {status === 'saved' && <StatusMessage tone="success">{o18n.postalSaved}</StatusMessage>}
       {status === 'bad' && <StatusMessage tone="error">{o18n.postalBad}</StatusMessage>}
       <DragGhost ghost={dnd.ghost} />

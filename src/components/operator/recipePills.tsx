@@ -29,6 +29,7 @@ import { ColorPicker } from '../ColorPicker'
 import { DragPill } from '../DragPill'
 import { RowActions } from '../RowActions'
 import { Chip } from '../Chip'
+import { loadStateOf } from '../Fallback'
 import { OperatorSection } from './OperatorSection'
 
 /* oxlint-disable jsx-a11y/no-autofocus -- revealed in place by the tap that asked to type (the keyboard opens on a tap, never on its own) */
@@ -93,6 +94,9 @@ export function RecipePillsSection({ help }: { help?: HelpMode }) {
   const write = useWrite()
   const ro = isGuest()
   const tagsQ = useQuery({ queryKey: RECIPE_TAGS_KEY, queryFn: () => api<RecipeTagsData>('recipe-tags') })
+  // No answer yet = no list and no control: `list` below is then DEFAULT_PILLS, and the
+  // first edit saved it whole, dropping every custom pill (2026-12-27).
+  const wait = loadStateOf(tagsQ, { shape: 'row', count: 4 })
   // Tags an operator can target with a "tag" rule (saved presets + ones in use).
   const tagList = tagOptions(tagsQ.data?.presets ?? [], (tagsQ.data?.used ?? []).map((u) => u.tag), t.recipes.tagPresets)
 
@@ -189,67 +193,69 @@ export function RecipePillsSection({ help }: { help?: HelpMode }) {
 
   return (
     <OperatorSection title={o18n.pillsTitle} help={help} helpKey="recipePills">
-      <ul className="operator__list pill-admin__list">
-        {list.map((p, i) => {
-          const custom = !isBuiltinPill(p)
-          const hidden = !!p.off
-          const hex = custom ? p.color : undefined
-          const chipStyle = hex ? { background: wash(hex), color: tintInk(hex), borderColor: edge(hex) } : undefined
-          return (
-            <DragPill
-              key={pillKey(p)}
-              as="li"
-              dnd={dnd}
-              index={i}
-              label={pillLabel(p)}
-              className={'pill-admin__row' + (hidden ? ' is-hidden' : '')}
-              gripClassName="pill-admin__grip"
-              showGrip={!ro}
-              onMove={ro ? undefined : (dir) => move(i, dir === 'up' ? i - 1 : i + 1)}
-              edge={dropCueOf(dnd, String(i))}
-            >
-              <Chip className="pill-admin__chip" style={chipStyle}>
-                {pillLabel(p)}
-              </Chip>
-              {custom && (
-                <span className="pill-admin__rules mono">
-                  {[
-                    p.rules.map(ruleText).join(' · '),
-                    p.slots?.length ? `${o18n.pillSlotsLabel}: ${p.slots.map((s) => t.kitchen.slots[s]).join(', ')}` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </span>
-              )}
-              {!ro && (
-                <button
-                  type="button"
-                  className={'pill-admin__eye' + (hidden ? '' : ' is-on')}
-                  onClick={() => toggleHide(i)}
-                  aria-pressed={!hidden}
-                  aria-label={hidden ? o18n.pillShow : o18n.pillHide}
-                  title={hidden ? o18n.pillShow : o18n.pillHide}
-                >
-                  <Icon name={hidden ? 'x-bold' : 'check-bold'} size={16} />
-                </button>
-              )}
-              {!ro && custom && (
-                <RowActions
-                  editLabel={o18n.pillEdit}
-                  deleteLabel={o18n.pillRemove}
-                  onEdit={() => startEdit(p)}
-                  onDelete={async () => {
-                    if (await confirm({ message: o18n.pillRemoveConfirm(p.label), confirmLabel: o18n.pillRemove, tone: 'danger' }))
-                      removeCustom(i)
-                  }}
-                />
-              )}
-            </DragPill>
-          )
-        })}
-      </ul>
+      {wait ?? (
+        <ul className="operator__list pill-admin__list">
+          {list.map((p, i) => {
+            const custom = !isBuiltinPill(p)
+            const hidden = !!p.off
+            const hex = custom ? p.color : undefined
+            const chipStyle = hex ? { background: wash(hex), color: tintInk(hex), borderColor: edge(hex) } : undefined
+            return (
+              <DragPill
+                key={pillKey(p)}
+                as="li"
+                dnd={dnd}
+                index={i}
+                label={pillLabel(p)}
+                className={'pill-admin__row' + (hidden ? ' is-hidden' : '')}
+                gripClassName="pill-admin__grip"
+                showGrip={!ro}
+                onMove={ro ? undefined : (dir) => move(i, dir === 'up' ? i - 1 : i + 1)}
+                edge={dropCueOf(dnd, String(i))}
+              >
+                <Chip className="pill-admin__chip" style={chipStyle}>
+                  {pillLabel(p)}
+                </Chip>
+                {custom && (
+                  <span className="pill-admin__rules mono">
+                    {[
+                      p.rules.map(ruleText).join(' · '),
+                      p.slots?.length ? `${o18n.pillSlotsLabel}: ${p.slots.map((s) => t.kitchen.slots[s]).join(', ')}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                )}
+                {!ro && (
+                  <button
+                    type="button"
+                    className={'pill-admin__eye' + (hidden ? '' : ' is-on')}
+                    onClick={() => toggleHide(i)}
+                    aria-pressed={!hidden}
+                    aria-label={hidden ? o18n.pillShow : o18n.pillHide}
+                    title={hidden ? o18n.pillShow : o18n.pillHide}
+                  >
+                    <Icon name={hidden ? 'x-bold' : 'check-bold'} size={16} />
+                  </button>
+                )}
+                {!ro && custom && (
+                  <RowActions
+                    editLabel={o18n.pillEdit}
+                    deleteLabel={o18n.pillRemove}
+                    onEdit={() => startEdit(p)}
+                    onDelete={async () => {
+                      if (await confirm({ message: o18n.pillRemoveConfirm(p.label), confirmLabel: o18n.pillRemove, tone: 'danger' }))
+                        removeCustom(i)
+                    }}
+                  />
+                )}
+              </DragPill>
+            )
+          })}
+        </ul>
+      )}
 
-      {!ro && !draft && (
+      {!ro && !wait && !draft && (
         <button type="button" className="btn" onClick={startAdd}>
           <InlineIcon name="plus-bold" size={14} /> {o18n.pillAdd}
         </button>

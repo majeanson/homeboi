@@ -3,7 +3,11 @@ import { APP, settle, isApi, expectApi, panelsReady } from './interact'
 import { mockApi, seedState, BASE, MMID, ROUTES } from './mocks'
 import { test as test7, test as test8, test as test9, test as test10, test as test11, test as test13 } from './fixtures'
 import { LEGACY_SUB, LEGACY_TAB, SETTINGS_TREE, SUB_LABEL_KEY } from '../src/lib/settingsNav'
+import { AISLES } from '../src/lib/aisle'
 import { boxOf, fontsReady, settled } from './measure'
+
+const AISLE_IDS: string[] = AISLES.map((a) => a.id).filter((id) => id !== 'autres')
+const swapFirst = ([a, b, ...rest]: string[]) => [b, a, ...rest]
 
 // JOURNEY — RÉGLAGES (review #43; was interactions-settings.spec.ts + config-panels-board.spec.ts + config-panels-kitchen.spec.ts + config-panels-liste.spec.ts + config-panels-maison.spec.ts + config-panels-system.spec.ts + settings-advanced.spec.ts + settings-aliases.spec.ts + settings-delete-undo.spec.ts + settings-sections.spec.ts + settings-tree.spec.ts + ai-toggle.spec.ts + sound-toggle.spec.ts).
 //
@@ -1184,6 +1188,204 @@ test.describe('settings lists say when they did not load', () => {
       expect(box.x + box.width).toBeLessThanOrEqual(320)
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  })
+
+  // ── editors that save the WHOLE list ──
+  // Each fell back to its built-in defaults when its read had not answered, stayed editable,
+  // and the next edit saved defaults + that edit over what the household had (2026-12-27).
+  const HOUSEHOLD = ROUTES.household as object
+  const TAGS = ROUTES['recipe-tags'] as object
+  const addWith = (label: string, value: string) => async (card: Locator) => {
+    await card.getByLabel(label).fill(value)
+    await card.getByLabel(label).press('Enter')
+  }
+  const names = (v: unknown) => (v as { name: string }[]).map((x) => x.name)
+  // `mine` = in the saved body only if the household's own entries survived; `row` = what
+  // the card shows of them; `first` = what a household that never saved this one sees.
+  const EDITORS: {
+    focus: string
+    tab: string
+    path: string
+    own: object
+    none: object
+    row: (card: Locator) => Locator
+    first: (card: Locator) => Locator
+    edit: (card: Locator) => Promise<void>
+    saved: (body: Record<string, unknown>) => unknown
+    mine: unknown
+    fresh: unknown
+  }[] = [
+    {
+      focus: 'recipeTags',
+      tab: 'kitchen',
+      path: 'recipe-tags',
+      own: { ...TAGS, presets: ['Boîte à lunch', 'BBQ'], used: [] },
+      none: { ...TAGS, presets: [], used: [] },
+      row: (c) => c.getByText('Boîte à lunch', { exact: true }),
+      first: (c) => c.getByText('végé', { exact: true }),
+      edit: addWith('Ajouter une pastille…', 'Du jeudi'),
+      saved: (b) => b.presets,
+      mine: ['Boîte à lunch', 'BBQ', 'Du jeudi'],
+      fresh: ['rapide', 'végé', 'préféré', 'dessert', 'soupe', 'four', 'Du jeudi'],
+    },
+    {
+      focus: 'recipePills',
+      tab: 'kitchen',
+      path: 'recipe-tags',
+      own: { ...TAGS, pills: [{ k: 'fast' }, { id: 'c1', label: 'Du jeudi', rules: [{ field: 'favorite' }] }] },
+      none: TAGS,
+      row: (c) => c.getByText('Du jeudi', { exact: true }),
+      first: (c) => c.locator('.pill-admin__row').nth(5),
+      edit: (c) => c.getByRole('button', { name: 'Masquer' }).first().click(),
+      saved: (b) => (b.setPills as { k?: string; id?: string; off?: boolean }[]).map((p) => (p.k ?? p.id) + (p.off ? ' off' : '')),
+      mine: ['fast off', 'c1'],
+      fresh: ['cookable off', 'useSoon', 'fast', 'neglected', 'favorites', 'recent'],
+    },
+    {
+      focus: 'cars',
+      tab: 'maison',
+      path: 'household',
+      own: { ...HOUSEHOLD, cars: [{ id: 'v1', name: 'Fourgonnette', color: '#5891AC' }] },
+      none: HOUSEHOLD,
+      row: (c) => c.locator('input[value="Fourgonnette"]'),
+      first: (c) => c.locator('input[value="L’auto"]'),
+      edit: addWith('Ajouter un véhicule…', 'Vélo cargo'),
+      saved: (b) => names(b.cars),
+      mine: ['Fourgonnette', 'Vélo cargo'],
+      fresh: ['L’auto', 'Vélo cargo'],
+    },
+    {
+      focus: 'reserveLocations',
+      tab: 'kitchen',
+      path: 'household',
+      own: { ...HOUSEHOLD, reserveLocations: [{ id: 'r1', name: 'Chambre froide', color: '#5891AC' }] },
+      none: HOUSEHOLD,
+      row: (c) => c.locator('input[value="Chambre froide"]'),
+      first: (c) => c.locator('input[value="Congélateur"]'),
+      edit: addWith('Ajouter un emplacement…', 'Cave'),
+      saved: (b) => names(b.reserveLocations),
+      mine: ['Chambre froide', 'Cave'],
+      fresh: ['Garde-manger', 'Congélateur', 'Cave'],
+    },
+    {
+      focus: 'aisleOrder',
+      tab: 'liste',
+      path: 'household',
+      own: { ...HOUSEHOLD, aisleOrder: [...AISLE_IDS].reverse() },
+      none: HOUSEHOLD,
+      row: (c) => c.locator('.aisle-order__row').first(),
+      first: (c) => c.locator('.aisle-order__row').first(),
+      edit: (c) => c.locator('[data-dnd-grip]').first().press('ArrowDown'),
+      saved: (b) => b.aisleOrder,
+      mine: swapFirst([...AISLE_IDS].reverse()),
+      fresh: swapFirst(AISLE_IDS),
+    },
+    {
+      focus: 'mealSlots',
+      tab: 'kitchen',
+      path: 'household',
+      own: { ...HOUSEHOLD, mealHidden: ['snack'] },
+      none: HOUSEHOLD,
+      row: (c) => c.getByRole('button', { name: 'Masqué' }),
+      first: (c) => c.getByRole('button', { name: 'Affiché' }).nth(4),
+      edit: (c) => c.getByRole('button', { name: 'Affiché' }).first().click(),
+      saved: (b) => b.mealHidden,
+      mine: ['snack', 'breakfast'],
+      fresh: ['breakfast'],
+    },
+    {
+      focus: 'measureColors',
+      tab: 'kitchen',
+      path: 'household',
+      own: { ...HOUSEHOLD, measureColors: { 'unit:cup': '#112233' } },
+      none: HOUSEHOLD,
+      row: (c) => c.locator('input[type="color"][value="#112233"]'),
+      first: (c) => c.locator('input[type="color"]').first(),
+      edit: async (c) => {
+        const pick = c.getByLabel('c. à thé (autre quantité)')
+        await pick.focus()
+        // Not fill(): it fires `change` in the same tick as `input`, before React has painted
+        // the pick, so the old colour comes back. A real picker fires it when it closes.
+        await pick.evaluate((el: HTMLInputElement) => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, '#445566')
+          el.dispatchEvent(new Event('input', { bubbles: true }))
+        })
+        await expect(pick).toHaveValue('#445566')
+        await pick.blur()
+      },
+      saved: (b) => b.measureColors,
+      mine: { 'unit:cup': '#112233', 'unit:tsp': '#445566' },
+      fresh: { 'unit:tsp': '#445566' },
+    },
+  ]
+
+  for (const e of EDITORS) {
+    const open = async (page: Page) => {
+      await page.goto(`/settings?tab=${e.tab}&focus=${e.focus}`)
+      const card = page.locator(`#op-${e.focus}`)
+      await expect(card.getByRole('heading', { level: 2 })).toBeVisible({ timeout: 15_000 })
+      return card
+    }
+    /** Every control of the card but the heading's help, « Réessayer » and the measures' sample line. */
+    const controls = (card: Locator) => card.locator(':is(input, select, form, button, [data-dnd-grip]):not(h2 *, .load-error *, .measure-colors__preview *)')
+    const editAndRead = async (page: Page, card: Locator) => {
+      const [req] = await Promise.all([page.waitForRequest(isApi('PATCH', e.path), { timeout: 20_000 }), e.edit(card)])
+      return e.saved(JSON.parse(req.postData() || '{}') as Record<string, unknown>)
+    }
+
+    for (const width of [390, 820]) {
+      test(`${e.focus} at ${width}px: a failed read can only be retried, and the next edit keeps the household’s own`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 })
+        const patches: string[] = []
+        page.on('request', (r) => { if (isApi('PATCH', e.path)(r)) patches.push(r.postData() ?? '') })
+        const api = await stubGet(page, e.path, 'fail')
+        const card = await open(page)
+        const retry = card.getByRole('button', { name: 'Réessayer' })
+        await expect(retry).toBeVisible({ timeout: 20_000 })
+        await expect(controls(card)).toHaveCount(0)
+        const box = await boxOf(card.locator('.load-error'))
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width).toBeLessThanOrEqual(width)
+        expect(patches).toEqual([])
+        api.set(e.own)
+        await retry.click()
+        await expect(e.row(card)).toBeVisible()
+        await expect(retry).toHaveCount(0)
+        expect(await editAndRead(page, card)).toEqual(e.mine)
+      })
+    }
+
+    test(`${e.focus}: no control while the read is in flight; nothing saved shows the defaults, editable`, async ({ page }) => {
+      const api = await stubGet(page, e.path, 'hold')
+      const card = await open(page)
+      await expect(card.locator('.skeleton')).toBeVisible()
+      await expect(controls(card)).toHaveCount(0)
+      api.set(e.none)
+      await page.reload()
+      await expect(e.first(card)).toBeVisible({ timeout: 15_000 })
+      expect(await editAndRead(page, card)).toEqual(e.fresh)
+    })
+  }
+
+  test('recipeTags: a failed refetch keeps the household’s tags, still editable', async ({ page }) => {
+    const tags = EDITORS[0]!
+    const api = await stubGet(page, 'recipe-tags', tags.own)
+    await page.goto('/settings?tab=kitchen&focus=recipeTags')
+    const card = page.locator('#op-recipeTags')
+    await expect(tags.row(card)).toBeVisible({ timeout: 15_000 })
+    api.set('fail')
+    // The edit's own invalidate is the refetch; wait out its two retries (three 500s).
+    let failures = 0
+    const failed = page.waitForResponse(
+      (r) => isApi('GET', 'recipe-tags')(r.request()) && r.status() === 500 && ++failures === 3,
+      { timeout: 20_000 },
+    )
+    await tags.edit(card)
+    await failed
+    await expect(tags.row(card)).toBeVisible()
+    await expect(card.getByRole('button', { name: 'Réessayer' })).toHaveCount(0)
+    const [req] = await Promise.all([page.waitForRequest(isApi('PATCH', 'recipe-tags')), tags.edit(card)])
+    expect(tags.saved(JSON.parse(req.postData() || '{}'))).toEqual(tags.mine)
   })
 
   // The two viewers whose reads are DISABLED: a disabled query reads as loading for ever, so

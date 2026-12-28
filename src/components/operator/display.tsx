@@ -7,6 +7,7 @@ import { useLang, useT, type Lang } from '../../i18n'
 import { useOperatorT } from '../../i18n.operator'
 import { type HelpMode } from '../../lib/helpMode'
 import { OperatorSection } from './OperatorSection'
+import { loadStateOf } from '../Fallback'
 import { InstallHint } from '../InstallHint'
 import { RecentsPanel } from '../RecentsPanel'
 import { useAudience } from '../../lib/audience'
@@ -454,7 +455,7 @@ export function MeasureColorsSection({ help }: { help?: HelpMode }) {
   const o18n = useOperatorT()
   const { lang } = useLang()
   const confirm = useConfirm()
-  const { overrides, preview, commit, reset } = useMeasureColorsEditor()
+  const { query, overrides, preview, commit, reset } = useMeasureColorsEditor()
   // The ONE gated control in this file, and gated for the right reason: unlike the
   // device-local prefs above, measure colours are a HOUSEHOLD setting — the editor
   // PATCHes /api/household on close, so a read-only guest has nothing to commit.
@@ -475,6 +476,7 @@ export function MeasureColorsSection({ help }: { help?: HelpMode }) {
   // swatches and the sample line stay — they ARE the household's colour coding, and
   // reading them is the point — while the OS pickers and « Réinitialiser » drop.
   const ro = isGuest()
+  const wait = loadStateOf(query, { shape: 'row', count: 4 })
   // A sample line that exercises every colour family + the scoop circles.
   const sample =
     lang === 'fr'
@@ -482,42 +484,44 @@ export function MeasureColorsSection({ help }: { help?: HelpMode }) {
       : '2 tbsp butter · ½ cup flour · ¼ tsp salt'
   return (
     <OperatorSection title={o18n.measureColorsTitle} help={help} helpKey="measureColors">
-      <div className="measure-colors">
-        {MEASURE_SWATCHES.map((s) => {
-          const color = swatchColor(s, overrides)
-          // Read-only: a plain swatch in the same box, no picker to open.
-          return ro ? (
-            <span key={s.id} className="measure-colors__row measure-colors__row--ro">
-              <span className="measure-colors__swatch" style={{ background: color }} aria-hidden="true" />
-              <span className="measure-colors__name">{s.label[lang]}</span>
-            </span>
-          ) : (
-            <label key={s.id} className="measure-colors__row">
-              {/* DELIBERATELY the free-form OS picker, NOT the shared ColorPicker (palette
-                  dots): a household matches these to its PHYSICAL colour-coded spoons/cups
-                  (leaf green, teal, golden yellow — see measureColors.ts defaults), none of
-                  which live in the member `PALETTE`. Constraining to the app palette would
-                  defeat the whole point (you couldn't match your real ¼ tsp spoon). */}
-              <input
-                type="color"
-                className="measure-colors__pick"
-                value={color}
-                onChange={(e) => preview(s.id, e.target.value)}
-                onBlur={(e) => commit(s.id, e.target.value)}
-                aria-label={s.label[lang]}
-              />
-              <span className="measure-colors__name">{s.label[lang]}</span>
-            </label>
-          )
-        })}
-      </div>
+      {wait ?? (
+        <div className="measure-colors">
+          {MEASURE_SWATCHES.map((s) => {
+            const color = swatchColor(s, overrides)
+            // Read-only: a plain swatch in the same box, no picker to open.
+            return ro ? (
+              <span key={s.id} className="measure-colors__row measure-colors__row--ro">
+                <span className="measure-colors__swatch" style={{ background: color }} aria-hidden="true" />
+                <span className="measure-colors__name">{s.label[lang]}</span>
+              </span>
+            ) : (
+              <label key={s.id} className="measure-colors__row">
+                {/* DELIBERATELY the free-form OS picker, NOT the shared ColorPicker (palette
+                    dots): a household matches these to its PHYSICAL colour-coded spoons/cups
+                    (leaf green, teal, golden yellow — see measureColors.ts defaults), none of
+                    which live in the member `PALETTE`. Constraining to the app palette would
+                    defeat the whole point (you couldn't match your real ¼ tsp spoon). */}
+                <input
+                  type="color"
+                  className="measure-colors__pick"
+                  value={color}
+                  onChange={(e) => preview(s.id, e.target.value)}
+                  onBlur={(e) => commit(s.id, e.target.value)}
+                  aria-label={s.label[lang]}
+                />
+                <span className="measure-colors__name">{s.label[lang]}</span>
+              </label>
+            )
+          })}
+        </div>
+      )}
       <div className="measure-colors__preview">
         <span className="measure-colors__preview-label mono">{o18n.measureColorsPreview}</span>
         <span className="measure-colors__preview-line">
           <IngredientLine line={sample} size="lg" scoops />
         </span>
       </div>
-      {!ro && (
+      {!ro && !wait && (
         <button
           type="button"
           className="btn"
