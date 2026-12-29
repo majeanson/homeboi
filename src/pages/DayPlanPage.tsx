@@ -13,10 +13,10 @@ import { live } from '../lib/query'
 import { useProfile } from '../lib/profile'
 import { useRecordUndo } from '../lib/toast'
 import { formatDayLong, formatTime, capitalize } from '../lib/format'
-import { addLocalDays, daysUntilLocal, inputFromLocalDay, todayLocalDay } from '../lib/localDay'
+import { addLocalDays, daysUntilLocal, inputFromLocalDay, localDayStart, todayLocalDay } from '../lib/localDay'
 import { weatherIcon, weatherTint, weatherTip, type Weather, type DayOutlook } from '../lib/weather'
 import { useSceneClose, useEscapeKey } from '../lib/sceneNav'
-import { PairPrompt } from '../components/Fallback'
+import { LoadState, PairPrompt } from '../components/Fallback'
 import { Icon, InlineIcon } from '../components/Icon'
 import { Cluster } from '../components/Layout'
 import { SceneHead } from '../components/SceneHead'
@@ -74,9 +74,10 @@ import { MONTH_KEY, BOARD_KEY, EVENTS_KEY, WEATHER_KEY, CAR_KEY } from '../lib/q
 // capitalized.
 
 // The slice of /api/month this page needs: the day's events (one-off + expanded
-// recurring) and every task occurrence. Meals/notes come from their own
-// caches via DayEditor, so they're ignored here.
+// recurring), every task occurrence, and the day notes (the only read that carries a PAST
+// day's; see `noteQ`). Meals come from their own cache via DayEditor, so they're ignored here.
 interface DayItemsData {
+  dayNotes: { id: string; text: string; member_id: string | null; day: number }[]
   events: { id: string; title: string; at: number; all_day: number; end_at?: number | null; car_id?: string | null; member_id: string | null; passengers?: string | null; contact_name?: string | null; business_name?: string | null; business_colour?: string | null; birthday?: boolean; age?: number | null; work?: boolean; end?: number; color?: string | null; notes?: string | null }[]
   // Every task on this day, the calendar's one rule (lib/tasks TaskCell). Absent on a
   // frame cached before 2026-11-08 → [].
@@ -181,7 +182,9 @@ function DayPlanScene() {
   // feed the render a real day, so the guard is the thing that decides, not a throw.
   const parsed = Number(dateParam)
   const bad = !Number.isFinite(parsed)
-  const date = bad ? todayLocalDay() : parsed
+  // Snapped to its local midnight: the server stores a note under that day whatever instant
+  // the link names, so an unsnapped date would look note-free and then overwrite one.
+  const date = bad ? todayLocalDay() : localDayStart(new Date(parsed * 1000))
 
   // — server state (live-polled, same caches the Kitchen grid reads) —
   const meals = useMeals()
@@ -300,8 +303,16 @@ function DayPlanScene() {
   const recipes = recipesQ.data?.recipes ?? []
   const days = mealRemoval.visible(isPast ? [...(meals.data?.days ?? []), ...(pastMealsQ.data?.days ?? [])] : (meals.data?.days ?? []))
   const mealsFor = (d: number, slot: string) => days.filter((m) => m.date === d && m.slot === slot)
-  const dayNotes = dayNotesQ.data?.notes
-  const noteFor = useCallback((d: number) => dayNotes?.find((n) => n.date === d), [dayNotes])
+  // The day's note, from the ONE read that owns this date: /api/day-notes answers from today
+  // forward only, so a past day's rides the page's own /api/month window. A save REPLACES the
+  // note, so until that read holds data nothing here may offer an empty composer: « unknown »
+  // is not « none ». `data`, not the status: a failed poll keeps the note on screen.
+  const noteQ = isPast ? dayItemsQ : dayNotesQ
+  const noteKnown = noteQ.data !== undefined
+  const dayNote = isPast
+    ? dayItemsQ.data?.dayNotes.find((n) => n.day === date)
+    : dayNotesQ.data?.notes.find((n) => n.date === date)
+  const dayNoteText = dayNote?.text
   const lowItems = useMemo(() => (pantry.data?.low ?? []).map((l) => l.item), [pantry.data])
   const listItems = useMemo(() => (boardQ.data?.list ?? []).map((i) => i.text), [boardQ.data])
   const recipeForMeal = useRecipeForMeal(recipes)
@@ -359,31 +370,62 @@ function DayPlanScene() {
     try {
       // BOARD too: /api/board carries today's day note, so a DAY_NOTES-only
       // invalidate left the wall showing the old memo until poll (the clear's
-      // undo below already had the right list — the drift proved itself).
-      await write('day-notes', { method: 'POST', body: { date: d, text: v }, affectedKeys: [DAY_NOTES_KEY, BOARD_KEY] })
+      // undo below already had the right list — the drift proved itself). MONTH
+      // carries every day's, and is where a past day's note is read.
+      await write('day-notes', {
+        method: 'POST',
+        body: { date: d, text: v },
+        affectedKeys: [DAY_NOTES_KEY, BOARD_KEY, MONTH_KEY],
+        optimistic: () => paintNote(d, v),
+      })
       setEditNote(null)
       setNoteText('')
     } catch {
+      paintNote(d, dayNoteText)
       /* keep the editor open with the text intact */
     }
   }
+  // Show the change without waiting for the refetch: a note just saved (or queued offline)
+  // would otherwise read as « none » until one lands, with ＋ offering to write over it.
+  // `undefined` = no note. A refused write paints the old text back.
+  function paintNote(d: number, text: string | undefined) {
+    const row = { id: dayNote?.id ?? 'painted', member_id: profileId }
+    if (isPast)
+      qc.setQueryData<DayItemsData>([...MONTH_KEY, d], (c) =>
+        c && { ...c, dayNotes: [...c.dayNotes.filter((n) => n.day !== d), ...(text === undefined ? [] : [{ ...row, day: d, text }])] },
+      )
+    else
+      qc.setQueryData<DayNotesData>(DAY_NOTES_KEY, (c) =>
+        c && { notes: [...c.notes.filter((n) => n.date !== d), ...(text === undefined ? [] : [{ ...row, date: d, text, updated_at: nowSec }])] },
+      )
+  }
   async function clearNote(d: number) {
-    const note = qc.getQueryData<DayNotesData>(DAY_NOTES_KEY)?.notes.find((n) => n.date === d)
+    const text = dayNoteText
     try {
-      await write('day-notes', { method: 'DELETE', body: { date: d }, affectedKeys: [DAY_NOTES_KEY, BOARD_KEY] })
+      await write('day-notes', {
+        method: 'DELETE',
+        body: { date: d },
+        affectedKeys: [DAY_NOTES_KEY, BOARD_KEY, MONTH_KEY],
+        optimistic: () => paintNote(d, undefined),
+      })
       setEditNote(null)
       setNoteText('')
-      if (note)
+      if (text !== undefined)
         recordUndo({
           message: t.undo.dayNoteCleared,
           onUndo: () =>
             void write('day-notes', {
               method: 'POST',
-              body: { date: note.date, text: note.text },
-              affectedKeys: [DAY_NOTES_KEY, BOARD_KEY],
-            }).catch(writeFailed),
+              body: { date: d, text },
+              affectedKeys: [DAY_NOTES_KEY, BOARD_KEY, MONTH_KEY],
+              optimistic: () => paintNote(d, text),
+            }).catch((e) => {
+              paintNote(d, undefined)
+              writeFailed(e)
+            }),
         })
     } catch {
+      paintNote(d, text)
       /* keep the editor open so the clear can be retried */
     }
   }
@@ -523,15 +565,15 @@ function DayPlanScene() {
   //   ?focus=note  the day's note composer, seeded with whatever is already written
   //   ?focus=meal  the hero slot's meal composer (paired with ?vue=repas)
   //
-  // Waits for the notes query so the composer opens with the existing text rather than
-  // blanking it — the note arrives a beat after the page does.
+  // Waits until the note is KNOWN (see `noteQ`) so the composer opens with the existing text
+  // rather than blanking it — the note arrives a beat after the page does.
   const focus = focusParam
   useEffect(() => {
     if (!focus || isGuest()) return
     if (focus === 'note') {
-      if (dayNotesQ.data === undefined) return // not loaded yet — try again next render
+      if (!noteKnown) return // not loaded yet — try again next render
       setEditNote(date)
-      setNoteText(noteFor(date)?.text ?? '')
+      setNoteText(dayNoteText ?? '')
     } else if (focus === 'meal' || focus.startsWith('meal:')) {
       // `meal` = the headline composer; `meal:<slot>` = that slot's own. The slot form
       // is what a free-text meal needs: « Choisir une recette » on a collation has to
@@ -548,7 +590,7 @@ function DayPlanScene() {
       }
     }
     setFocusParam(null)
-  }, [focus, date, heroSlot, dayNotesQ.data, noteFor, setFocusParam, setEditDate, setMealText])
+  }, [focus, date, heroSlot, noteKnown, dayNoteText, setFocusParam, setEditDate, setMealText])
 
   // A bad date in the URL → back to the grid rather than an empty editor.
   if (bad) return <StaleBounce to="/kitchen" message={t.kitchen.dayGone} />
@@ -559,7 +601,6 @@ function DayPlanScene() {
   // the events/chores read as plain Act cards.
   const ro = isGuest()
   const suppers = mealsFor(date, heroSlot)
-  const dayNote = noteFor(date)
   const title = capitalize(formatDayLong(date, lang))
 
   // « Le fil du jour » — the day read as a SHAPE (a soft time axis + a « maintenant »
@@ -659,7 +700,10 @@ function DayPlanScene() {
             under the date so the day itself leads (it used to sit under the meals).
             The page owns this state; DayEditor hides its own note copy (hideNote). */}
         <div className="day-plan__note">
-          {ro ? (
+          {!noteKnown ? (
+            // Not « no note »: not known yet, so no ＋ and no composer (see `noteQ`).
+            <LoadState q={noteQ}>{null}</LoadState>
+          ) : ro ? (
             // Guest: the note reads as plain text (or nothing) — no edit affordance.
             dayNote ? (
               <span className="kitchen__note-chip" aria-disabled="true">

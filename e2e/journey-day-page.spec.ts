@@ -256,6 +256,175 @@ test.describe('day-plan-lean', () => {
   })
 })
 
+// ── the day note is never overwritten blind ──────────────────────────────────────────
+test.describe('day-note-known', () => {
+  // POST /api/day-notes REPLACES the day's note, and GET only answers from today forward. So
+  // a past day's note (which only /api/month carries) and a read that failed both looked like
+  // « no note »: ＋ opened an empty composer, and saving it wiped the text (2026-12-28).
+  const TODAY = todayLocalDay()
+  const YESTERDAY = addLocalDays(TODAY, -1)
+  const OLD = 'Rapporter les livres à la bibliothèque avant la fermeture, puis passer chez grand-maman'
+
+  interface Store {
+    text: string | null
+    /** Answer every read that carries the note with a 500. */
+    down: boolean
+    posts: { date: number; text: string }[]
+  }
+
+  // One note on `date`, served exactly as the Worker does: /api/month for any day in the
+  // window, /api/day-notes for today and later only.
+  async function openNoteDay(page: Page, date: number, init: Partial<Store> = {}, opts: { focus?: boolean; guest?: boolean } = {}) {
+    const store: Store = { text: OLD, down: false, posts: [], ...init }
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await mockApi(page, { signedIn: !opts.guest })
+    const answer = (body: unknown) => ({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+    await page.route('**/api/month**', (route) => {
+      if (store.down) return route.fulfill({ status: 500, body: 'nope' })
+      const dayNotes = [
+        // The calendar shares this cache entry when the day opens its grid, so a frame can
+        // hold other days' notes: the page must pick its own.
+        { id: 'n2', text: 'Une autre journée', member_id: null, day: addLocalDays(date, 3) },
+        ...(store.text === null ? [] : [{ id: 'n1', text: store.text, member_id: null, day: date }]),
+      ]
+      return route.fulfill(answer({ events: [], meals: [], tasks: [], dayNotes, todos: [], trips: [], tripPlans: [], habits: [] }))
+    })
+    await page.route('**/api/day-notes**', (route) => {
+      const req = route.request()
+      if (req.method() === 'POST') {
+        const body = req.postDataJSON() as { date: number; text: string }
+        store.posts.push(body)
+        store.text = body.text
+        return route.fulfill(answer({ ok: true }))
+      }
+      if (req.method() === 'DELETE') {
+        store.text = null
+        return route.fulfill(answer({ ok: true }))
+      }
+      if (store.down) return route.fulfill({ status: 500, body: 'nope' })
+      const notes = store.text === null || date < TODAY ? [] : [{ id: 'n1', date, text: store.text, member_id: null, updated_at: date }]
+      return route.fulfill(answer({ notes }))
+    })
+    if (opts.guest) {
+      await page.route('**/api/guest/whoami**', (route) => route.fulfill(answer({ kind: 'showcase' })))
+      await page.addInitScript(() => localStorage.setItem('babillard-guest-token', 'e2e-guest-token'))
+    }
+    await seedState(page, { theme: 'day', audience: 'parent', lang: 'fr', surface: 'mobile' })
+    await page.goto(`/kitchen/day/${date}${opts.focus ? '?focus=note' : ''}`)
+    await expect(page.locator('.day-plan__sections')).toBeVisible({ timeout: 15_000 })
+    return store
+  }
+
+  const noteBox = (page: Page) => page.locator('.day-plan__note')
+  const chip = (page: Page) => noteBox(page).locator('.kitchen__note-chip')
+  const plus = (page: Page) => noteBox(page).locator('.kitchen__note-add')
+  const field = (page: Page) => noteBox(page).locator('.edit-field__input')
+
+  // Per child, not document.scrollWidth: the scene body clips, so that one reads 0.
+  async function expectNoteFits(page: Page) {
+    for (const width of [320, 390, 820]) {
+      await page.setViewportSize({ width, height: 844 })
+      const over = () =>
+        noteBox(page).evaluate((box) =>
+          [box, ...box.querySelectorAll('*')]
+            .filter((e) => {
+              const r = e.getBoundingClientRect()
+              return r.width > 0 && (r.right > window.innerWidth + 0.5 || r.left < -0.5)
+            })
+            .map((e) => e.className),
+        )
+      await expect.poll(over, { message: `the note overflows at ${width}px` }).toEqual([])
+    }
+  }
+
+  test('a past day shows its note, and a tap opens the composer pre-filled', async ({ page }) => {
+    const store = await openNoteDay(page, YESTERDAY)
+    await expect(chip(page)).toContainText(OLD)
+    await expect(plus(page)).toHaveCount(0)
+    await expectNoteFits(page)
+    await chip(page).click()
+    await expect(field(page)).toHaveValue(OLD)
+    await expectNoteFits(page)
+    // …and the save shows the new text, posted to that same day.
+    await field(page).fill('Livres rapportés')
+    await page.keyboard.press('Enter')
+    await expect(chip(page)).toContainText('Livres rapportés')
+    expect(store.posts).toEqual([{ date: YESTERDAY, text: 'Livres rapportés' }])
+  })
+
+  test('?focus=note on a past day opens the composer pre-filled', async ({ page }) => {
+    await openNoteDay(page, YESTERDAY, {}, { focus: true })
+    await expect(field(page)).toHaveValue(OLD)
+    await expect(page).not.toHaveURL(/focus=/)
+  })
+
+  for (const { name, date } of [
+    { name: 'today', date: TODAY },
+    { name: 'a past day', date: YESTERDAY },
+  ]) {
+    test(`a failed read on ${name} offers « Réessayer », never ＋, and the retry brings the note back`, async ({ page }) => {
+      const store = await openNoteDay(page, date, { down: true })
+      const retry = noteBox(page).getByRole('button', { name: 'Réessayer' })
+      await expect(retry).toBeVisible({ timeout: 15_000 })
+      await expect(plus(page)).toHaveCount(0)
+      await expectNoteFits(page)
+      store.down = false
+      await retry.click()
+      await expect(chip(page)).toContainText(OLD)
+    })
+  }
+
+  test('while the read is pending there is no ＋ yet', async ({ page }) => {
+    // Never answered: the page keeps waiting.
+    await openNoteDay(page, YESTERDAY)
+    await page.route('**/api/month**', () => {})
+    await page.route('**/api/day-notes**', () => {})
+    await page.goto(`/kitchen/day/${addLocalDays(TODAY, -5)}`)
+    await expect(noteBox(page).locator('.loading')).toBeVisible({ timeout: 15_000 })
+    await expect(plus(page)).toHaveCount(0)
+  })
+
+  test('?focus=note waits out a failed read, then opens seeded', async ({ page }) => {
+    const store = await openNoteDay(page, YESTERDAY, { down: true }, { focus: true })
+    const retry = noteBox(page).getByRole('button', { name: 'Réessayer' })
+    await expect(retry).toBeVisible({ timeout: 15_000 })
+    await expect(field(page)).toHaveCount(0)
+    store.down = false
+    await retry.click()
+    await expect(field(page)).toHaveValue(OLD)
+  })
+
+  test('a day with no note still offers ＋, and a saved note never leaves ＋ behind', async ({ page }) => {
+    const store = await openNoteDay(page, YESTERDAY, { text: null })
+    await plus(page).click()
+    await expect(field(page)).toHaveValue('')
+    await field(page).fill('Première note')
+    // The refetch after the save fails: the page must still know the note exists.
+    store.down = true
+    await page.keyboard.press('Enter')
+    await expect(chip(page)).toContainText('Première note')
+    await expect(plus(page)).toHaveCount(0)
+  })
+
+  test('clearing a past note offers an undo that restores its text', async ({ page }) => {
+    const store = await openNoteDay(page, YESTERDAY)
+    await chip(page).click()
+    await noteBox(page).getByRole('button', { name: 'Supprimer la note' }).click()
+    await expect(plus(page)).toBeVisible()
+    await expect.poll(() => store.text).toBeNull()
+    await page.getByRole('button', { name: 'Annuler' }).click()
+    await expect(chip(page)).toContainText(OLD)
+    expect(store.posts).toEqual([{ date: YESTERDAY, text: OLD }])
+  })
+
+  test('a read-only guest reads a past note as plain text', async ({ page }) => {
+    await openNoteDay(page, YESTERDAY, {}, { guest: true })
+    await expect(chip(page)).toContainText(OLD)
+    await expect(noteBox(page).locator('button, input, textarea')).toHaveCount(0)
+  })
+})
+
 // ── folded from day-meal-tap.spec.ts ──────────────────────────────────────────────
 test.describe('day-meal-tap', () => {
   // THE DAY SCENE'S MEAL ROW OPENS ITS RECIPE — the same contract the week grid pins.

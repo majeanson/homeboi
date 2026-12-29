@@ -152,8 +152,9 @@ const PATH_KEYS: Record<string, string[][]> = {
   // Planning a leftover CREATES a meal row (possibly today's) → history + month too.
   'meal-leftovers': [['leftovers'], ['board'], ['meal-history'], ['month']],
   'meal-ideas': [['meal-ideas']],
-  // Per-day memo pinned to the meal week; today's shows on the board.
-  'day-notes': [['day-notes'], ['board']],
+  // Per-day memo pinned to the meal week; today's shows on the board. ['month'] too: the
+  // calendar shows them, and a PAST day's note is read nowhere else.
+  'day-notes': [['day-notes'], ['board'], ['month']],
   // « Mots » — the fridge. Since 0142 the per-face waiting dot, the Souvenirs shelf and the
   // author's outbox read the same table through ['mots'] (lib/mots), so nudge both.
   notes: [['board'], ['mots']],

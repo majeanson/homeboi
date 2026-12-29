@@ -387,6 +387,15 @@
 .day-plan__note {
   margin-bottom: 10px;
 }
+/* Still reading the note: one line, the height of the « ＋ Note » it may become. */
+.day-plan__note .loading {
+  display: flex;
+  align-items: center;
+  min-height: 2.4rem;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-sm);
+}
 /* Day page: the day's sections (à compléter, meals, agenda) below the note. */
 .day-plan__sections {
   margin-top: 18px;

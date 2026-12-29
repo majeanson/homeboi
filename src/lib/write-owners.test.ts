@@ -71,8 +71,9 @@ const OWNED: Record<string, Owned> = {
     requiredKeys: ['HOME_PROJECTS_KEY', 'BOARD_KEY', 'MONTH_KEY'],
   },
   'day-notes': {
-    // The day scene AND /api/board (today's note shows on the wall).
-    requiredKeys: ['DAY_NOTES_KEY', 'BOARD_KEY'],
+    // The day scene, /api/board (today's note shows on the wall) AND /api/month (the
+    // calendar, and the only read that carries a past day's note).
+    requiredKeys: ['DAY_NOTES_KEY', 'BOARD_KEY', 'MONTH_KEY'],
   },
   trips: {
     // The voyage list AND /api/month (each trip is a calendar band).

@@ -75,7 +75,7 @@ export function DayEditor({
   loved?: Set<string>
   suppers: MealRow[]
   mealsFor: (date: number, slot: string) => MealRow[]
-  note: DayNoteRow | undefined
+  note: Pick<DayNoteRow, 'text'> | undefined
   recipeFor: (m: MealRow) => Recipe | undefined
   memberName: (id: string | null | undefined) => string
   // Fired only for a meal that RESOLVED a recipe — the page sends the tap straight to
