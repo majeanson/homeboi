@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import '../styles/habits.css'
 import { useT } from '../i18n'
-import { api } from '../lib/api'
+import { api, isUnauthorized } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { isGuest } from '../lib/device'
 import { useProfile } from '../lib/profile'
@@ -25,6 +25,7 @@ import {
 } from '../lib/habits'
 import { SceneHead } from '../components/SceneHead'
 import { EmptyState } from '../components/EmptyState'
+import { loadStateOf, PairPrompt } from '../components/Fallback'
 import { Disclosure } from '../components/Disclosure'
 import { RowActions } from '../components/RowActions'
 import { ListRow } from '../components/ListRow'
@@ -59,7 +60,8 @@ export function HabitudesPage() {
   const today = habitToday()
   const [openId, setOpenId] = useState<string | null>(null)
 
-  const { data } = useHabits()
+  const habitsQ = useHabits()
+  const { data } = habitsQ
   const habits = data?.habits ?? []
   const days = data?.days ?? []
 
@@ -117,8 +119,12 @@ export function HabitudesPage() {
     </div>
   )
 
+  if (isUnauthorized(habitsQ.error)) return <PairPrompt />
+  // Until the server answers, neither « aucune habitude » nor « tout est réglé » is known.
+  const wait = loadStateOf(habitsQ, { shape: 'row', count: 4 })
+
   return (
-    <div className="scene habitudes" aria-label={fn.checkin}>
+    <div className="scene habitudes"aria-label={fn.checkin}>
       <SceneHead title={fn.checkin} icon="repeat-bold" card="habits" onClose={close} />
       <div className="scene__body habitudes__body">
         {/* Whose day is this? Picking here sets the device's face, like the board's
@@ -136,10 +142,11 @@ export function HabitudesPage() {
         {/* « Le défi du jour » — the day-long family défi, drawn and checked off
             here (the morning ritual: this scene auto-opens on a new local day) as
             well as on the board card. Above the habits, and shown even when there
-            are none — a household with no habits can still have a défi. */}
-        <DefiBlock payload={data} today={today} />
+            are none — a household with no habits can still have a défi. Not before the
+            read lands: « Pige un défi » would say none was taken today. */}
+        {data && <DefiBlock payload={data} today={today} />}
 
-        {mine.length === 0 ? (
+        {wait ?? (mine.length === 0 ? (
           <EmptyState
             tone="calm"
             action={{ to: '/habitude/new', label: fn.add, icon: 'plus-bold' }}
@@ -161,7 +168,7 @@ export function HabitudesPage() {
               </Disclosure>
             )}
           </>
-        )}
+        ))}
 
         {/* « En pause » — paused habits are invisible to visibleHabits (every other
             surface), so this is the ONLY door back: name it + « Reprendre », plus the

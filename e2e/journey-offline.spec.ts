@@ -1,7 +1,8 @@
 import { type Locator, type Page, test as test2, type Request, test as test3, test as test4, test as test7, type WebSocketRoute, test as test8, test as test10 } from '@playwright/test'
-import { test, expect, test as base } from './fixtures'
+import { test, expect, stubGet, test as base } from './fixtures'
 import { mockApi, seedState, type Theme, BOARD, CERCLE } from './mocks'
 import { boxOf, settled } from './measure'
+import { todayLocalDay, addLocalDays } from '../src/lib/localDay'
 
 // JOURNEY — OFFLINE, ERRORS & RECOVERY (review #43; was error-paths.spec.ts + offline-boot.spec.ts + offline-outbox.spec.ts + recovery.spec.ts + degraded-states.spec.ts + gap-states.spec.ts + data-staleness.spec.ts + realtime.spec.ts + midsession.spec.ts + pull-to-refresh.spec.ts).
 //
@@ -241,7 +242,6 @@ test.describe('error-paths', () => {
 test.describe('a section list says when it did not load', () => {
   test.beforeEach(async ({ app }) => app.boot())
 
-  type Answer = 'hold' | number | object
   const carnet = (id: string, name: string) => ({ id, name, parentId: null, kind: 'home', mediaKey: null, color: '#88a36f', facts: null, installedAt: null, lifespanMonths: null, linkId: null, notes: null, sort: 0 })
   const shop = (id: string, name: string) => ({ id, name, category: null, phone: '514-555-0100', email: null, address: null, website: null, notes: null, photoKey: null, colour: null })
   const SHOPS = { businesses: [shop('b1', 'Plomberie Roy'), shop('b2', 'Clinique du Parc')] }
@@ -260,22 +260,6 @@ test.describe('a section list says when it did not load', () => {
       stays: ['h3', '.operator__pets-add'],
     },
   ]
-
-  /** Answer GET /api/<path> (a number is a failing status); `set` changes the next GET. */
-  async function stubGet(page: Page, path: string, first: Answer) {
-    const state = { answer: first, failures: 0 }
-    await page.route(
-      (url) => url.pathname === `/api/${path}` && !url.search,
-      (route) => {
-        if (route.request().method() !== 'GET') return route.fallback()
-        if (state.answer === 'hold') return // never answered: the read stays in flight
-        if (typeof state.answer !== 'number') return route.fulfill({ json: state.answer })
-        state.failures++
-        return route.fulfill({ status: state.answer, json: { error: 'panne' } })
-      },
-    )
-    return state
-  }
 
   for (const l of LISTS) {
     const staysPut = async (list: Locator) => {
@@ -389,6 +373,153 @@ test.describe('a section list says when it did not load', () => {
     await expect.poll(() => asked, { timeout: 15_000 }).toBeGreaterThanOrEqual(3)
     await expect(list.getByText('Notre maison', { exact: true })).toBeVisible()
     await expect(page.locator('.load-error')).toHaveCount(0)
+  })
+})
+
+// ───────────── « Avant de partir » (2026-12-28) ─────────────
+// The scene read `.data` alone: with the month read pending or refused it said « Rien de prévu
+// aujourd'hui. », and the corvées and the day note were gone without a word. Its checklists
+// (TodoSection) said « Rien pour l'instant ».
+test.describe('« Avant de partir » says when it did not load', () => {
+  test.beforeEach(async ({ app }) => app.boot())
+
+  const DAY = todayLocalDay()
+  const TOMORROW = addLocalDays(DAY, 1)
+  const NO_PLAN = 'Rien de prévu aujourd’hui.'
+  const NO_LISTS = 'Rien pour l’instant.'
+  const monthOf = (day: number) => ({
+    events: [{ id: 'ev1', title: 'Dentiste de Léa', at: day + 9 * 3600, all_day: 0, member_id: 'm3', day }],
+    tasks: [{ id: 'tk1', taskId: 'tk1', source: 'task', title: 'Sortir le bac bleu', color: '#88A36F', icon: null, kind: null, who_id: 'm2', day, done: false, recurring: false, soon: false }],
+    dayNotes: [{ id: 'dn1', text: 'Sans gluten ce soir', member_id: null, day }],
+  })
+  const NO_MONTH = { events: [], tasks: [], dayNotes: [] }
+  const LISTS = { todos: [{ id: 'dep1', title: 'Fermer les fenêtres', day: DAY, member_id: null, done_at: null, position: 0, section: 'Sac de voyage', source_template_id: 'tpl9' }] }
+
+  const plan = (page: Page) => page.locator('.departure__events')
+  const lists = (page: Page) => page.locator('.departure__body .todo-sec')
+  const retryIn = (l: Locator) => l.getByRole('button', { name: 'Réessayer' })
+  const monthRows = async (page: Page) => {
+    await expect(plan(page).getByText('Dentiste de Léa')).toBeVisible()
+    await expect(page.getByText('Sortir le bac bleu')).toBeVisible()
+    await expect(page.getByText('Sans gluten ce soir')).toBeVisible()
+  }
+  const fits = async (page: Page, width: number) => {
+    const over = () =>
+      page.locator('.scene').evaluate((el, w) => [...el.querySelectorAll('*')].filter((c) => c.getBoundingClientRect().right > w + 1).map((c) => c.className), width)
+    await expect.poll(over, { message: `overflow at ${width}px` }).toEqual([])
+  }
+
+  for (const width of [320, 390, 820]) {
+    test(`at ${width}px: both reads failing give one retry each and no empty text, and each retry brings its rows`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 860 })
+      const month = await stubGet(page, 'month', 500, { anyQuery: true })
+      const todos = await stubGet(page, 'todos', 500)
+      await page.goto('/board/departure')
+      await expect(retryIn(plan(page))).toBeVisible({ timeout: 20_000 })
+      await expect(retryIn(lists(page))).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByText(NO_PLAN)).toHaveCount(0)
+      await expect(page.getByText(NO_LISTS)).toHaveCount(0)
+      await expect(lists(page).getByText('Listes de départ')).toBeVisible()
+      await expect(lists(page).locator('.sec-label__actbtn')).toBeVisible()
+      await fits(page, width)
+
+      month.answer = monthOf(DAY)
+      await retryIn(plan(page)).click()
+      await monthRows(page)
+      await expect(retryIn(plan(page))).toHaveCount(0)
+      todos.answer = LISTS
+      await retryIn(lists(page)).click()
+      await expect(lists(page).locator('.todo-fold', { hasText: 'Sac de voyage' })).toBeVisible()
+      await expect(page.locator('.load-error')).toHaveCount(0)
+      await fits(page, width)
+    })
+  }
+
+  test('reads in flight show the rows’ shape, true empty answers show the empty texts', async ({ page }) => {
+    const month = await stubGet(page, 'month', 'hold', { anyQuery: true })
+    const todos = await stubGet(page, 'todos', 'hold')
+    await page.goto('/board/departure')
+    await expect(plan(page).locator('.skeleton')).toBeVisible({ timeout: 15_000 })
+    await expect(lists(page).locator('.skeleton')).toBeVisible()
+    await expect(page.getByText(NO_PLAN)).toHaveCount(0)
+    await expect(page.getByText(NO_LISTS)).toHaveCount(0)
+
+    month.answer = NO_MONTH
+    todos.answer = { todos: [] }
+    await page.reload()
+    await expect(page.getByText(NO_PLAN)).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByText(NO_LISTS)).toBeVisible()
+    await expect(page.locator('.skeleton, .load-error')).toHaveCount(0)
+  })
+
+  test('?day= another day fails and recovers the same way', async ({ page }) => {
+    const month = await stubGet(page, 'month', 500, { anyQuery: true })
+    await page.goto(`/board/departure?day=${TOMORROW}`)
+    await expect(retryIn(plan(page))).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByText(NO_PLAN)).toHaveCount(0)
+    month.answer = monthOf(TOMORROW)
+    await retryIn(plan(page)).click()
+    await monthRows(page)
+  })
+
+  test('a failed refetch keeps the rows', async ({ page }) => {
+    const month = await stubGet(page, 'month', monthOf(DAY), { anyQuery: true })
+    const todos = await stubGet(page, 'todos', LISTS)
+    await page.goto('/board/departure')
+    await monthRows(page)
+    month.answer = 500
+    todos.answer = 500
+    // Coming back to the tab refetches a live read; three refusals and it counts as failed.
+    await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+    await expect.poll(() => Math.min(month.failures, todos.failures), { timeout: 20_000 }).toBeGreaterThanOrEqual(3)
+    await settled(page)
+    await monthRows(page)
+    await expect(lists(page).locator('.todo-fold', { hasText: 'Sac de voyage' })).toBeVisible()
+    await expect(page.locator('.load-error')).toHaveCount(0)
+  })
+
+  test('an item added over a failed read does not pass for the whole list', async ({ page }) => {
+    await stubGet(page, 'todos', 500)
+    await page.goto('/board/departure')
+    await expect(retryIn(lists(page))).toBeVisible({ timeout: 20_000 })
+    await lists(page).locator('.sec-label__actbtn').click()
+    const posted = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/api/todos'))
+    await lists(page).locator('.edit-field input.input').fill('Gourde')
+    await page.keyboard.press('Enter')
+    await posted
+    await expect(lists(page).locator('.edit-field')).toHaveCount(0)
+    await expect(retryIn(lists(page))).toBeVisible({ timeout: 20_000 })
+    await expect(lists(page).locator('.todo-fold')).toHaveCount(0)
+  })
+
+  test('a read-only guest is told too, and still sees no empty frame', async ({ page }) => {
+    await page.route('**/api/guest/whoami**', (route) => route.fulfill({ json: { kind: 'showcase' } }))
+    await page.addInitScript(() => localStorage.setItem('babillard-guest-token', 'e2e-guest-token'))
+    const todos = await stubGet(page, 'todos', 500)
+    await page.goto('/board/departure')
+    await expect(retryIn(lists(page))).toBeVisible({ timeout: 20_000 })
+    todos.answer = { todos: [] }
+    await retryIn(lists(page)).click()
+    await expect(lists(page)).toHaveCount(0)
+  })
+
+  test('a signed-out device meets one pairing prompt, not a retry', async ({ page }) => {
+    await stubGet(page, 'month', 401, { anyQuery: true })
+    await stubGet(page, 'todos', 401)
+    await page.goto('/board/departure')
+    await expect(page.locator('.pairprompt')).toHaveCount(1, { timeout: 15_000 })
+    await expect(page.locator('.load-error')).toHaveCount(0)
+    await expect(page.getByText(NO_PLAN)).toHaveCount(0)
+  })
+
+  test('the board card says it once', async ({ page }) => {
+    await stubGet(page, 'todos', 500)
+    await page.goto('/board')
+    const card = page.locator('.wg-slot[data-card="departure"]')
+    await card.scrollIntoViewIfNeeded({ timeout: 15_000 })
+    await expect(retryIn(card)).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByText('Aucune liste de départ')).toHaveCount(0)
+    await expect(page.locator('.load-error')).toHaveCount(1)
   })
 })
 

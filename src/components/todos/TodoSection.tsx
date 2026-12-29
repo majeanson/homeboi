@@ -3,6 +3,7 @@ import { CheckDisc } from '../CheckDisc'
 import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { EmptyState } from '../EmptyState'
+import { loadStateOf } from '../Fallback'
 import { api } from '../../lib/api'
 import { useWrite, writeFailed } from '../../lib/write'
 import { newRowId } from '../../lib/rowId'
@@ -120,7 +121,10 @@ export function TodoSection({
   const scope = day ?? null
 
   const key = todosKey(scope)
-  const { data } = useQuery({ queryKey: key, queryFn: () => api<TodosData>(todosPath(scope)), ...live })
+  const todosQ = useQuery({ queryKey: key, queryFn: () => api<TodosData>(todosPath(scope)), ...live })
+  const { data } = todosQ
+  // No answer yet, or a cold read that failed: « rien » may only be said once the server did.
+  const wait = loadStateOf(todosQ, { shape: 'row', count: 2 })
   // Bulletproof calm-delete (the shared hook): hide cleared/deleted rows + filter
   // them out and await a refetch before un-hiding so the live poll can't flash a
   // just-removed row back.
@@ -206,7 +210,9 @@ export function TodoSection({
       section: asDeparture ? t.departure.adhocSection : null,
       source_template_id: asDeparture ? DEPARTURE_ADHOC : null,
     }
-    const insert = (d: TodosData | undefined): TodosData => (d ? { ...d, todos: [...d.todos, row] } : { todos: [row] })
+    // Nothing cached, nothing to paint on: a list made of this one row would pass for the
+    // server's answer, and read « rien » once the row is undone.
+    const insert = (d: TodosData | undefined) => (d ? { ...d, todos: [...d.todos, row] } : d)
     await createWithUndo({
       endpoint: 'todos',
       body: asDeparture
@@ -304,8 +310,10 @@ export function TodoSection({
   }
 
   const templates = templatesQ.data?.templates ?? []
-  // Nothing yet + read-only (guest) → render nothing rather than an empty frame.
-  if (ro && all.length === 0) return null
+  // Nothing yet + read-only (guest) → render nothing rather than an empty frame. A failed
+  // read is not « nothing »: « Avant de partir » would lose its lists without a word.
+  const failed = data === undefined && todosQ.isError
+  if (ro && all.length === 0 && !failed) return null
   // Embedded glance (Demain) with nothing in scope → render nothing, not an empty
   // add-frame.
   if (hideWhenEmpty && all.length === 0) return null
@@ -396,7 +404,7 @@ export function TodoSection({
     >
       <SecLabel nested label={title} icon={icon} count={openCount && !loneFold ? openCount : undefined} action={action} />
 
-      {all.length === 0 && !ro ? (
+      {wait ?? (all.length === 0 && !ro ? (
         <EmptyState tone="calm">{emptyText ?? t.todos.empty}</EmptyState>
       ) : (
         <div className="todo-rows">
@@ -467,7 +475,7 @@ export function TodoSection({
             ),
           )}
         </div>
-      )}
+      ))}
 
       {!ro && picker !== 'none' && (
         <EntityCombobox<TodoTemplate>

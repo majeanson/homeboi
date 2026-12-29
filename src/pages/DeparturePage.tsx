@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
 import { useT, useLang } from '../i18n'
-import { api } from '../lib/api'
+import { api, isUnauthorized } from '../lib/api'
 import { live } from '../lib/query'
 import { type Weather, type DayOutlook, weatherIcon, weatherTint, weatherTip } from '../lib/weather'
 import { useBoardData } from '../lib/queryHooks'
@@ -15,6 +15,7 @@ import { formatDayLong, capitalize } from '../lib/format'
 import { MONTH_KEY, WEATHER_KEY } from '../lib/queryKeys'
 import { SceneHead } from '../components/SceneHead'
 import { EmptyState } from '../components/EmptyState'
+import { loadStateOf, PairPrompt } from '../components/Fallback'
 import { TodoSection } from '../components/todos/TodoSection'
 import { SectionAdd, useSectionAdd } from '../components/SectionAdd'
 import { Act } from '../components/board/Act'
@@ -63,7 +64,8 @@ export function DeparturePage() {
 
   // That day's events + corvées + fridge note, from the same /api/month window the
   // calendar + the day page use (DST-safe, recurring expanded server-side).
-  const data = useQuery({ queryKey: [...MONTH_KEY, day, addLocalDays(day, 1)], queryFn: () => api<DepMonth>(`month?from=${day}&to=${addLocalDays(day, 1)}`), ...live }).data
+  const month = useQuery({ queryKey: [...MONTH_KEY, day, addLocalDays(day, 1)], queryFn: () => api<DepMonth>(`month?from=${day}&to=${addLocalDays(day, 1)}`), ...live })
+  const data = month.data
   const events = data?.events ?? []
   const roster = useFaceRoster(members, events) // + the animals, when one is FOR a rendez-vous (review #31)
   // The day's recurring rotation chores (whose turn it is) + today's one-off « À
@@ -84,8 +86,13 @@ export function DeparturePage() {
   const tomorrow = wx?.tomorrow ?? null
   const tomorrowTip = tomorrow ? weatherTip({ bucket: tomorrow.bucket, isDay: true, tempC: tomorrow.lowC }) : null
 
+  if (isUnauthorized(month.error)) return <PairPrompt />
+  // One read feeds the plan, the corvées and the day note: its wait, or its one retry, is
+  // said once, in the plan section.
+  const wait = loadStateOf(month, { shape: 'row', count: 3 })
+
   return (
-    <div className="scene departure" aria-label={title}>
+    <div className="scene departure"aria-label={title}>
       <SceneHead card="todos" title={title} icon="key-bold" onClose={close} />
       <div className="scene__body departure__body">
         {/* Weather + the one dressing tip — the first glance before the door. */}
@@ -144,7 +151,7 @@ export function DeparturePage() {
         {/* The day's plan — a read-only reminder of what it holds before you go. */}
         <section className="departure__events">
           <h2 className="departure__h mono">{t.departure.today}</h2>
-          {events.length === 0 ? (
+          {wait ?? (events.length === 0 ? (
             <EmptyState tone="calm">{t.departure.noEvents}</EmptyState>
           ) : (
             <ul className="departure__agenda">
@@ -168,7 +175,7 @@ export function DeparturePage() {
                 )
               })}
             </ul>
-          )}
+          ))}
         </section>
 
         {/* The day's corvées — whose turn it is, before everyone scatters. Read-only

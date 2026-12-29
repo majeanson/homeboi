@@ -5,6 +5,10 @@
 .todo-sec {
   margin-top: 0.5rem;
 }
+/* The shared ghost row is card-coloured: invisible inside a board card. */
+:is(.bento .todo-sec, .todo-sec.bento) .skeleton__block {
+  background: color-mix(in srgb, var(--ink) 10%, var(--card));
+}
 /* « Tâches », the fifth board view: a lens, one field, then groups. */
 .tasks-view {
   display: flex;

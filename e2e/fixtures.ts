@@ -72,4 +72,25 @@ export const test = base.extend<{ app: App }>({
   },
 })
 
+/** What a stubbed GET answers: never (`hold`), a failing status, or a JSON body. */
+type Answer = 'hold' | number | object
+
+/** Answer GET /api/<path>; set `answer` to change the next one, `failures` counts the refusals.
+ *  Only the bare path, unless `anyQuery` (a windowed read like `month?from=…`). Writes fall
+ *  through. Call it AFTER `app.boot()`: Playwright tries the newest route first. */
+export async function stubGet(page: Page, path: string, first: Answer, opts: { anyQuery?: boolean } = {}) {
+  const state = { answer: first, failures: 0 }
+  await page.route(
+    (url) => url.pathname === `/api/${path}` && (opts.anyQuery || !url.search),
+    (route) => {
+      if (route.request().method() !== 'GET') return route.fallback()
+      if (state.answer === 'hold') return // never answered: the read stays in flight
+      if (typeof state.answer !== 'number') return route.fulfill({ json: state.answer })
+      state.failures++
+      return route.fulfill({ status: state.answer, json: { error: 'panne' } })
+    },
+  )
+  return state
+}
+
 export { expect }

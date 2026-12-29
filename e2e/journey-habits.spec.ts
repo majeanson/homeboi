@@ -1,6 +1,7 @@
 import { type Page, test as test2 } from '@playwright/test'
-import { test, expect, type App } from './fixtures'
-import { mockApi, seedState, BASE, MMID } from './mocks'
+import { test, expect, stubGet, type App } from './fixtures'
+import { mockApi, seedState, BASE, MMID, ROUTES } from './mocks'
+import { settled } from './measure'
 
 // JOURNEY — HABITS & THE DÉFI (review #43; was habits.spec.ts + defi.spec.ts).
 //
@@ -631,6 +632,88 @@ test.describe('habits', () => {
     await page.locator('.habit-form__seg', { hasText: 'Aux X heures' }).click()
     await expect(page.locator('.habit-form__window')).toBeVisible()
     await noOverflow(page, '.scene')
+  })
+
+  // « Le point du jour » flattened its read to `data?.habits ?? []`: pending or refused, it
+  // said « Aucune habitude… » with an add button, and offered a défi as if none was taken.
+  test.describe('the check-in says when it did not load', () => {
+    const EMPTY = 'Aucune habitude de la maisonnée'
+    const SETTLED = 'Tout est réglé'
+    const HABITS = ROUTES.habits as { habits: object[] }
+    const retry = (page: Page) => page.getByRole('button', { name: 'Réessayer' })
+    const open = async (page: Page) => {
+      await page.goto('/board/habitudes')
+      await page.locator('.habitudes').waitFor({ state: 'visible', timeout: 15_000 })
+    }
+    // The header, the faces and the add link never wait on the habits.
+    const frameStays = async (page: Page) => {
+      await expect(page.locator('.scene__head')).toBeVisible()
+      await expect(page.locator('.mswitch__opt', { hasText: 'Maman' })).toBeVisible()
+      await expect(page.locator('.habitudes__manage')).toBeVisible()
+    }
+    const noClaim = async (page: Page) => {
+      await expect(page.getByText(EMPTY)).toHaveCount(0)
+      await expect(page.getByText(SETTLED)).toHaveCount(0)
+      await expect(page.locator('.defi-block')).toHaveCount(0)
+    }
+    // The défi is asked for on this device, so its « Pige un défi » could lie too.
+    test.beforeEach(async ({ page, app }) => {
+      await app.boot({ clock: 'BASE' })
+      await page.addInitScript(() => localStorage.setItem('babillard-habitudes-checkin', JSON.stringify({ autoOpen: false, reminders: false, defi: true })))
+    })
+
+    for (const width of [320, 390, 820]) {
+      test(`at ${width}px: a failed cold read offers « Réessayer », never an empty text, and the retry brings the rows`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 860 })
+        const read = await stubGet(page, 'habits', 500)
+        await open(page)
+        await expect(retry(page)).toBeVisible({ timeout: 20_000 })
+        await noClaim(page)
+        await frameStays(page)
+        await noOverflow(page, '.habitudes')
+
+        read.answer = HABITS
+        await retry(page).click()
+        await expect(row(page, 'Marcher dehors')).toBeVisible()
+        await expect(page.locator('.defi-block')).toBeVisible()
+        await expect(retry(page)).toHaveCount(0)
+        await noOverflow(page, '.habitudes')
+      })
+    }
+
+    test('a read in flight shows the rows’ shape, a true empty answer the empty text', async ({ page }) => {
+      const read = await stubGet(page, 'habits', 'hold')
+      await open(page)
+      await expect(page.locator('.habitudes .skeleton')).toBeVisible()
+      await noClaim(page)
+      await frameStays(page)
+
+      read.answer = { ...HABITS, habits: [] }
+      await page.reload()
+      await expect(page.getByText(EMPTY)).toBeVisible({ timeout: 15_000 })
+      await expect(page.locator('.skeleton, .load-error')).toHaveCount(0)
+    })
+
+    test('a failed refetch keeps the rows', async ({ page }) => {
+      const read = await stubGet(page, 'habits', HABITS)
+      await open(page)
+      await expect(row(page, 'Marcher dehors')).toBeVisible()
+      read.answer = 500
+      // Coming back to the tab refetches a live read; three refusals and it counts as failed.
+      await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+      await expect.poll(() => read.failures, { timeout: 20_000 }).toBeGreaterThanOrEqual(3)
+      await settled(page)
+      await expect(row(page, 'Marcher dehors')).toBeVisible()
+      await expect(page.locator('.load-error')).toHaveCount(0)
+    })
+
+    test('a signed-out device meets one pairing prompt, not a retry', async ({ page }) => {
+      await stubGet(page, 'habits', 401)
+      await page.goto('/board/habitudes')
+      await expect(page.locator('.pairprompt')).toHaveCount(1, { timeout: 15_000 })
+      await expect(page.locator('.load-error')).toHaveCount(0)
+      await expect(page.getByText(EMPTY)).toHaveCount(0)
+    })
   })
 
   // The cell before today's, in grid order. A bare `:has(+ …)` is not enough: since

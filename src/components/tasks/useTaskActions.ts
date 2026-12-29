@@ -162,7 +162,8 @@ export function useTaskActions(scope: QueryKey = BOARD_KEY) {
       body: { ...w.body, id },
       affectedKeys: w.affectedKeys,
       optimistic: (client) => {
-        client.setQueryData<TodosData>(TODOS_KEY, (d) => ({ todos: [...(d?.todos ?? []), row] }))
+        // Nothing cached stays so: one row alone would pass for the whole list (TodoSection).
+        client.setQueryData<TodosData>(TODOS_KEY, (d) => (d ? { ...d, todos: [...d.todos, row] } : d))
         if (item.onBoard) client.setQueriesData<BoardFrame>({ queryKey: BOARD_KEY }, (d) => (d?.tasks ? { ...d, tasks: [...d.tasks, item] } : d))
         client.setQueriesData<TasksFrame>({ queryKey: TASKS_KEY }, (d) => (d ? { ...d, tasks: [...d.tasks, item] } : d))
       },
