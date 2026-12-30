@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useT, useLang } from '../../i18n'
 import { imgUrl } from '../../lib/image'
 import { formatDayLong, capitalize as cap } from '../../lib/format'
@@ -17,7 +18,7 @@ import { tripDays, tripDateLabel, type Trip, type TripNote } from './voyage'
 // paper language as the recipe « Original » view; TripNoteCard is read-only here
 // by construction (no onSave/onDelete → no RowActions). The editor stays one
 // SceneHead toggle away — the album is the default read, never a lock.
-export function VoyageAlbum({ trip, notes, members }: { trip: Trip; notes: TripNote[]; members: Member[] }) {
+export function VoyageAlbum({ trip, notes, members, wait }: { trip: Trip; notes: TripNote[]; members: Member[]; wait?: ReactNode }) {
   const t = useT()
   const { lang } = useLang()
 
@@ -89,9 +90,10 @@ export function VoyageAlbum({ trip, notes, members }: { trip: Trip; notes: TripN
         </section>
       )}
 
-      {photos.length === 0 && days.length === 0 && infoNotes.length === 0 && (
-        <EmptyState tone="calm">{t.voyage.albumEmpty}</EmptyState>
-      )}
+      {wait ??
+        (photos.length === 0 && days.length === 0 && infoNotes.length === 0 && (
+          <EmptyState tone="calm">{t.voyage.albumEmpty}</EmptyState>
+        ))}
     </div>
   )
 }

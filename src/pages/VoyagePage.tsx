@@ -119,6 +119,12 @@ function VoyageInner() {
   const tripFaces = trip.members.length ? allFaces.filter((f) => trip.members.includes(f.id)) : allFaces
   const notes = notesQ.data?.notes ?? []
   const packing = packingQ.data?.items ?? []
+  // Each tab waits for its own read only: failed notes leave the bags alone, and back.
+  const notesWait = loadStateOf(notesQ, { shape: 'row', count: 3 })
+  // A personal bag sits under a face, so its rows need the roster too.
+  const packingWait =
+    loadStateOf(packingQ, { shape: 'row', count: 3 }) ??
+    (packing.some((i) => i.member_id != null && i.packed_at == null) ? loadStateOf(membersQ, { shape: 'row', count: 1 }) : null)
 
   // Finished = the (inclusive) last day is before today, by the local-midnight day
   // convention every trip date uses. No stored flag — derived, like everything year-scale.
@@ -193,7 +199,7 @@ function VoyageInner() {
       />
       <div className="scene__body">
         {album ? (
-          <VoyageAlbum trip={trip} notes={notes} members={membersQ.data?.members ?? []} />
+          <VoyageAlbum trip={trip} notes={notes} members={membersQ.data?.members ?? []} wait={notesWait} />
         ) : (
           <>
             <SubTabs
@@ -207,10 +213,10 @@ function VoyageInner() {
                 { key: 'documents', label: t.voyage.tabDocuments, icon: 'file-text-bold' },
               ]}
             />
-            {vue === 'itineraire' && <VoyageItinerary trip={trip} notes={notes} faces={tripFaces} />}
-            {vue === 'infos' && <VoyageInfos trip={trip} notes={notes} faces={tripFaces} />}
-            {vue === 'bagages' && <PackingList trip={trip} items={packing} faces={tripFaces} />}
-            {vue === 'documents' && <VoyageDocuments trip={trip} notes={notes} />}
+            {vue === 'itineraire' && <VoyageItinerary trip={trip} notes={notes} faces={tripFaces} wait={notesWait} />}
+            {vue === 'infos' && <VoyageInfos trip={trip} notes={notes} faces={tripFaces} wait={notesWait} />}
+            {vue === 'bagages' && <PackingList trip={trip} items={packing} faces={tripFaces} wait={packingWait} />}
+            {vue === 'documents' && <VoyageDocuments trip={trip} notes={notes} wait={notesWait} />}
           </>
         )}
       </div>

@@ -1,6 +1,7 @@
-import { test, expect, type Page, type Request, type Route } from '@playwright/test'
+import { test, expect, type Locator, type Page, type Request, type Route } from '@playwright/test'
 import { mockApi, seedState, BASE } from './mocks'
-import { test as test4 } from './fixtures'
+import { stubGet, test as test4 } from './fixtures'
+import { boxOf, settled } from './measure'
 
 // JOURNEY — VOYAGE (review #43; was voyage.spec.ts + voyage-share.spec.ts + voyage-undated.spec.ts + trips-index.spec.ts).
 //
@@ -10,6 +11,34 @@ import { test as test4 } from './fixtures'
 // Drives the real create → view → add-note → add/pack → edit → delete flow and asserts
 // the correct write fires each time (every mock write returns {ok:true}, so we assert
 // the request, not a refetched outcome — the interactions-*.spec discipline).
+
+// A tab's secondary read that failed (2026-12-29): the scenes flattened it to `[]`, so a bag
+// that never loaded said « Tout est emballé » and a claimed supper looked free.
+const retryIn = (l: Page | Locator) => l.getByRole('button', { name: 'Réessayer' })
+const tab = (page: Page, label: string) => page.locator('.subtabs__opt', { hasText: label })
+
+/** Nothing in the scene, the failure line and its button included, passes the screen's edge. */
+async function fits(page: Page, width: number) {
+  for (const l of [page.locator('.load-error').first(), retryIn(page).first()]) {
+    const b = await boxOf(l)
+    expect(b.x, `left edge at ${width}px`).toBeGreaterThanOrEqual(0)
+    expect(b.x + b.width, `right edge at ${width}px`).toBeLessThanOrEqual(width + 1)
+  }
+  // The tab row scrolls sideways by design, so its own children may pass the edge.
+  const over = () =>
+    page
+      .locator('.scene')
+      .evaluate((el, w) => [...el.querySelectorAll('*')].filter((c) => !c.closest('.subtabs') && c.getBoundingClientRect().right > w + 1).map((c) => c.className), width)
+  await expect.poll(over, { message: `overflow at ${width}px` }).toEqual([])
+}
+
+/** Coming back to the tab refetches a live read; three refusals and it counts as failed. */
+async function failRefetch(page: Page, reads: Awaited<ReturnType<typeof stubGet>>[]) {
+  for (const r of reads) r.answer = 500
+  await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+  await expect.poll(() => Math.min(...reads.map((r) => r.failures)), { timeout: 20_000 }).toBeGreaterThanOrEqual(3)
+  await settled(page)
+}
 
 test.describe('voyage', () => {
   const DAY = 86400
@@ -220,6 +249,153 @@ test.describe('voyage', () => {
     await expectApi(page, 'DELETE', 'trips', () =>
       page.getByRole('button', { name: 'Supprimer', exact: true }).click(),
     )
+  })
+
+  test.describe('a tab says when it did not load', () => {
+    const PACKED = 'Tout est emballé. Bon voyage !'
+    const NO_INFO = 'Rien noté ici pour l’instant.'
+    const NO_DOCS = /^Aucun document\./
+    const NO_ALBUM = /^Rien n’a été noté pendant ce voyage/
+    const PAST = { ...TRIP, start_at: BASE - 9 * DAY, end_at: BASE - 5 * DAY }
+    const DOC = { ...TRIP_NOTES[0], id: 'tn9', category: 'document', text: '', label: 'Billet de train', media_kind: 'image', media_key: 'tn_e2e.pdf' }
+    const FLIGHT = { ...TRIP_NOTES[0], id: 'tn8', category: 'flight', text: 'Vol AC1234' }
+    const NOTES = { notes: [...TRIP_NOTES, DOC, FLIGHT] }
+
+    for (const width of [320, 390, 820]) {
+      test(`at ${width}px: a failed packing read never says all is packed, and the retry brings the rows`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 860 })
+        await stubVoyage(page)
+        const bags = await stubGet(page, 'trip-packing', 500, { anyQuery: true })
+        await page.goto('/voyage/trip1?vue=bagages')
+        await expect(retryIn(page)).toBeVisible({ timeout: 20_000 })
+        await expect(page.getByText(PACKED)).toHaveCount(0)
+        await expect(page.getByLabel('Ajouter à la liste partagée…')).toBeVisible()
+        await expect(page.locator('.scene__head .action-menu__btn')).toBeVisible()
+        await fits(page, width)
+
+        // The other tabs have their own read.
+        await tab(page, 'Itinéraire').click()
+        await expect(page.getByText('Musée des sciences')).toBeVisible()
+        await expect(retryIn(page)).toHaveCount(0)
+
+        await tab(page, 'Bagages').click()
+        bags.answer = { items: PACKING }
+        await retryIn(page).click()
+        await expect(page.getByText('Crème solaire')).toBeVisible()
+        await expect(page.locator('.load-error')).toHaveCount(0)
+      })
+    }
+
+    for (const v of [
+      { vue: 'itineraire', label: 'Itinéraire', empty: null, row: 'Musée des sciences' },
+      { vue: 'infos', label: 'Infos', empty: NO_INFO, row: 'Vol AC1234' },
+      { vue: 'documents', label: 'Documents', empty: NO_DOCS, row: 'Billet de train' },
+    ]) {
+      test(`${v.label}: a failed notes read offers one retry, and leaves the bags alone`, async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 860 })
+        await stubVoyage(page)
+        const notes = await stubGet(page, 'trip-notes', 500, { anyQuery: true })
+        await page.goto(`/voyage/trip1?vue=${v.vue}`)
+        await expect(retryIn(page)).toHaveCount(1, { timeout: 20_000 })
+        if (v.empty) await expect(page.getByText(v.empty)).toHaveCount(0)
+        await expect(page.locator('.voyage-itin__day')).toHaveCount(0)
+        await fits(page, 320)
+
+        await tab(page, 'Bagages').click()
+        await expect(page.getByText('Crème solaire')).toBeVisible()
+        await expect(retryIn(page)).toHaveCount(0)
+
+        await tab(page, v.label).click()
+        notes.answer = NOTES
+        await retryIn(page).click()
+        await expect(page.getByText(v.row).first()).toBeVisible()
+        await expect(page.locator('.load-error')).toHaveCount(0)
+      })
+    }
+
+    test('the album waits for the notes', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 860 })
+      await stubVoyage(page, { trips: [PAST] })
+      const notes = await stubGet(page, 'trip-notes', 500, { anyQuery: true })
+      await page.goto('/voyage/trip1')
+      await expect(retryIn(page.locator('.voyage-album'))).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByText(NO_ALBUM)).toHaveCount(0)
+      await expect(page.locator('.voyage-album__title')).toBeVisible()
+      await fits(page, 320)
+      notes.answer = NOTES
+      await retryIn(page).click()
+      await expect(page.getByText('Passeports dans le sac à dos')).toBeVisible()
+    })
+
+    test('the album still says when nothing was noted', async ({ page }) => {
+      await stubVoyage(page, { trips: [PAST] })
+      await stubGet(page, 'trip-notes', { notes: [] }, { anyQuery: true })
+      await page.goto('/voyage/trip1')
+      await expect(page.getByText(NO_ALBUM)).toBeVisible({ timeout: 15_000 })
+    })
+
+    test('reads in flight show the rows’ shape, true empty answers the empty texts', async ({ page }) => {
+      await stubVoyage(page)
+      const bags = await stubGet(page, 'trip-packing', 'hold', { anyQuery: true })
+      const notes = await stubGet(page, 'trip-notes', 'hold', { anyQuery: true })
+      await page.goto('/voyage/trip1?vue=bagages')
+      await expect(page.locator('.voyage-packing .skeleton')).toBeVisible({ timeout: 15_000 })
+      await expect(page.getByText(PACKED)).toHaveCount(0)
+      await tab(page, 'Infos').click()
+      await expect(page.locator('.voyage-infos .skeleton')).toBeVisible()
+      await expect(page.getByText(NO_INFO)).toHaveCount(0)
+
+      bags.answer = { items: [] }
+      notes.answer = { notes: [] }
+      await page.reload()
+      await expect(page.getByText(NO_INFO)).toBeVisible({ timeout: 15_000 })
+      await tab(page, 'Documents').click()
+      await expect(page.getByText(NO_DOCS)).toBeVisible()
+      await tab(page, 'Bagages').click()
+      await expect(page.getByText(PACKED)).toBeVisible()
+      await expect(page.locator('.skeleton, .load-error')).toHaveCount(0)
+    })
+
+    test('a failed refetch keeps the rows', async ({ page }) => {
+      await stubVoyage(page)
+      const bags = await stubGet(page, 'trip-packing', { items: PACKING }, { anyQuery: true })
+      const notes = await stubGet(page, 'trip-notes', NOTES, { anyQuery: true })
+      await page.goto('/voyage/trip1?vue=bagages')
+      await expect(page.getByText('Crème solaire')).toBeVisible()
+      await failRefetch(page, [bags, notes])
+      await expect(page.getByText('Crème solaire')).toBeVisible()
+      await tab(page, 'Infos').click()
+      await expect(page.getByText('Vol AC1234')).toBeVisible()
+      await expect(page.locator('.load-error')).toHaveCount(0)
+    })
+
+    test('an item added over a failed read does not pass for the whole list', async ({ page }) => {
+      await stubVoyage(page)
+      await stubGet(page, 'trip-packing', 500, { anyQuery: true })
+      await page.goto('/voyage/trip1?vue=bagages')
+      await expect(retryIn(page)).toBeVisible({ timeout: 20_000 })
+      const add = page.getByLabel('Ajouter à la liste partagée…')
+      await add.fill('Gourde')
+      await expectApi(page, 'POST', 'trip-packing', () => add.press('Enter'))
+      await expect(add).toHaveValue('')
+      await expect(retryIn(page)).toBeVisible({ timeout: 20_000 })
+      await expect(page.locator('.voyage-packing__group')).toHaveCount(0)
+      await expect(page.getByText(PACKED)).toHaveCount(0)
+    })
+
+    // A personal bag is named by the roster: with only that read down, its rows had no group
+    // to sit in, and the tab said all was packed.
+    test('a personal bag whose roster did not load is not « all packed »', async ({ page }) => {
+      await stubVoyage(page)
+      await stubGet(page, 'trip-packing', { items: [{ ...PACKING[0], id: 'pk2', member_id: 'm3', text: 'Doudou' }] }, { anyQuery: true })
+      const members = await stubGet(page, 'members', 500)
+      await page.goto('/voyage/trip1?vue=bagages')
+      await expect(retryIn(page.locator('.voyage-packing'))).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByText(PACKED)).toHaveCount(0)
+      members.answer = { members: [{ id: 'm3', display_name: 'Léa', colour: '#C2563A', role: 'child', avatar_kind: null, avatar_ref: null }] }
+      await retryIn(page).click()
+      await expect(page.getByText('Doudou')).toBeVisible()
+    })
   })
 })
 
@@ -520,6 +696,118 @@ test.describe('voyage-share', () => {
       page.locator('.voyage-itin__day').first().getByRole('button', { name: 'On cuisine' }).last().click(),
     ])
     expect(req.postDataJSON()).toMatchObject({ tripId: 'st1', kind: 'meal', slot: 'supper', claim: true, date: START })
+  })
+
+  test.describe('a shared tab says when it did not load', () => {
+    const claim = (o: object) => ({ id: 'c1', shared_trip_id: 'st1', kind: 'gear', text: 'Réchaud', date: null, slot: null, household_id: 'h2', household_label: 'Famille Roy', author_household_id: 'h2', position: 0, created_at: NOW, updated_at: null, ...o })
+    const CLAIMS = { claims: [claim({}), claim({ id: 'c2', kind: 'meal', text: 'Chili', date: START, slot: 'supper' })] }
+    const NO_GEAR = /^Rien encore\. Ajoute ce qu’il faut au groupe/
+    const NO_BAG = /^Tes valises sont vides/
+    const gear = (page: Page) => page.locator('.voyage-packing__group.shared-claims')
+    const bags = (page: Page) => page.locator('.shared-packing')
+    // The trip's own doors never wait on a tab.
+    const doorsStay = async (page: Page) => {
+      await expect(page.getByRole('button', { name: 'Inviter', exact: true })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Modifier le voyage' })).toBeVisible()
+    }
+
+    for (const width of [320, 390, 820]) {
+      test(`at ${width}px: failed claims offer no « On cuisine » and no menu, and the retry shows who cooks`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 860 })
+        await stubShared(page)
+        const claims = await stubGet(page, 'shared-trip-claims', 500, { anyQuery: true })
+        await page.goto('/voyage/partage/st1?vue=repas')
+        await expect(retryIn(page)).toBeVisible({ timeout: 20_000 })
+        await expect(page.getByRole('button', { name: 'On cuisine' })).toHaveCount(0)
+        await expect(page.getByRole('button', { name: 'Écrire le menu' })).toHaveCount(0)
+        await doorsStay(page)
+        await fits(page, width)
+
+        claims.answer = CLAIMS
+        await retryIn(page).click()
+        await expect(page.getByText('Famille Roy cuisine')).toBeVisible()
+        await expect(page.locator('.load-error')).toHaveCount(0)
+      })
+    }
+
+    test('failed claims leave the bags alone, and gear added over them is not the whole list', async ({ page }) => {
+      await stubShared(page)
+      const claims = await stubGet(page, 'shared-trip-claims', 500, { anyQuery: true })
+      await page.goto('/voyage/partage/st1?vue=bagages')
+      await expect(retryIn(gear(page))).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByText(NO_GEAR)).toHaveCount(0)
+      await expect(bags(page).getByText('Passeports')).toBeVisible()
+      await expect(retryIn(bags(page))).toHaveCount(0)
+
+      const add = page.getByLabel('Matériel commun (tente-cuisine, réchaud, glacière…)')
+      await add.fill('Glacière')
+      const posted = page.waitForRequest((r) => r.method() === 'POST' && apiPath(r) === '/api/shared-trip-claims')
+      await add.press('Enter')
+      await posted
+      await expect(add).toHaveValue('')
+      await expect(retryIn(gear(page))).toBeVisible({ timeout: 20_000 })
+      await expect(gear(page).locator('.shared-claims__row')).toHaveCount(0)
+
+      claims.answer = CLAIMS
+      await retryIn(gear(page)).click()
+      await expect(gear(page).getByText('Réchaud', { exact: true })).toBeVisible()
+    })
+
+    test('a failed packing read leaves the gear alone', async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 860 })
+      await stubShared(page, { claims: CLAIMS.claims })
+      const packing = await stubGet(page, 'shared-trip-packing', 500, { anyQuery: true })
+      await page.goto('/voyage/partage/st1?vue=bagages')
+      await expect(retryIn(bags(page))).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByText(NO_BAG)).toHaveCount(0)
+      await expect(gear(page).getByText('Réchaud', { exact: true })).toBeVisible()
+      await fits(page, 320)
+      packing.answer = { items: SHARED_PACKING }
+      await retryIn(bags(page)).click()
+      await expect(bags(page).getByText('Tente 4 places')).toBeVisible()
+      await expect(page.locator('.load-error')).toHaveCount(0)
+    })
+
+    test('a failed notes read leaves the bags and the trip’s doors alone', async ({ page }) => {
+      await stubShared(page)
+      const notes = await stubGet(page, 'shared-trip-notes', 500, { anyQuery: true })
+      await page.goto('/voyage/partage/st1?vue=infos')
+      await expect(retryIn(page)).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByText('Rien noté ici pour l’instant.')).toHaveCount(0)
+      await doorsStay(page)
+      await tab(page, 'Bagages').click()
+      await expect(bags(page).getByText('Passeports')).toBeVisible()
+      await tab(page, 'Infos').click()
+      notes.answer = { notes: SHARED_NOTES }
+      await retryIn(page).click()
+      await expect(page.getByText('Départ 8h')).toBeVisible()
+    })
+
+    test('claims in flight offer no action, true empty answers keep the empty texts', async ({ page }) => {
+      await stubShared(page, { packing: [] })
+      const claims = await stubGet(page, 'shared-trip-claims', 'hold', { anyQuery: true })
+      await page.goto('/voyage/partage/st1?vue=repas')
+      await expect(page.locator('.scene__body .skeleton')).toBeVisible({ timeout: 15_000 })
+      await expect(page.getByRole('button', { name: 'On cuisine' })).toHaveCount(0)
+
+      claims.answer = { claims: [] }
+      await page.reload()
+      await expect(page.getByRole('button', { name: 'On cuisine' }).first()).toBeVisible({ timeout: 15_000 })
+      await tab(page, 'Bagages').click()
+      await expect(page.getByText(NO_GEAR)).toBeVisible()
+      await expect(page.getByText(NO_BAG)).toBeVisible()
+      await expect(page.locator('.skeleton, .load-error')).toHaveCount(0)
+    })
+
+    test('a failed refetch keeps the claims', async ({ page }) => {
+      await stubShared(page)
+      const claims = await stubGet(page, 'shared-trip-claims', CLAIMS, { anyQuery: true })
+      await page.goto('/voyage/partage/st1?vue=repas')
+      await expect(page.getByText('Famille Roy cuisine')).toBeVisible()
+      await failRefetch(page, [claims])
+      await expect(page.getByText('Famille Roy cuisine')).toBeVisible()
+      await expect(page.locator('.load-error')).toHaveCount(0)
+    })
   })
 
   test('a member leaves from the scene foot: leave confirm → keep-copy ask → POST shared-trip-leave → /board', async ({ page }) => {

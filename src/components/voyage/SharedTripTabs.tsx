@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useT } from '../../i18n'
 import { useTabParam } from '../../lib/tabParam'
 import { SubTabs } from '../SubTabs'
@@ -26,6 +27,7 @@ export function SharedTripTabs({
   packing,
   claims,
   myHouseholdId,
+  waits = {},
 }: {
   /** The Trip-shaped view the shared children read (id / dates / media / title). */
   trip: Trip
@@ -35,13 +37,16 @@ export function SharedTripTabs({
   claims: SharedTripClaim[]
   /** '' in the public preview — nobody is « me ». */
   myHouseholdId: string
+  /** What `loadStateOf` says of each read, so only the tab that needs it waits. The preview
+   *  passes none: its one read has answered before it renders this. */
+  waits?: { notes?: ReactNode; packing?: ReactNode; claims?: ReactNode }
 }) {
   const t = useT()
   const [vue, setVue] = useTabParam('vue', 'itineraire', VUES)
   // Pseudo-faces from the roster (id = household id or preview alias) — attribution for
   // notes (sharedNoteToTripNote maps author_household_id → member_id).
   const faces: MemberFace[] = roster.map((m) => ({ id: m.household_id, name: m.label, colour: m.colour, photoUrl: null }))
-  const common = { tripId: trip.id, claims, faces: roster, myHouseholdId }
+  const common = { tripId: trip.id, claims, faces: roster, myHouseholdId, wait: waits.claims }
 
   return (
     <>
@@ -57,18 +62,18 @@ export function SharedTripTabs({
           { key: 'documents', label: t.voyage.tabDocuments, icon: 'file-text-bold' },
         ]}
       />
-      {vue === 'itineraire' && <VoyageItinerary trip={trip} notes={notes} faces={faces} />}
+      {vue === 'itineraire' && <VoyageItinerary trip={trip} notes={notes} faces={faces} wait={waits.notes} />}
       {vue === 'repas' && <SharedMealPlan {...common} start={trip.start_at} end={trip.end_at} />}
-      {vue === 'infos' && <VoyageInfos trip={trip} notes={notes} faces={faces} />}
+      {vue === 'infos' && <VoyageInfos trip={trip} notes={notes} faces={faces} wait={waits.notes} />}
       {vue === 'bagages' && (
         <>
           {/* The trip's common gear leads: it is what a group of friends has to settle
               BEFORE anyone packs a bag (one stove, not four). */}
           <SharedGearList {...common} />
-          <SharedPackingList trip={{ id: trip.id, members: roster.map((r) => ({ ...r, role: '' })) }} items={packing} myHouseholdId={myHouseholdId} />
+          <SharedPackingList trip={{ id: trip.id, members: roster.map((r) => ({ ...r, role: '' })) }} items={packing} myHouseholdId={myHouseholdId} wait={waits.packing} />
         </>
       )}
-      {vue === 'documents' && <VoyageDocuments trip={trip} notes={notes} />}
+      {vue === 'documents' && <VoyageDocuments trip={trip} notes={notes} wait={waits.notes} />}
     </>
   )
 }

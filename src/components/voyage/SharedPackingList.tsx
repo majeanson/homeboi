@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useT } from '../../i18n'
 import { useWrite, writeFailed } from '../../lib/write'
 import { useDeferredRemoval } from '../../lib/useDeferredRemoval'
@@ -24,10 +24,13 @@ export function SharedPackingList({
   trip,
   items,
   myHouseholdId,
+  wait,
 }: {
   trip: Pick<SharedTrip, 'id' | 'members'>
   items: SharedPackingItem[]
   myHouseholdId: string
+  /** The bags' read holds no data yet (`loadStateOf`): shown where my rows would be. */
+  wait?: ReactNode
 }) {
   const t = useT()
   // The public invite preview: nobody is « me », every bag is someone else's, read-only.
@@ -102,7 +105,7 @@ export function SharedPackingList({
           submitLeadingIcon="plus-bold"
           placeholder={t.sharedVoyage.addToMyBag}
         />
-        {mine.length === 0 ? (
+        {wait ?? (mine.length === 0 ? (
           <EmptyState tone="calm">{t.sharedVoyage.myBagEmpty}</EmptyState>
         ) : (
           <ul className="kitchen__pantry">
@@ -120,7 +123,7 @@ export function SharedPackingList({
               />
             ))}
           </ul>
-        )}
+        ))}
       </section>
       )}
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useT, useLang } from '../../i18n'
 import { useWrite, writeFailed, wrote } from '../../lib/write'
@@ -30,7 +30,7 @@ import { scrollBehavior } from '../../lib/motion'
 // each day's composer inherits it. Deleting an entry is held behind the undo toast
 // (a compensating re-POST), matching VoyageInfos.
 
-export function VoyageItinerary({ trip, notes, faces }: { trip: Trip; notes: TripNote[]; faces: MemberFace[] }) {
+export function VoyageItinerary({ trip, notes, faces, wait }: { trip: Trip; notes: TripNote[]; faces: MemberFace[]; wait?: ReactNode }) {
   const t = useT()
   const { lang } = useLang()
   const write = useWrite()
@@ -82,11 +82,12 @@ export function VoyageItinerary({ trip, notes, faces }: { trip: Trip; notes: Tri
   const [params] = useSearchParams()
   const jour = Number(params.get('jour'))
   const rootRef = useRef<HTMLDivElement>(null)
+  const waiting = !!wait // the days mount once the notes are in: scroll then
   useEffect(() => {
     if (!jour || jour < 1) return
     const el = rootRef.current?.querySelector<HTMLElement>(`[data-jour="${jour}"]`)
     el?.scrollIntoView({ block: 'start', behavior: scrollBehavior() })
-  }, [jour, days.length])
+  }, [jour, days.length, waiting])
 
   if (days.length === 0) {
     return (
@@ -95,6 +96,8 @@ export function VoyageItinerary({ trip, notes, faces }: { trip: Trip; notes: Tri
       </EmptyState>
     )
   }
+  // Bare days would read as « nothing planned »: none shows before the notes are in.
+  if (wait) return <>{wait}</>
 
   function save(n: TripNote, text: string) {
     void write(voyageApi.notesEndpoint, { method: 'PATCH', body: { id: n.id, text }, affectedKeys: [affectedKey] }).catch(writeFailed)

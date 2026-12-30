@@ -204,6 +204,11 @@ function SharedVoyageInner() {
   const notes = (notesQ.data?.notes ?? []).map(sharedNoteToTripNote)
   const packing = packingQ.data?.items ?? []
   const claims = claimsQ.data?.claims ?? []
+  const waits = {
+    notes: loadStateOf(notesQ, { shape: 'row', count: 3 }),
+    packing: loadStateOf(packingQ, { shape: 'row', count: 2 }),
+    claims: loadStateOf(claimsQ, { shape: 'row', count: 3 }),
+  }
 
   return (
     <VoyageApiContext.Provider value={SHARED_API}>
@@ -232,6 +237,7 @@ function SharedVoyageInner() {
             packing={packing}
             claims={claims}
             myHouseholdId={myHouseholdId}
+            waits={waits}
           />
 
           {!isGuest() && (

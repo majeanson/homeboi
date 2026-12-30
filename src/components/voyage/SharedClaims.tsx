@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useT, useLang } from '../../i18n'
 import { useWrite, writeFailed } from '../../lib/write'
 import { useDeferredRemoval } from '../../lib/useDeferredRemoval'
@@ -37,6 +37,8 @@ interface Common {
   claims: SharedTripClaim[]
   faces: ClaimFace[]
   myHouseholdId: string
+  /** The claims' read holds no data yet (`loadStateOf`): shown in the rows' place. */
+  wait?: ReactNode
 }
 
 // The three writes, each spelled with its literal method (the write/operator-door guards
@@ -64,7 +66,7 @@ const holderName = (c: SharedTripClaim, faces: ClaimFace[]) =>
 
 // ---- « Qui apporte quoi » ------------------------------------------------------
 
-export function SharedGearList({ tripId, claims, faces, myHouseholdId }: Common) {
+export function SharedGearList({ tripId, claims, faces, myHouseholdId, wait }: Common) {
   const t = useT()
   const ro = !!useVoyageApi().readOnly
   const { key, post, patch, del } = useClaimWrites(tripId)
@@ -100,7 +102,7 @@ export function SharedGearList({ tripId, claims, faces, myHouseholdId }: Common)
           placeholder={t.sharedVoyage.gearAdd}
         />
       )}
-      {gear.length === 0 ? (
+      {wait ?? (gear.length === 0 ? (
         <EmptyState tone="calm">{t.sharedVoyage.gearEmpty}</EmptyState>
       ) : (
         <div className="shared-claims__list">
@@ -152,7 +154,7 @@ export function SharedGearList({ tripId, claims, faces, myHouseholdId }: Common)
             )
           })}
         </div>
-      )}
+      ))}
       <p className="voyage-docs__hint mono">{t.sharedVoyage.gearHint}</p>
     </section>
   )
@@ -165,6 +167,7 @@ export function SharedMealPlan({
   claims,
   faces,
   myHouseholdId,
+  wait,
   start,
   end,
 }: Common & { start: number | null; end: number | null }) {
@@ -178,6 +181,9 @@ export function SharedMealPlan({
   const at = (day: number, slot: MealSlot) => meals.find((m) => m.date === day && m.slot === slot)
 
   if (days.length === 0) return <EmptyState tone="calm" guide={{ card: 'voyage' }}>{t.voyage.setDatesForItinerary}</EmptyState>
+  // An unread plan has no free slot to offer: « On cuisine » would post a second row over one
+  // another household already took.
+  if (wait) return <>{wait}</>
 
   // « On cuisine » on an empty slot creates the row already claimed; on a free row, takes it.
   function cook(day: number, slot: MealSlot, row: SharedTripClaim | undefined) {

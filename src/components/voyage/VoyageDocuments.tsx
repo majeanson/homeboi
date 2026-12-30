@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { useT } from '../../i18n'
 import { useWrite, writeFailed } from '../../lib/write'
 import { useConfirm } from '../../lib/confirm'
@@ -18,7 +18,7 @@ import { useVoyageApi, type Trip, type TripNote } from './voyage'
 // the SW image cache so every document is readable OFFLINE on the road (the cache-
 // first /api/img rule), the only reliable path on an iOS PWA. R2 unbound → the whole
 // tab degrades to a calm note (text info still lives under Infos).
-export function VoyageDocuments({ trip, notes }: { trip: Trip; notes: TripNote[] }) {
+export function VoyageDocuments({ trip, notes, wait }: { trip: Trip; notes: TripNote[]; wait?: ReactNode }) {
   const t = useT()
   const write = useWrite()
   const voyageApi = useVoyageApi()
@@ -115,7 +115,7 @@ export function VoyageDocuments({ trip, notes }: { trip: Trip; notes: TripNote[]
       )}
       {!ro && !online && <p className="voyage-docs__hint mono">{t.voyage.uploadOnlineOnly}</p>}
 
-      {docs.length === 0 ? (
+      {wait ?? (docs.length === 0 ? (
         <EmptyState tone="calm" guide={{ card: 'voyage' }}>
           {t.voyage.noDocs}
         </EmptyState>
@@ -127,7 +127,7 @@ export function VoyageDocuments({ trip, notes }: { trip: Trip; notes: TripNote[]
           onRemove={ro ? undefined : (k) => void removeDoc(k)}
           className="voyage-docs__strip"
         />
-      )}
+      ))}
     </div>
   )
 }

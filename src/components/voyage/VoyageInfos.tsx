@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useT } from '../../i18n'
 import { useWrite, writeFailed, wrote } from '../../lib/write'
 import { useRecordUndo } from '../../lib/toast'
@@ -16,7 +16,7 @@ import { TRIP_CATEGORIES, useVoyageApi, type Trip, type TripCategory, type TripN
 // and the bucket's existing entries list. A "Pour qui" face row optionally scopes an
 // entry to a member — that's the "kids stuff / parents stuff" the user asked for.
 // Atemporal only (date IS NULL); dated entries live under Itinéraire.
-export function VoyageInfos({ trip, notes, faces }: { trip: Trip; notes: TripNote[]; faces: MemberFace[] }) {
+export function VoyageInfos({ trip, notes, faces, wait }: { trip: Trip; notes: TripNote[]; faces: MemberFace[]; wait?: ReactNode }) {
   const t = useT()
   const write = useWrite()
   const recordUndo = useRecordUndo()
@@ -112,7 +112,7 @@ export function VoyageInfos({ trip, notes, faces }: { trip: Trip; notes: TripNot
       )}
 
       <div className="voyage-infos__list">
-        {shown.length === 0 ? (
+        {wait ?? (shown.length === 0 ? (
           <EmptyState tone="calm" guide={{ card: 'voyage' }}>
             {t.voyage.noInfo}
           </EmptyState>
@@ -127,7 +127,7 @@ export function VoyageInfos({ trip, notes, faces }: { trip: Trip; notes: TripNot
               onDelete={ro ? undefined : () => del(n)}
             />
           ))
-        )}
+        ))}
       </div>
     </div>
   )

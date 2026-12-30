@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useT } from '../../i18n'
 import { useWrite, writeFailed } from '../../lib/write'
 import { useDeferredRemoval } from '../../lib/useDeferredRemoval'
@@ -16,7 +16,10 @@ import { useVoyageApi, type PackingItem, type Trip } from './voyage'
 // pattern, held behind the undo toast via useDeferredRemoval so a poll can't flash it
 // back). CALM: a check, never an "n of m" count. Reuses CheckRow + MemberSwitcher +
 // EditField wholesale — no new primitive.
-export function PackingList({ trip, items, faces }: { trip: Trip; items: PackingItem[]; faces: MemberFace[] }) {
+//
+// `wait` = what `loadStateOf` says while a read these rows need holds no data: « tout est
+// emballé » is only said without it. The add field stays, and paints no row of its own.
+export function PackingList({ trip, items, faces, wait }: { trip: Trip; items: PackingItem[]; faces: MemberFace[]; wait?: ReactNode }) {
   const t = useT()
   const write = useWrite()
   const voyageApi = useVoyageApi()
@@ -85,7 +88,7 @@ export function PackingList({ trip, items, faces }: { trip: Trip; items: Packing
       />
 
       {groups.length === 0 ? (
-        <EmptyState tone="calm">{t.voyage.bagEmpty}</EmptyState>
+        (wait ?? <EmptyState tone="calm">{t.voyage.bagEmpty}</EmptyState>)
       ) : (
         groups.map((g) => (
           <section key={g.id ?? 'shared'} className="voyage-packing__group">
@@ -115,6 +118,8 @@ export function PackingList({ trip, items, faces }: { trip: Trip; items: Packing
           </section>
         ))
       )}
+      {/* The shared list is here but the personal bags still wait for the roster. */}
+      {groups.length > 0 && wait}
     </div>
   )
 }
