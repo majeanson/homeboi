@@ -51,6 +51,7 @@ export interface MealPoolLabels {
 // ideas, a MealRow for leftovers).
 export function MealPool<T extends { id: string; title: string }, O>({
   items,
+  wait,
   queryKey,
   collectionKey,
   endpoint,
@@ -70,6 +71,9 @@ export function MealPool<T extends { id: string; title: string }, O>({
   hideHeading = false,
 }: {
   items: T[]
+  // What `loadStateOf` says while the pool's read holds no data, shown where the rows go:
+  // « pas de restants » is only said once the server did. The add field stays.
+  wait?: ReactNode
   queryKey: QueryKey
   collectionKey: string // the field holding the array in the query data ('ideas' | 'leftovers')
   endpoint: string
@@ -90,7 +94,7 @@ export function MealPool<T extends { id: string; title: string }, O>({
   help?: HelpMode | undefined
   helpKey: string
   labels: MealPoolLabels
-  noMatchLabel?: string
+  noMatchLabel?: string | undefined
   // Optional first-run guide deep-link on the empty state (e.g. « À finir » → the
   // leftovers card). Undefined → a plain empty line (the add field above instructs).
   guide?: { card: string; point?: number }
@@ -243,7 +247,7 @@ export function MealPool<T extends { id: string; title: string }, O>({
         !ro && composer.open && combo
       )}
 
-      {visible.length === 0 ? (
+      {wait ?? (visible.length === 0 ? (
         <EmptyState guide={guide}>{labels.empty}</EmptyState>
       ) : (
         <ul className="kitchen__ideas-list">
@@ -323,7 +327,7 @@ export function MealPool<T extends { id: string; title: string }, O>({
             )
           })}
         </ul>
-      )}
+      ))}
     </section>
   )
 }

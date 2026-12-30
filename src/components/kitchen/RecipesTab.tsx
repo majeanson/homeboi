@@ -47,6 +47,7 @@ const FILTERS_ID = 'recipe-filters'
 
 export function RecipesTab({
   recipes,
+  wait,
   lowItems,
   soonItems,
   listItems,
@@ -54,6 +55,9 @@ export function RecipesTab({
   help,
 }: {
   recipes: Recipe[]
+  // What `loadStateOf` says while the book's read holds no data: « pas encore de recettes »
+  // is only said once the server did.
+  wait: ReactNode
   lowItems: string[]
   soonItems: string[]
   listItems: string[]
@@ -90,7 +94,7 @@ export function RecipesTab({
   // page until you ask), and the button carries the count of what's active so a
   // narrowed list never looks unexplained while the panel is shut.
   const [filtersOpen, setFiltersOpen] = useKept('recipes.filtersOpen', false)
-  const { lovedSet: loved } = useLoves()
+  const { lovedSet: loved, read: lovesRead } = useLoves()
 
   const canFastFilter = useMemo(() => recipes.some((r) => recipeTotalMin(r) != null), [recipes])
   // Per-tag household colours + the curated pill ORDER + the recipe-tab pill config
@@ -140,6 +144,8 @@ export function RecipesTab({
           return recipes.length > 1
       }
     }
+    // Before the hearts are read a « favori » rule matches nothing, and would empty the book.
+    if (lovesRead.data === undefined && p.rules.some((c) => c.field === 'favorite')) return false
     return recipes.length > 0 && p.rules.length > 0
   }
   const shownPills = pills.filter(pillShown)
@@ -489,7 +495,7 @@ export function RecipesTab({
       )}
       </div>
       )}
-      {recipes.length === 0 ? (
+      {wait ?? (recipes.length === 0 ? (
         <>
           <EmptyState
             guide={{ card: 'recipes' }}
@@ -554,7 +560,7 @@ export function RecipesTab({
           )}
           </div>
         </>
-      )}
+      ))}
     </section>
   )
 }

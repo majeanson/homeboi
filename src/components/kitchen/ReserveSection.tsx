@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useT } from '../../i18n'
 import { useWrite, writeFailed } from '../../lib/write'
 import { useCreateWithUndo } from '../../lib/undoCreate'
@@ -27,8 +27,9 @@ import { type ReserveRow, type ReserveData, RESERVE_KEY } from './types'
 // third section inside the Garde-manger tab. The Kitchen page keeps the query (the
 // unauth gate); this owns the writes.
 // `help` is the kitchen's page-level help mode — makes the "La réserve" heading
-// explainable in place while armed.
-export function ReserveSection({ reserve, help }: { reserve: ReserveRow[]; help?: HelpMode }) {
+// explainable in place while armed. `wait` = what `loadStateOf` says while the read holds
+// no data, shown where the rows go (same deal as PantryTab's two lists).
+export function ReserveSection({ reserve, wait, help }: { reserve: ReserveRow[]; wait: ReactNode; help?: HelpMode }) {
   const t = useT()
   const write = useWrite()
   const createWithUndo = useCreateWithUndo()
@@ -170,7 +171,7 @@ export function ReserveSection({ reserve, help }: { reserve: ReserveRow[]; help?
         }
       />
       )}
-      {rows.length === 0 ? (
+      {wait ?? (rows.length === 0 ? (
         <EmptyState guide={{ card: 'kitchen', point: 11 }}>{t.kitchen.reserveEmpty}</EmptyState>
       ) : (
         groups.map((g) => (
@@ -194,7 +195,7 @@ export function ReserveSection({ reserve, help }: { reserve: ReserveRow[]; help?
             </ul>
           </div>
         ))
-      )}
+      ))}
     </section>
   )
 }

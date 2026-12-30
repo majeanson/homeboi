@@ -551,6 +551,7 @@ const IDEAS_DEMO_RECIPE: Recipe = {
   updatedAt: 0,
 }
 const IDEAS_DEMO_IDEAS = [{ id: 'i1', title: 'Tacos', recipe_id: null, suggested_by: null, created_at: 0 }]
+const IDEAS_DEMO_READ = { data: true, isError: false, refetch: () => {} }
 const ideasDemoWeek = (now: number) => Array.from({ length: 5 }, (_, i) => ({ date: addLocalDays(now, i), label: `Jour ${i + 1}` }))
 
 // The kept pool on its own — what the kitchen week grid renders inline, heading and
@@ -575,6 +576,7 @@ function IdeasDrawerDemo() {
         leftovers={[{ id: 'l1', title: 'Pâté chinois', created_at: 0 }]}
         recentMeals={[]}
         recipes={[IDEAS_DEMO_RECIPE]}
+        reads={{ ideas: IDEAS_DEMO_READ, leftovers: IDEAS_DEMO_READ, recipes: IDEAS_DEMO_READ, soon: IDEAS_DEMO_READ }}
         lowItems={[]}
         listItems={[]}
         soonItems={['épinards']}

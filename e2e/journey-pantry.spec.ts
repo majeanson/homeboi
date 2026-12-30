@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
+import { test as test2, stubGet } from './fixtures'
+import { boxOf, settled } from './measure'
 import { mockApi, seedState } from './mocks'
 
 // JOURNEY — THE PANTRY & À RÉGLER (review #43; was pantry-advanced.spec.ts + a-regler-snooze.spec.ts).
@@ -79,6 +81,131 @@ test.describe('pantry-advanced', () => {
     await page.locator('.kitchen__low li').first().waitFor()
     await expect(page.locator('.mode-toggle')).toHaveAttribute('aria-pressed', 'false')
     await expect(page.locator('.kitchen__low .row-actions')).toHaveCount(0)
+  })
+})
+
+// ───────────── the garde-manger says when it did not load (2026-12-30) ─────────────
+// Its three lists got `data?.rows ?? []`: with a read pending or refused, the tab said nothing
+// was running low, nothing was to finish and the réserve was bare.
+test2.describe('the garde-manger says when it did not load', () => {
+  const at = 1_760_000_000
+  const LISTS = [
+    { path: 'use-soon', add: 'Ajouter un aliment à finir', heading: 'À utiliser bientôt', empty: 'Rien à finir pour l’instant.', row: 'Épinards', full: { soon: [{ id: 'u1', item: 'Épinards', marked_at: at }] }, none: { soon: [] } },
+    { path: 'reserve', add: 'Ajouter à la réserve', heading: 'La réserve', empty: 'Rien dans la réserve.', row: 'Sauce à spag', full: { reserve: [{ id: 'r1', item: 'Sauce à spag', location_id: null, created_at: at }] }, none: { reserve: [] } },
+    { path: 'pantry', add: 'Ajouter un aliment', heading: 'À racheter', empty: 'Rien ne manque pour l’instant.', row: 'Beurre', full: { low: [{ id: 'p1', item: 'Beurre', marked_at: at }] }, none: { low: [] } },
+  ]
+  type List = (typeof LISTS)[number]
+
+  const section = (page: Page, l: List) => page.locator('.kitchen section').filter({ has: page.getByRole('heading', { name: l.heading, exact: true }) })
+  const plus = (page: Page, l: List) => section(page, l).locator('.sec-label__actbtn')
+  const retry = (page: Page, l: List) => section(page, l).getByRole('button', { name: 'Réessayer' })
+  const row = (page: Page, l: List) => section(page, l).locator('.kitchen__pantry-row', { hasText: l.row })
+  const noEmptyText = async (page: Page) => {
+    for (const l of LISTS) await expect(page.getByText(l.empty)).toHaveCount(0)
+  }
+  const stubAll = async (page: Page, answer: (l: List) => Parameters<typeof stubGet>[2]) => {
+    const reads = []
+    for (const l of LISTS) reads.push(await stubGet(page, l.path, answer(l)))
+    return reads
+  }
+
+  test2.beforeEach(async ({ app }) => app.boot())
+
+  for (const l of LISTS) {
+    test2(`${l.path} failing says so in its own section, and the retry brings the rows`, async ({ page }) => {
+      const reads = await stubAll(page, (x) => (x === l ? 500 : x.full))
+      await page.goto('/kitchen?tab=pantry')
+      await expect(retry(page, l)).toBeVisible({ timeout: 20_000 })
+      await noEmptyText(page)
+      await expect(plus(page, l)).toBeVisible()
+      for (const other of LISTS.filter((x) => x !== l)) await expect(row(page, other)).toBeVisible()
+      await expect(page.locator('.load-error')).toHaveCount(1)
+
+      reads[LISTS.indexOf(l)]!.answer = l.full
+      await retry(page, l).click()
+      await expect(row(page, l)).toBeVisible()
+      await expect(page.locator('.load-error')).toHaveCount(0)
+    })
+  }
+
+  for (const width of [320, 390, 820]) {
+    test2(`at ${width}px: three failed reads fit`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 860 })
+      await stubAll(page, () => 500)
+      await page.goto('/kitchen?tab=pantry')
+      for (const l of LISTS) await expect(retry(page, l)).toBeVisible({ timeout: 20_000 })
+      await noEmptyText(page)
+      for (const l of LISTS)
+        for (const part of [section(page, l), section(page, l).locator('.load-error'), retry(page, l), plus(page, l)]) {
+          const box = await boxOf(part)
+          expect(box.x).toBeGreaterThanOrEqual(0)
+          expect(box.x + box.width).toBeLessThanOrEqual(width)
+        }
+    })
+  }
+
+  test2('reads in flight show the rows’ shape, true empty answers the empty texts', async ({ page }) => {
+    const reads = await stubAll(page, () => 'hold')
+    await page.goto('/kitchen?tab=pantry')
+    for (const l of LISTS) {
+      await expect(section(page, l).locator('.skeleton')).toBeVisible({ timeout: 15_000 })
+      await expect(plus(page, l)).toBeVisible()
+    }
+    await noEmptyText(page)
+
+    LISTS.forEach((l, i) => (reads[i]!.answer = l.none))
+    await page.reload()
+    for (const l of LISTS) await expect(section(page, l).getByText(l.empty)).toBeVisible({ timeout: 15_000 })
+    await expect(page.locator('.skeleton, .load-error')).toHaveCount(0)
+  })
+
+  test2('a failed refetch keeps the rows', async ({ page }) => {
+    const reads = await stubAll(page, (l) => l.full)
+    await page.goto('/kitchen?tab=pantry')
+    for (const l of LISTS) await expect(row(page, l)).toBeVisible({ timeout: 15_000 })
+    for (const r of reads) r.answer = 500
+    // Coming back to the tab refetches a live read; three refusals and it counts as failed.
+    await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+    await expect.poll(() => Math.min(...reads.map((r) => r.failures)), { timeout: 20_000 }).toBeGreaterThanOrEqual(3)
+    await settled(page)
+    for (const l of LISTS) await expect(row(page, l)).toBeVisible()
+    await expect(page.locator('.load-error')).toHaveCount(0)
+  })
+
+  for (const l of LISTS) {
+    test2(`${l.path}: an add over a failed read does not pass for the whole list`, async ({ page }) => {
+      await stubAll(page, (x) => (x === l ? 500 : x.full))
+      await page.goto('/kitchen?tab=pantry')
+      await expect(retry(page, l)).toBeVisible({ timeout: 20_000 })
+      await plus(page, l).click()
+      const posted = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith(`/api/${l.path}`))
+      await section(page, l).locator('.edit-field input.input').fill('Lait')
+      await page.keyboard.press('Enter')
+      await posted
+      await expect(section(page, l).locator('.edit-field')).toHaveCount(0)
+      await expect(retry(page, l)).toBeVisible({ timeout: 20_000 })
+      await expect(section(page, l).locator('.kitchen__pantry-row')).toHaveCount(0)
+      await noEmptyText(page)
+    })
+  }
+
+  test2('a read-only guest is told too, with no add', async ({ page }) => {
+    await page.route('**/api/guest/whoami**', (route) => route.fulfill({ json: { kind: 'showcase' } }))
+    await page.addInitScript(() => localStorage.setItem('babillard-guest-token', 'e2e-guest-token'))
+    await stubAll(page, () => 500)
+    await page.goto('/kitchen?tab=pantry')
+    for (const l of LISTS) {
+      await expect(retry(page, l)).toBeVisible({ timeout: 20_000 })
+      await expect(plus(page, l)).toHaveCount(0)
+    }
+    await noEmptyText(page)
+  })
+
+  test2('a signed-out device meets one pairing prompt, not a retry', async ({ page }) => {
+    await stubAll(page, () => 401)
+    await page.goto('/kitchen?tab=pantry')
+    await expect(page.locator('.pairprompt')).toHaveCount(1, { timeout: 15_000 })
+    await expect(page.locator('.load-error')).toHaveCount(0)
   })
 })
 

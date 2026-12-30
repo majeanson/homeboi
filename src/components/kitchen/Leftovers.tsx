@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react'
 import { useT } from '../../i18n'
 import { useWrite, writeFailed, writeOrNull } from '../../lib/write'
 import { useRecordUndo } from '../../lib/toast'
@@ -127,12 +128,14 @@ export function useAnnounceLeftover() {
 
 export function Leftovers({
   leftovers,
+  wait,
   recentMeals,
   week,
   help,
   hideHeading = false,
 }: {
   leftovers: Leftover[]
+  wait: ReactNode // see MealPool
   // Recent meals as the pick options — "what did we cook that's still in the fridge".
   recentMeals: MealRow[]
   week: { date: number; label: string }[]
@@ -147,6 +150,7 @@ export function Leftovers({
   return (
     <MealPool<Leftover, MealRow>
       items={leftovers}
+      wait={wait}
       queryKey={LEFTOVERS_KEY}
       collectionKey="leftovers"
       endpoint="meal-leftovers"

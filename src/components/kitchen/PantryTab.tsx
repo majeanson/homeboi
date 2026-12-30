@@ -24,14 +24,21 @@ import { type LowRow, type PantryData, PANTRY_KEY, USE_SOON_KEY } from './types'
 // `between` is slotted after "à utiliser bientôt" and before "ce qui s'achève"
 // (La réserve sits there) so the low list reads last — the calmest, least-urgent
 // thing at the bottom of the garde-manger.
+// `lowWait` / `soonWait` = what `loadStateOf` says while that list's read holds no data:
+// it stands where the rows go, so « rien ne manque » is only said once the server did.
+// The add fields stay, and paint no row of their own over a list that never loaded.
 export function PantryTab({
   low,
   soon,
+  lowWait,
+  soonWait,
   help,
   between,
 }: {
   low: LowRow[]
   soon: LowRow[]
+  lowWait: ReactNode
+  soonWait: ReactNode
   help?: HelpMode
   between?: ReactNode
 }) {
@@ -195,7 +202,7 @@ export function PantryTab({
             ariaLabel={t.kitchen.useSoonAdd}
           />
         )}
-        {soonRemoval.visible(soon).length === 0 ? (
+        {soonWait ?? (soonRemoval.visible(soon).length === 0 ? (
           <EmptyState>{t.kitchen.useSoonEmpty}</EmptyState>
         ) : (
           <ul className="kitchen__soon">
@@ -209,7 +216,7 @@ export function PantryTab({
               />
             ))}
           </ul>
-        )}
+        ))}
       </section>
 
       {between}
@@ -236,7 +243,7 @@ export function PantryTab({
             ariaLabel={t.kitchen.lowAdd}
           />
         )}
-        {lowRemoval.visible(low).length === 0 ? (
+        {lowWait ?? (lowRemoval.visible(low).length === 0 ? (
           <EmptyState>{t.kitchen.lowEmpty}</EmptyState>
         ) : (
           <ul className="kitchen__low">
@@ -257,7 +264,7 @@ export function PantryTab({
               />
             ))}
           </ul>
-        )}
+        ))}
       </section>
     </>
   )

@@ -1,6 +1,6 @@
-import { test, expect } from './fixtures'
+import { test, expect, stubGet } from './fixtures'
 import { test as test2, type Page, type Locator, type Request, test as test6, test as test7, test as test8 } from '@playwright/test'
-import { mockApi, seedState, BOARD, MMID, BASE, MEALS } from './mocks'
+import { mockApi, seedState, BOARD, MMID, BASE, MEALS, RECIPES, ROUTES } from './mocks'
 import { boxOf, settled } from './measure'
 import { isApi, APP, settle, expectApi } from './interact'
 import { addLocalDays } from '../src/lib/localDay'
@@ -140,6 +140,172 @@ test.describe('kitchen-meal-plan', () => {
 })
 
 // ── folded from kitchen-inline-plan.spec.ts ──────────────────────────────────────────────
+// ───────────── the pools, the book and « Idées » say when they did not load (2026-12-30) ─────────────
+// Everything but the week got `data?.rows ?? []`, so a read pending or refused said « Pas de
+// restants. Tant mieux ! », « Pas encore de recettes » or « Pas encore de coups de cœur ».
+test.describe('a kitchen list says when it did not load', () => {
+  test.beforeEach(async ({ app }) => app.boot({ clock: 'BASE' }))
+
+  const LEFTOVERS = { leftovers: [{ id: 'l1', title: 'Pâté chinois', recipe_id: null, source_meal_id: null, created_at: BASE }] }
+  const LOVES = { loves: [{ recipe_id: 'rc1', member_id: 'm2' }] }
+  const IDEAS = ROUTES['meal-ideas'] as object
+  const pool = (page: Page, heading: string) => page.locator('.kitchen__ideas').filter({ has: page.getByRole('heading', { name: heading, exact: true }) })
+  const scene = (page: Page) => page.locator('.ideas-drawer .scene__body')
+  // Each list where it lives: `reads` are what it needs, `row` proves the rows are in.
+  const LISTS = [
+    { what: 'Restants', url: '/kitchen', at: (p: Page) => pool(p, 'Restants'), reads: { 'meal-leftovers': LEFTOVERS }, none: { leftovers: [] }, empty: 'Pas de restants.', row: 'Pâté chinois', stays: '.sec-label__actbtn' },
+    { what: 'Idées de repas', url: '/kitchen', at: (p: Page) => pool(p, 'Idées de repas'), reads: { 'meal-ideas': IDEAS }, none: { ideas: [] }, empty: 'Pas encore d’idées.', row: 'Soupe poulet-nouilles', stays: '.sec-label__actbtn' },
+    { what: 'Recettes', url: '/kitchen?tab=recipes', at: (p: Page) => p.locator('.kitchen'), reads: { recipes: RECIPES }, none: { recipes: [] }, empty: 'Pas encore de recettes.', row: 'Spaghetti maison', stays: '.subtabs' },
+    { what: 'the scene’s Idées', url: '/kitchen/idees', at: scene, reads: { 'meal-ideas': IDEAS }, none: { ideas: [] }, empty: 'Pas encore d’idées.', row: 'Soupe poulet-nouilles', stays: '.kitchen__ideas-combo' },
+    { what: 'the scene’s Favoris (the hearts)', url: '/kitchen/idees?tab=favorites', at: scene, reads: { 'recipe-loves': LOVES }, none: { loves: [] }, empty: 'Pas encore de coups de cœur.', row: 'Spaghetti maison', stays: '.subtabs' },
+    { what: 'the scene’s Favoris (the recipes)', url: '/kitchen/idees?tab=favorites', at: scene, reads: { recipes: RECIPES, 'recipe-loves': LOVES }, none: { recipes: [] }, empty: 'Pas encore de coups de cœur.', row: 'Spaghetti maison', stays: '.subtabs' },
+    { what: 'the scene’s À utiliser bientôt', url: '/kitchen/idees?tab=useSoon', at: scene, reads: { 'meal-leftovers': LEFTOVERS }, none: { leftovers: [] }, empty: 'Pas de restants.', row: 'Pâté chinois', stays: '.kitchen__ideas-combo' },
+    { what: 'the scene’s Proposé par', url: '/kitchen/idees?tab=kid', at: scene, reads: { 'meal-ideas': IDEAS }, none: { ideas: [] }, empty: 'Aucune suggestion d’un enfant', row: 'Spaghetti maison', stays: '.subtabs' },
+  ]
+  type List = (typeof LISTS)[number]
+
+  const retryIn = (l: Locator) => l.getByRole('button', { name: 'Réessayer' })
+  /** Stub the list's reads: the first one (the one under test) answers `first`. */
+  const stub = async (page: Page, l: List, first: Parameters<typeof stubGet>[2]) => {
+    const [[path, full], ...others] = Object.entries(l.reads) as [[string, object], ...[string, object][]]
+    for (const [p, answer] of others) await stubGet(page, p, answer)
+    return { read: await stubGet(page, path, first), full }
+  }
+
+  for (const l of LISTS) {
+    test(`${l.what}: a failed read offers « Réessayer », never the empty text, and the retry brings the rows`, async ({ page }) => {
+      const { read, full } = await stub(page, l, 500)
+      await page.goto(l.url)
+      await expect(retryIn(l.at(page))).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByText(l.empty)).toHaveCount(0)
+      await expect(l.at(page).locator(l.stays).first()).toBeVisible()
+      for (const width of [320, 390, 820]) {
+        await page.setViewportSize({ width, height: 860 })
+        for (const part of [l.at(page), l.at(page).locator('.load-error'), retryIn(l.at(page))]) {
+          const box = await boxOf(part)
+          expect(box.x, `${width}px`).toBeGreaterThanOrEqual(0)
+          expect(box.x + box.width, `${width}px`).toBeLessThanOrEqual(width)
+        }
+      }
+
+      read.answer = full
+      await retryIn(l.at(page)).click()
+      await expect(l.at(page).getByText(l.row).first()).toBeVisible()
+      await expect(page.locator('.load-error')).toHaveCount(0)
+    })
+
+    test(`${l.what}: a slow read shows the rows’ shape, a true empty answer the empty text`, async ({ page }) => {
+      const { read } = await stub(page, l, 'hold')
+      await page.goto(l.url)
+      await expect(l.at(page).locator('.skeleton')).toBeVisible({ timeout: 15_000 })
+      await expect(page.getByText(l.empty)).toHaveCount(0)
+      read.answer = l.none
+      await page.reload()
+      await expect(l.at(page).getByText(l.empty)).toBeVisible({ timeout: 15_000 })
+      await expect(page.locator('.skeleton, .load-error')).toHaveCount(0)
+    })
+  }
+
+  test('the week and the other pool stand when one pool fails', async ({ page }) => {
+    await stubGet(page, 'meal-leftovers', 500)
+    await page.goto('/kitchen')
+    await expect(retryIn(pool(page, 'Restants'))).toBeVisible({ timeout: 20_000 })
+    await expect(page.locator('.kitchen__day-meal', { hasText: 'Saumon & riz' })).toBeVisible()
+    await expect(pool(page, 'Idées de repas').getByText('Soupe poulet-nouilles')).toBeVisible()
+    await expect(page.locator('.load-error')).toHaveCount(1)
+  })
+
+  test('« À utiliser bientôt » says its shortlist failed, beside the leftovers', async ({ page }) => {
+    await stubGet(page, 'meal-leftovers', LEFTOVERS)
+    const soon = await stubGet(page, 'use-soon', 500)
+    await page.goto('/kitchen/idees?tab=useSoon')
+    const shortlist = scene(page).locator('.ideas-drawer__shortlist')
+    await expect(retryIn(shortlist)).toBeVisible({ timeout: 20_000 })
+    await expect(scene(page).getByText('Pâté chinois')).toBeVisible()
+    soon.answer = { soon: [{ id: 'u1', item: 'Oignon', marked_at: BASE }] }
+    await retryIn(shortlist).click()
+    await expect(shortlist.getByText('Spaghetti maison')).toBeVisible()
+    await expect(page.locator('.load-error')).toHaveCount(0)
+  })
+
+  test('a failed refetch keeps the rows', async ({ page }) => {
+    const reads = [await stubGet(page, 'meal-leftovers', LEFTOVERS), await stubGet(page, 'meal-ideas', IDEAS), await stubGet(page, 'recipes', RECIPES)]
+    await page.goto('/kitchen')
+    await expect(pool(page, 'Restants').getByText('Pâté chinois')).toBeVisible({ timeout: 15_000 })
+    for (const r of reads) r.answer = 500
+    // Coming back to the tab refetches a live read; three refusals and it counts as failed.
+    await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+    await expect.poll(() => Math.min(...reads.map((r) => r.failures)), { timeout: 20_000 }).toBeGreaterThanOrEqual(3)
+    await settled(page)
+    await expect(pool(page, 'Restants').getByText('Pâté chinois')).toBeVisible()
+    await expect(pool(page, 'Idées de repas').getByText('Soupe poulet-nouilles')).toBeVisible()
+    await page.locator('.subtabs__opt', { hasText: 'Recettes' }).click()
+    await expect(page.locator('.recipe-card', { hasText: 'Spaghetti maison' })).toBeVisible()
+    await expect(page.locator('.load-error')).toHaveCount(0)
+  })
+
+  test('reads that only rank block nothing', async ({ page }) => {
+    for (const path of ['pantry', 'use-soon', 'recipe-tags']) await stubGet(page, path, 500)
+    await page.goto('/kitchen?tab=recipes')
+    await expect(page.locator('.recipe-card', { hasText: 'Spaghetti maison' })).toBeVisible({ timeout: 15_000 })
+    await expect(page.locator('.load-error')).toHaveCount(0)
+  })
+
+  test('an idea added over a failed read does not pass for the whole pool', async ({ page }) => {
+    await stubGet(page, 'meal-ideas', 500)
+    await page.goto('/kitchen')
+    const ideas = pool(page, 'Idées de repas')
+    await expect(retryIn(ideas)).toBeVisible({ timeout: 20_000 })
+    await ideas.locator('.sec-label__actbtn').click()
+    const posted = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/api/meal-ideas'))
+    await ideas.locator('.kitchen__ideas-combo input').fill('Tacos')
+    await page.keyboard.press('Enter')
+    await posted
+    await expect(ideas.locator('.kitchen__ideas-combo')).toHaveCount(0)
+    await expect(retryIn(ideas)).toBeVisible({ timeout: 20_000 })
+    await expect(ideas.locator('.kitchen__idea')).toHaveCount(0)
+  })
+
+  test('a heart given over unread hearts does not pass for all of them', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('babillard-profile', 'm2'))
+    const loves = await stubGet(page, 'recipe-loves', 500)
+    await page.goto('/kitchen?tab=recipes')
+    const card = page.locator('.recipe-card-wrap', { hasText: 'Spaghetti maison' })
+    await expect.poll(() => loves.failures, { timeout: 20_000 }).toBeGreaterThanOrEqual(3)
+    const posted = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/api/recipe-loves'))
+    await card.locator('.hearts__btn').click()
+    await posted
+    await page.locator('.subtabs__opt', { hasText: 'Repas' }).click()
+    await page.getByRole('button', { name: 'Plus d’idées' }).click()
+    await page.locator('.ideas-drawer .subtabs__opt', { hasText: 'Favoris' }).click()
+    await expect(retryIn(scene(page))).toBeVisible({ timeout: 20_000 })
+    await expect(scene(page).locator('.kitchen__idea')).toHaveCount(0)
+  })
+
+  test('a « favori » pill waits for the hearts instead of emptying the book', async ({ page }) => {
+    await stubGet(page, 'recipe-tags', { ...(ROUTES['recipe-tags'] as object), pills: [{ id: 'fav', label: 'Nos chouchous', rules: [{ field: 'favorite' }] }, { k: 'recent' }] })
+    const loves = await stubGet(page, 'recipe-loves', 'hold')
+    await page.goto('/kitchen?tab=recipes')
+    await page.getByRole('button', { name: 'Filtrer' }).click({ timeout: 15_000 })
+    await expect(page.getByRole('button', { name: 'Récemment ajoutées' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Nos chouchous' })).toHaveCount(0)
+    loves.answer = LOVES
+    await page.reload()
+    await page.getByRole('button', { name: 'Filtrer' }).click({ timeout: 15_000 })
+    await page.getByRole('button', { name: 'Nos chouchous' }).click()
+    await expect(page.locator('.recipe-card')).toHaveCount(1)
+  })
+
+  test('« Historique » opened offline waits instead of saying there is no past', async ({ page, context }) => {
+    await page.goto('/kitchen')
+    await expect(page.locator('.kitchen__day-meal').first()).toBeVisible({ timeout: 15_000 })
+    await context.setOffline(true)
+    await page.locator('.subtabs__opt', { hasText: 'Historique' }).click()
+    await expect(page.locator('.kitchen .skeleton')).toBeVisible()
+    await expect(page.getByText('Aucun repas passé encore')).toHaveCount(0)
+  })
+})
+
 test2.describe('kitchen-inline-plan', () => {
   // Plan seam #8: filling a week cost seven full-screen day scenes. An EMPTY day cell
   // in the week grid is now the field itself — tap it, type, done. The day scene still

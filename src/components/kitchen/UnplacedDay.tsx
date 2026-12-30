@@ -270,7 +270,7 @@ export function UnplacedDay({
               setAdding(false)
               setText('')
             }}
-            noMatchLabel={t.combo.noMatch}
+            noMatchLabel={options.length > 0 ? t.combo.noMatch : undefined}
             frequentsKey="meal"
             // The ＋ that revealed it asked to type (the day cards' ＋ does the same).
             autoFocus

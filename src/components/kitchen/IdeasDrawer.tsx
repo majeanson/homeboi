@@ -36,6 +36,7 @@ import { Avatar } from '../Avatar'
 import { Icon, InlineIcon, type IconName } from '../Icon'
 import { Chip } from '../Chip'
 import { EmptyState } from '../EmptyState'
+import { loadStateOf, type LoadStateQuery } from '../Fallback'
 import { LoadError } from '../LoadError'
 import { RowActions } from '../RowActions'
 
@@ -77,6 +78,16 @@ export type IdeasChip = 'ideas' | 'favorites' | 'past' | 'useSoon' | 'ai' | 'kid
 
 export const IDEAS_CHIPS = ['ideas', 'favorites', 'past', 'useSoon', 'ai', 'kid'] as const
 
+// What a source shows before every read it needs holds data: one wait and one retry, which
+// asks again only for what failed. Null once they have all answered.
+function waitForAll(...reads: LoadStateQuery[]) {
+  const missing = reads.filter((q) => q.data === undefined)
+  if (missing.length === 0) return null
+  const failed = missing.filter((q) => q.isError)
+  const retry = () => failed.forEach((q) => void q.refetch())
+  return loadStateOf({ data: undefined, isError: failed.length > 0, refetch: retry }, { shape: 'row', count: 2 })
+}
+
 export function IdeasDrawer({
   chip,
   onChip,
@@ -84,6 +95,7 @@ export function IdeasDrawer({
   leftovers,
   recentMeals,
   recipes,
+  reads,
   lowItems,
   listItems,
   soonItems,
@@ -101,6 +113,9 @@ export function IdeasDrawer({
   leftovers: Leftover[]
   recentMeals: MealRow[]
   recipes: Recipe[]
+  // The queries behind the rows above, so each source says its own wait or failure and
+  // never « rien » before the server did.
+  reads: Record<'ideas' | 'leftovers' | 'recipes' | 'soon', LoadStateQuery>
   lowItems: string[]
   listItems: string[]
   soonItems: string[]
@@ -174,6 +189,9 @@ export function IdeasDrawer({
   const useSoonShortlist = rankUseSoon(recipes, soonItems)
     .filter((r) => r.uses.length > 0)
     .slice(0, 5)
+  // The shortlist has no empty text (nothing to use up → no section), so its wait stays
+  // silent; only a failed read is worth a line.
+  const shortlistFailed = [reads.recipes, reads.soon].some((q) => q.data === undefined && q.isError)
 
   const CHIPS: { key: IdeasChip; icon: IconName; label: string }[] = [
     { key: 'ideas', icon: 'bowl-food-bold', label: t.kitchen.ideas },
@@ -207,6 +225,7 @@ export function IdeasDrawer({
           <p className="lead ideas-drawer__lead">{t.kitchen.ideasHint}</p>
           <MealIdeas
             ideas={ideas}
+            wait={waitForAll(reads.ideas)}
             recipes={recipes}
             week={week}
             lowItems={lowItems}
@@ -218,14 +237,20 @@ export function IdeasDrawer({
       )}
 
       {active === 'favorites' && (
-        <FavoritesChip recipes={recipes} members={members} week={week} readOnly={ro} onPlan={planRecipe} />
+        <FavoritesChip recipes={recipes} recipesRead={reads.recipes} members={members} week={week} readOnly={ro} onPlan={planRecipe} />
       )}
 
       {active === 'past' && <PastChip recipes={recipes} week={week} readOnly={ro} onPlan={planIdea} />}
 
       {active === 'useSoon' && (
         <>
-          <Leftovers leftovers={leftovers} recentMeals={recentMeals} week={week} hideHeading />
+          <Leftovers leftovers={leftovers} wait={waitForAll(reads.leftovers)} recentMeals={recentMeals} week={week} hideHeading />
+          {shortlistFailed && (
+            <section className="ideas-drawer__shortlist">
+              <p className="sheet__group-label mono">{t.kitchen.useSoon}</p>
+              {waitForAll(reads.recipes, reads.soon)}
+            </section>
+          )}
           {useSoonShortlist.length > 0 && (
             <section className="ideas-drawer__shortlist">
               <p className="sheet__group-label mono">{t.kitchen.useSoon}</p>
@@ -268,6 +293,7 @@ export function IdeasDrawer({
       {active === 'kid' && (
         <KidChip
           ideas={kidVisible}
+          wait={waitForAll(reads.ideas)}
           memberById={memberById}
           week={week}
           readOnly={ro}
@@ -357,19 +383,24 @@ function RecipeRows({
 
 function FavoritesChip({
   recipes,
+  recipesRead,
   members,
   week,
   readOnly,
   onPlan,
 }: {
   recipes: Recipe[]
+  recipesRead: LoadStateQuery
   members: Member[]
   week: { date: number; label: string }[]
   readOnly: boolean
   onPlan: (r: Recipe, date: number | null, slot: MealSlot) => void
 }) {
   const t = useT()
-  const { loversOf, lovedSet } = useLoves()
+  const { loversOf, lovedSet, read: lovesRead } = useLoves()
+  // A favourite is a recipe AND a heart: neither read alone can say there are none.
+  const wait = waitForAll(recipesRead, lovesRead)
+  if (wait) return wait
   const loved = recipes.filter((r) => lovedSet.has(r.id))
   if (loved.length === 0) return <EmptyState>{t.kitchen.ideasDrawer.emptyFavorites}</EmptyState>
   return (
@@ -600,6 +631,7 @@ function AiChip({
 
 function KidChip({
   ideas,
+  wait,
   memberById,
   week,
   readOnly,
@@ -607,6 +639,7 @@ function KidChip({
   onRemove,
 }: {
   ideas: MealIdea[]
+  wait: ReactNode
   memberById: (id: string | null | undefined) => Member | undefined
   week: { date: number; label: string }[]
   readOnly: boolean
@@ -619,6 +652,7 @@ function KidChip({
   const heroSlot = useMealPrefs().hero
   const [planSlotPick, setPlanSlot] = useState<MealSlot | null>(null)
   const planSlot = planSlotPick ?? heroSlot
+  if (wait) return <>{wait}</>
   if (ideas.length === 0) return <EmptyState>{t.kitchen.ideasDrawer.emptyKid}</EmptyState>
   return (
     <ul className="kitchen__ideas-list ideas-drawer__kid">

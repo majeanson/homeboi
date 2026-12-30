@@ -94,6 +94,7 @@ export function IdeasPage() {
           leftovers={leftoversQ.data?.leftovers ?? []}
           recentMeals={meals.data?.recent ?? []}
           recipes={recipesQ.data?.recipes ?? []}
+          reads={{ ideas: ideasQ, leftovers: leftoversQ, recipes: recipesQ, soon: useSoonQ }}
           lowItems={lowItems}
           listItems={listItems}
           soonItems={soonItems}

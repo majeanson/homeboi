@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useT, useLang } from '../../i18n'
 import { useCreateWithUndo } from '../../lib/undoCreate'
 import { formatDayLong } from '../../lib/format'
@@ -58,6 +58,7 @@ export function usePlanIdea() {
 
 export function MealIdeas({
   ideas,
+  wait,
   recipes,
   week,
   lowItems,
@@ -67,6 +68,7 @@ export function MealIdeas({
   hideHeading = false,
 }: {
   ideas: MealIdea[]
+  wait?: ReactNode // see MealPool
   recipes: Recipe[]
   week: { date: number; label: string }[]
   lowItems: string[]
@@ -86,6 +88,7 @@ export function MealIdeas({
   return (
     <MealPool<MealIdea, Recipe>
       items={ideas}
+      wait={wait}
       queryKey={MEAL_IDEAS_KEY}
       collectionKey="ideas"
       endpoint="meal-ideas"
@@ -102,7 +105,8 @@ export function MealIdeas({
       week={week}
       help={help}
       helpKey="ideas"
-      noMatchLabel={t.recipes.noMatch}
+      // No recipe on hand (an empty book, or one still unread) is not « no match ».
+      noMatchLabel={recipes.length > 0 ? t.recipes.noMatch : undefined}
       guide={{ card: 'kitchen', point: 9 }}
       hideHeading={hideHeading}
       labels={{

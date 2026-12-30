@@ -454,6 +454,7 @@ export function Kitchen() {
   // rather than popping a whole week in over one centred line.
   // …and a read that FAILED with nothing cached says so (LoadError) instead of
   // rendering a week with no meals — the false empty (2026-11-05).
+  // The other reads never blank the week: each section below says its own wait.
   const wait = loadStateOf(meals, { shape: 'card', count: 4 })
   if (wait) return wait
 
@@ -765,7 +766,7 @@ export function Kitchen() {
                       }}
                       onSubmit={() => commitPlan(date)}
                       onCancel={closePlan}
-                      noMatchLabel={t.combo.noMatch}
+                      noMatchLabel={recipesQ.data ? t.combo.noMatch : undefined}
                       frequentsKey="meal"
                       autoFocus
                       busy={planBusy}
@@ -819,6 +820,7 @@ export function Kitchen() {
               section itself IS the affordance now). */}
           <Leftovers
             leftovers={leftoversQ.data?.leftovers ?? []}
+            wait={loadStateOf(leftoversQ, { shape: 'row', count: 1 })}
             recentMeals={meals.data?.recent ?? []}
             week={weekLabeled}
             help={tabHelp}
@@ -831,6 +833,7 @@ export function Kitchen() {
               this one. The pool owns the "ideas" help bubble via its heading. */}
           <MealIdeas
             ideas={ideasQ.data?.ideas ?? []}
+            wait={loadStateOf(ideasQ, { shape: 'row', count: 2 })}
             recipes={recipes}
             week={weekLabeled}
             lowItems={lowItems}
@@ -857,8 +860,16 @@ export function Kitchen() {
           <PantryTab
             low={low}
             soon={soon}
+            lowWait={loadStateOf(pantry, { shape: 'row', count: 2 })}
+            soonWait={loadStateOf(useSoonQ, { shape: 'row', count: 2 })}
             help={tabHelp}
-            between={<ReserveSection reserve={reserveQ.data?.reserve ?? []} help={tabHelp} />}
+            between={
+              <ReserveSection
+                reserve={reserveQ.data?.reserve ?? []}
+                wait={loadStateOf(reserveQ, { shape: 'row', count: 2 })}
+                help={tabHelp}
+              />
+            }
           />
         )}
 
@@ -877,6 +888,7 @@ export function Kitchen() {
           // toddler lens renders ToddlerKitchen wholesale (handled above).
           <RecipesTab
             recipes={recipes}
+            wait={loadStateOf(recipesQ, { shape: 'card', count: 4 })}
             lowItems={lowItems}
             soonItems={soonItems}
             listItems={listItems}

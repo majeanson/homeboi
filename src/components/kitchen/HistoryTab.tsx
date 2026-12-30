@@ -12,8 +12,7 @@ import { SLOT_ICON_NAME, type MealSlot } from '../../lib/mealSlots'
 import { Icon, InlineIcon } from '../Icon'
 import { SectionHeader } from '../SectionHeader'
 import { EmptyState } from '../EmptyState'
-import { Skeleton } from '../Skeleton'
-import { LoadError } from '../LoadError'
+import { loadStateOf } from '../Fallback'
 import { useSingleOpen } from '../Disclosure'
 import { useEntityDetail } from '../detail/DetailProvider'
 import { buildDay } from '../detail/adapters'
@@ -125,13 +124,13 @@ export function HistoryTab({
     )
   }
 
-  // Past suppers are ROWS grouped by month — a known shape, so hold its space.
-  if (historyQ.isLoading) return <Skeleton count={5} />
   // A failed read is NOT an empty history: without this, a household with years of
   // suppers is told « Aucun repas passé » AND « Le tout début de vos repas » (the
-  // exhausted-pages foot), with nothing to retry. Same split every other cold-path
-  // surface makes (Notes/Maison: error && !data → LoadError).
-  if (historyQ.error && !historyQ.data) return <LoadError onRetry={() => void historyQ.refetch()} />
+  // exhausted-pages foot), with nothing to retry. Nor is a read still waiting, one paused
+  // offline included (`isLoading` is false there). Past suppers are ROWS grouped by month —
+  // a known shape, so hold its space.
+  const wait = loadStateOf(historyQ, { shape: 'row', count: 5 })
+  if (wait) return wait
 
   if (months.length === 0)
     return (

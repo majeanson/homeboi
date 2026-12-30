@@ -17,7 +17,8 @@ interface Love {
 export function useLoves() {
   const write = useWrite()
   const { memberId } = useProfile()
-  const { data } = useQuery({ queryKey: LOVES_KEY, queryFn: () => api<{ loves: Love[] }>('recipe-loves') })
+  const read = useQuery({ queryKey: LOVES_KEY, queryFn: () => api<{ loves: Love[] }>('recipe-loves') })
+  const { data } = read
   const loves = data?.loves ?? []
   // Member ids who loved a given recipe (the faces to show — no number).
   const loversOf = (recipeId: string) => loves.filter((l) => l.recipe_id === recipeId).map((l) => l.member_id)
@@ -35,7 +36,9 @@ export function useLoves() {
       optimistic: (qc) => {
         if (!memberId) return
         qc.setQueryData<{ loves: Love[] }>(LOVES_KEY, (d) => {
-          const cur = d?.loves ?? []
+          // Nothing cached stays so: this one heart would pass for the household's whole list.
+          if (!d) return d
+          const cur = d.loves
           if (mine) return { loves: cur.filter((l) => !(l.recipe_id === recipeId && l.member_id === memberId)) }
           if (cur.some((l) => l.recipe_id === recipeId && l.member_id === memberId)) return { loves: cur }
           return { loves: [...cur, { recipe_id: recipeId, member_id: memberId }] }
@@ -43,5 +46,6 @@ export function useLoves() {
       },
     }).catch(writeFailed)
   }
-  return { loversOf, toggle, lovedSet }
+  // `read` = the query itself, for a surface that must tell « no hearts » from « not read yet ».
+  return { loversOf, toggle, lovedSet, read }
 }
