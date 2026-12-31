@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { TopBar } from '../components/TopBar'
 import { StatusMessage } from '../components/StatusMessage'
-import { Loading } from '../components/Fallback'
+import { loadStateOf } from '../components/Fallback'
 import { InlineIcon } from '../components/Icon'
 import { useT } from '../i18n'
 import { api, errorCode, isStatus } from '../lib/api'
@@ -46,6 +46,10 @@ export function JoinHouseholdPage() {
     // A bad or rotated link will not recover on retry — surface it immediately.
     retry: (count, err) => !isStatus(err, 403) && !isStatus(err, 404) && count < 2,
   })
+
+  // The endpoint's two ways to say the link is dead. Anything else is a request that
+  // failed, and the link in their hand may still be good.
+  const dead = isStatus(preview.error, 403) || isStatus(preview.error, 404)
 
   const ready = email.trim().length > 0 && password.length >= 8 && !!preview.data
 
@@ -110,9 +114,7 @@ export function JoinHouseholdPage() {
     <div className="page">
       <TopBar />
       <main className="narrow auth">
-        {preview.isLoading ? (
-          <Loading />
-        ) : preview.isError ? (
+        {dead ? (
           <>
             <h1>{t.join.title}</h1>
             <StatusMessage tone="error">{t.join.badLink}</StatusMessage>
@@ -120,9 +122,14 @@ export function JoinHouseholdPage() {
               {t.signup.haveAccount} <Link to="/login">{t.signup.gotoLogin}</Link>
             </p>
           </>
+        ) : !preview.data ? (
+          <>
+            {preview.isError && <h1>{t.join.title}</h1>}
+            {loadStateOf(preview)}
+          </>
         ) : (
           <>
-            <h1>{t.join.titleFor(preview.data?.householdName ?? '')}</h1>
+            <h1>{t.join.titleFor(preview.data.householdName)}</h1>
             <p className="lead">{t.join.lead}</p>
             <form className="form auth__card" onSubmit={submit}>
               <Field label={t.login.email}>

@@ -1,5 +1,4 @@
 import { SceneHead } from '../components/SceneHead'
-import { Loading } from '../components/Fallback'
 // B-11 (bmad/10) — handoff.css moved out of the eager shell (uniquely-named
 // .handoff__/.welcome__ classes); load it whenever this page renders instead.
 import '../styles/handoff.css'
@@ -9,7 +8,7 @@ import { api, isStatus } from '../lib/api'
 import { guestWindowKey } from '../lib/queryKeys'
 import { imgUrl } from '../lib/image'
 import { EmptyState } from '../components/EmptyState'
-import { GuestExpired } from '../components/GuestExpired'
+import { guestLoadStateOf } from '../components/GuestExpired'
 import { InlineIcon } from '../components/Icon'
 import { SharePreviewBar, useSharePreview } from '../components/SharePreviewBar'
 import { Img } from '../components/Img'
@@ -33,12 +32,14 @@ export function FamilyWindowPage() {
   const { lang } = useLang()
   // ?preview=family lets the operator see the grandparents' window from Réglages.
   const preview = useSharePreview()
-  const { data, isLoading, isError } = useQuery({
+  const q = useQuery({
     queryKey: guestWindowKey(preview),
     queryFn: () => api<FamilyData>(`guest/window${preview ? `?kind=${preview}` : ''}`),
     // A revoked/expired token won't recover on retry — surface the expired state fast.
     retry: (count, err) => !isStatus(err, 401) && !isStatus(err, 403) && count < 2,
   })
+  const { data } = q
+  const wait = guestLoadStateOf(q)
   const loc = lang === 'fr' ? 'fr-CA' : 'en-CA'
 
   const dayLabel = (at: number) =>
@@ -57,10 +58,8 @@ export function FamilyWindowPage() {
       <SceneHead icon="hand-heart-bold" title={t.shareMode.familyTitle} subtitle={data?.householdName} />
 
       <div className="scene__body welcome__body">
-        {isLoading && !data ? (
-          <Loading />
-        ) : isError && !data ? (
-          <GuestExpired />
+        {wait ? (
+          wait
         ) : !has ? (
           <EmptyState>{t.shareMode.empty}</EmptyState>
         ) : (

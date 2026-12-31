@@ -50,6 +50,17 @@ export async function worstRightBleed(
   }, selector)
 }
 
+// The same measurement at the widths a link is really opened on: a small phone, a phone, a tablet.
+export async function assertNoBleed(page: Page, selector: string, widths = [320, 390, 820]) {
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 })
+    const { bleed, pan, culprit } = await worstRightBleed(page, selector)
+    expect(bleed, `${width}px: ${culprit}`).toBeGreaterThanOrEqual(0)
+    expect(bleed, `${width}px: "${culprit}" bleeds off the right edge`).toBeLessThanOrEqual(1)
+    expect(pan, `${width}px: ${selector} pans sideways`).toBeLessThanOrEqual(1)
+  }
+}
+
 // `clip` — which cross-axis containment the box must declare. A `.sheet` explicitly
 // sets `overflow-x:hidden`. A `.scene__body` only sets `overflow-y:auto`, which CSS
 // computes to `overflow-x:auto` (the pair can't mix `visible` with a scroll value);

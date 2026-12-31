@@ -1,5 +1,4 @@
 import { SceneHead } from '../components/SceneHead'
-import { Loading } from '../components/Fallback'
 // B-11 (bmad/10) — carnets.css moved out of the eager shell; this page only needs
 // its lone .handoff__pin-img rule (the « En cas de pépin » pin photo), unmoved to
 // avoid churning an unrelated file for one class.
@@ -14,7 +13,7 @@ import { slotLabel } from '../lib/mealSlots'
 import { imgUrl } from '../lib/image'
 import { PIN_EMOJI, type HomePinKind } from '../lib/carnets'
 import { EmptyState } from '../components/EmptyState'
-import { GuestExpired } from '../components/GuestExpired'
+import { guestLoadStateOf } from '../components/GuestExpired'
 import { Icon, InlineIcon } from '../components/Icon'
 import { SharePreviewBar, useSharePreview } from '../components/SharePreviewBar'
 import { Img } from '../components/Img'
@@ -46,12 +45,14 @@ export function HandoffPage() {
   const { lang } = useLang()
   // ?preview=sitter lets the operator see the sitter card from Réglages ▸ Partage.
   const preview = useSharePreview()
-  const { data, isLoading, isError } = useQuery({
+  const q = useQuery({
     queryKey: guestWindowKey(preview),
     queryFn: () => api<WindowData>(`guest/window${preview ? `?kind=${preview}` : ''}`),
     // A revoked/expired token won't recover on retry — surface the expired state fast.
     retry: (count, err) => !isStatus(err, 401) && !isStatus(err, 403) && count < 2,
   })
+  const { data } = q
+  const wait = guestLoadStateOf(q)
 
   const time = (start_at: number, all_day: number) =>
     all_day
@@ -82,10 +83,8 @@ export function HandoffPage() {
         } />
 
       <div className="scene__body handoff__body">
-        {isLoading && !data ? (
-          <Loading />
-        ) : isError && !data ? (
-          <GuestExpired />
+        {wait ? (
+          wait
         ) : (
           <>
             {/* D-19 — « Joindre un parent », atop Urgence: an opt-in number for
@@ -268,7 +267,7 @@ export function HandoffPage() {
               </section>
             )}
 
-            {!isLoading && !data?.reachParent && events.length === 0 && meals.length === 0 && routines.length === 0 && toKnow.length === 0 && emergency.length === 0 && allPins.length === 0 && !wifi?.ssid && !data?.houseRules && !data?.binDay && (
+            {!data?.reachParent && events.length === 0 && meals.length === 0 && routines.length === 0 && toKnow.length === 0 && emergency.length === 0 && allPins.length === 0 && !wifi?.ssid && !data?.houseRules && !data?.binDay && (
               <EmptyState>{t.shareMode.empty}</EmptyState>
             )}
           </>

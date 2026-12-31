@@ -1,5 +1,4 @@
 import { SceneHead } from '../components/SceneHead'
-import { Loading } from '../components/Fallback'
 // B-11 (bmad/10) — handoff.css moved out of the eager shell (uniquely-named
 // .welcome__ classes); load it whenever this page renders instead.
 import '../styles/handoff.css'
@@ -8,7 +7,7 @@ import { useT } from '../i18n'
 import { api, isStatus } from '../lib/api'
 import { guestWindowKey } from '../lib/queryKeys'
 import { EmptyState } from '../components/EmptyState'
-import { GuestExpired } from '../components/GuestExpired'
+import { guestLoadStateOf } from '../components/GuestExpired'
 import { Icon, InlineIcon } from '../components/Icon'
 import { SharePreviewBar, useSharePreview } from '../components/SharePreviewBar'
 import { WifiBlock } from './HandoffPage'
@@ -31,13 +30,15 @@ export function WelcomePage() {
   // ?kind= for a non-guest). Keep the cache key preview-aware so it never collides
   // with a real guest's window.
   const preview = useSharePreview()
-  const { data, isLoading, isError } = useQuery({
+  const q = useQuery({
     queryKey: guestWindowKey(preview),
     queryFn: () => api<WelcomeData>(`guest/window${preview ? `?kind=${preview}` : ''}`),
     // A revoked/expired token won't recover on retry — surface the expired state fast
     // instead of spinning through the default 3 retries.
     retry: (count, err) => !isStatus(err, 401) && !isStatus(err, 403) && count < 2,
   })
+  const { data } = q
+  const wait = guestLoadStateOf(q)
   const wifi = data?.wifi
   const has = !!(wifi?.ssid || data?.binDay || data?.houseRules)
 
@@ -51,10 +52,8 @@ export function WelcomePage() {
         } />
 
       <div className="scene__body welcome__body">
-        {isLoading && !data ? (
-          <Loading />
-        ) : isError && !data ? (
-          <GuestExpired />
+        {wait ? (
+          wait
         ) : !has ? (
           <EmptyState>{t.shareMode.empty}</EmptyState>
         ) : (

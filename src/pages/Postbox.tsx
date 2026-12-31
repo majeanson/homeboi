@@ -14,7 +14,7 @@ import { guestWindowKey } from '../lib/queryKeys'
 import { EditField } from '../components/EditField'
 import { useMemoAttach } from '../components/MemoAttach'
 import { SharePreviewBar, useSharePreview } from '../components/SharePreviewBar'
-import { GuestExpired } from '../components/GuestExpired'
+import { guestLoadStateOf } from '../components/GuestExpired'
 import { Icon } from '../components/Icon'
 import { StatusMessage } from '../components/StatusMessage'
 import { IntakeForm } from './IntakeForm'
@@ -77,7 +77,7 @@ export function Postbox({ onSwitch }: { onSwitch?: () => void }) {
   const t = useT()
   const preview = useSharePreview()
 
-  const { data, isError } = useQuery({
+  const q = useQuery({
     queryKey: guestWindowKey(preview, 'postbox'),
     queryFn: () => api<GreetingData>(`guest/window${preview ? `?kind=${preview}` : ''}`),
     // A revoked/expired link won't recover on retry — surface the expired state fast
@@ -86,6 +86,8 @@ export function Postbox({ onSwitch }: { onSwitch?: () => void }) {
     // spinner or a half-broken form).
     retry: (count, err) => !isStatus(err, 401) && !isStatus(err, 403) && count < 2,
   })
+  const { data } = q
+  const wait = guestLoadStateOf(q)
 
   const [senderName, setSenderName] = useState('')
   const [text, setText] = useState('')
@@ -151,12 +153,14 @@ export function Postbox({ onSwitch }: { onSwitch?: () => void }) {
   }
 
   // A revoked/expired link (401/403) reads as "this link no longer works" — the
-  // missing case that let a revoked STANDING durable link land on a broken form.
-  if (isError && !data) {
+  // missing case that let a revoked STANDING durable link land on a broken form. Any
+  // other failed read offers a retry, and the form waits for the greeting: shown early, it
+  // would vanish under someone typing when the read gave up.
+  if (wait) {
     return (
       <div className="scene intake" aria-label={t.postbox.title}>
         <div className="scene__body intake__body">
-          <GuestExpired />
+          {wait}
         </div>
       </div>
     )

@@ -35,13 +35,16 @@ import { StatusMessage } from './StatusMessage'
 //     reports the same failed query in two regions (MonthView: above the grid AND
 //     in the day panel), the second passes no handler and becomes a quiet echo
 //     instead of a second alarm with a second button.
-export function LoadError({ onRetry, className }: { onRetry?: () => void; className?: string }) {
+//
+// `message` replaces « Le réseau n’a pas répondu » when the server DID answer and the
+// reason is known (VerifyPage's 429).
+export function LoadError({ onRetry, className, message }: { onRetry?: () => void; className?: string; message?: string | undefined }) {
   const t = useT()
   const online = useOnline()
   return (
     <div className={'load-error' + (className ? ` ${className}` : '')}>
       {online ? (
-        <StatusMessage tone="error">{t.load.failed}</StatusMessage>
+        <StatusMessage tone="error">{message ?? t.load.failed}</StatusMessage>
       ) : (
         <p className="load-error__offline mono">{t.board.offline}</p>
       )}

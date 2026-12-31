@@ -1,4 +1,7 @@
+import { type ReactElement } from 'react'
 import { useT } from '../i18n'
+import { isStatus } from '../lib/api'
+import { loadStateOf, type LoadStateQuery } from './Fallback'
 import { Icon } from './Icon'
 
 /* oxlint-disable babillard/status-role -- a terminal face (lead + door), not a status line */
@@ -6,8 +9,8 @@ import { Icon } from './Icon'
 // The terminal state for a guest scene whose share link 401/403'd — expired or
 // revoked. Deliberately DISTINCT from EmptyState: a relative landing on a dead
 // « Gardienne » / « Accueil » / « Fenêtre » link must see "ce lien ne fonctionne
-// plus", not a blank "rien à afficher" that reads like an empty household. Used by
-// HandoffPage / WelcomePage / FamilyWindowPage when their window query errors.
+// plus", not a blank "rien à afficher" that reads like an empty household. The guest
+// pages reach it through `guestLoadStateOf` below.
 export function GuestExpired() {
   const t = useT()
   return (
@@ -17,4 +20,12 @@ export function GuestExpired() {
       <p className="guest-expired__lead">{t.shareMode.expiredLead}</p>
     </div>
   )
+}
+
+// `loadStateOf` for a page a guest link opens (Handoff, Welcome, FamilyWindow, Postbox):
+// only the server's 401/403 means the link is dead. A dropped connection, a 429 or a 5xx
+// used to say « demande un nouveau lien » too, to a sitter whose link still worked.
+export function guestLoadStateOf(q: LoadStateQuery & { error: unknown }): ReactElement | null {
+  const dead = isStatus(q.error, 401) || isStatus(q.error, 403)
+  return q.data === undefined && dead ? <GuestExpired /> : loadStateOf(q)
 }

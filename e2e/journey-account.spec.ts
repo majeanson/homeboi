@@ -1,6 +1,7 @@
 import { test, expect, type Request, type Page, type Route } from '@playwright/test'
 import { mockApi, seedState } from './mocks'
 import { boxOf, settled } from './measure'
+import { assertNoBleed } from './overflow'
 import { test as test4 } from './fixtures'
 
 // JOURNEY — ACCOUNT (review #43; was password-reset.spec.ts + verify-email.spec.ts + operator-join.spec.ts + sessions.spec.ts + leave-and-legal.spec.ts).
@@ -190,6 +191,33 @@ test.describe('verify-email', () => {
     await expect(page.locator('main')).toContainText('déjà servi')
   })
 
+  for (const failure of [500, 429, 'abort'] as const) {
+    test(`a failed redeem (${failure}) offers « Réessayer » with the same token, never « déjà servi »`, async ({ page }) => {
+      await mockApi(page, { signedIn: false })
+      await seedState(page, { theme: 'day', lang: 'fr' })
+      let down = true
+      const tokens: string[] = []
+      await page.route('**/api/auth/verify**', (route) => {
+        tokens.push((route.request().postDataJSON() as { token: string }).token)
+        if (!down) return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' })
+        if (failure === 'abort') return route.abort('connectionreset')
+        return route.fulfill({ status: failure, contentType: 'application/json', body: '{"error":"boom"}' })
+      })
+
+      await page.goto('/verifier?t=abc123')
+      const retry = page.getByRole('button', { name: 'Réessayer' })
+      await expect(retry).toBeVisible()
+      await expect(page.locator('main')).not.toContainText('déjà servi')
+      await expect(page.locator('main')).toContainText(failure === 429 ? 'Trop d’essais' : 'Le réseau n’a pas répondu')
+      await assertNoBleed(page, 'main')
+
+      down = false
+      await retry.click()
+      await expect(page.locator('main')).toContainText('confirmé')
+      expect(tokens, 'one send on arrival, one per tap').toEqual(['abc123', 'abc123'])
+    })
+  }
+
   test('an unverified account is told why the two doors are closed, and can resend', async ({ page }) => {
     // `verified: false` on auth/me is the only difference from an ordinary operator —
     // routed directly rather than through `overrides`, because the harness serves auth/me
@@ -286,6 +314,33 @@ test.describe('operator-join', () => {
     // password for a link that was already dead.
     await expect(page.locator('input[type="password"]')).toHaveCount(0)
   })
+
+  for (const failure of [500, 'abort'] as const) {
+    test(`a failed preview (${failure}) offers « Réessayer », not a dead link and not the form`, async ({ page }) => {
+      await mockApi(page, { signedIn: false })
+      let down = true
+      await page.route('**/api/operator-join**', (route) => {
+        if (!down) return route.fulfill({ status: 200, contentType: 'application/json', body: '{"householdName":"Chez Tremblay"}' })
+        if (failure === 'abort') return route.abort('connectionreset')
+        return route.fulfill({ status: failure, contentType: 'application/json', body: '{"error":"boom"}' })
+      })
+      await seedState(page, { theme: 'day', lang: 'fr', surface: 'mobile' })
+      await page.goto(JOIN)
+
+      // The query retries twice by itself (1 s, then 2 s) before it calls the read failed.
+      const retry = page.getByRole('button', { name: 'Réessayer' })
+      await expect(retry).toBeVisible({ timeout: 12_000 })
+      await expect(page.locator('main')).toContainText('Le réseau n’a pas répondu')
+      await expect(page.locator('input[type="password"]')).toHaveCount(0)
+      await assertNoBleed(page, 'main')
+
+      down = false
+      await retry.click()
+      await expect(page.locator('h1')).toContainText('Chez Tremblay')
+      await expect(page.locator('input[type="password"]')).toBeVisible()
+      await expect(retry).toHaveCount(0)
+    })
+  }
 
   test('no token at all explains itself instead of rendering a dead form', async ({ page }) => {
     await mockApi(page, { signedIn: false })

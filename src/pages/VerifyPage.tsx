@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { TopBar } from '../components/TopBar'
+import { LoadError } from '../components/LoadError'
 import { StatusMessage } from '../components/StatusMessage'
 import { useT } from '../i18n'
-import { api } from '../lib/api'
+import { api, isStatus } from '../lib/api'
 
 // « Courriel confirmé » — /verifier?t=<token>, the link from the signup email (0138).
 //
@@ -19,11 +20,22 @@ import { api } from '../lib/api'
 export function VerifyPage() {
   const t = useT()
   const token = new URLSearchParams(location.search).get('t') ?? ''
-  const [state, setState] = useState<'working' | 'done' | 'spent'>('working')
+  const [state, setState] = useState<'working' | 'done' | 'spent' | 'failed' | 'tooMany'>('working')
   // StrictMode mounts effects twice in dev, and this one SPENDS a single-use token:
   // without the latch the second run redeems nothing and the page reports « déjà servi »
   // over a verification that had just succeeded.
   const ran = useRef(false)
+
+  // The endpoint answers 400 for a token that is missing, spent or expired. Any other
+  // failure says nothing about the token, so « Réessayer » sends the same one again.
+  const send = (token: string) =>
+    void api('auth/verify', { method: 'POST', body: { token } })
+      .then(() => setState('done'))
+      .catch((e) => setState(isStatus(e, 400) ? 'spent' : isStatus(e, 429) ? 'tooMany' : 'failed'))
+  const retry = () => {
+    setState('working')
+    send(token)
+  }
 
   useEffect(() => {
     if (ran.current) return
@@ -32,9 +44,7 @@ export function VerifyPage() {
       setState('spent')
       return
     }
-    void api('auth/verify', { method: 'POST', body: { token } })
-      .then(() => setState('done'))
-      .catch(() => setState('spent'))
+    send(token)
   }, [token])
 
   return (
@@ -57,6 +67,11 @@ export function VerifyPage() {
             <p className="auth__alt mono">
               <Link to="/settings?tab=settings&sub=tablets">{t.verify.resendThere}</Link>
             </p>
+          </div>
+        )}
+        {(state === 'failed' || state === 'tooMany') && (
+          <div className="form auth__card" data-state={state}>
+            <LoadError onRetry={retry} message={state === 'tooMany' ? t.common.tooMany : undefined} />
           </div>
         )}
       </main>

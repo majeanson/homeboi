@@ -29,7 +29,6 @@ const ALLOWED = new Map<string, string>([
   ['components/Fallback.tsx', 'defines Loading and the seam itself'],
   ['components/FlippPager.tsx', 'the veil over an <iframe> that is NAVIGATING — local state, not a query; the frame’s own error page is the failure face'],
   ['pages/Board.tsx', 'the board’s cold skeleton sits under `board__synced`, which already names a failed read at the top (isBoardStale); a second LoadError beneath it would be the double alarm LoadError.tsx refuses'],
-  ['pages/JoinHouseholdPage.tsx', 'handles isError itself with a page-specific message (an invite token can be invalid, which is not « the network did not answer »)'],
   ['pages/DevKit.tsx', 'the gallery renders every face on purpose'],
   ['router.tsx', 'Suspense fallbacks for lazy chunks — a chunk that fails to load is the SW/offline shell’s problem, not a query’s'],
   // The 2.1 sweep (2026-11-05): the hand-rolled « Chargement… » lines became <Loading>;
@@ -38,9 +37,6 @@ const ALLOWED = new Map<string, string>([
   ['components/board/ToddlerBoard.tsx', 'same as SimpleBoard — a lens over Board’s data, under its strip'],
   ['components/DealsBrowser.tsx', 'a state machine (start · loading · ok · empty · noPostal · error) with its own `error` arm'],
   ['components/FlyerViewer.tsx', 'a state machine whose `error` arm renders the empty state with the flyer’s own words'],
-  ['pages/FamilyWindowPage.tsx', 'a guest-link scene: a failed read is <GuestExpired>, which says the one thing a guest can do'],
-  ['pages/HandoffPage.tsx', 'guest-link scene, same as FamilyWindowPage'],
-  ['pages/WelcomePage.tsx', 'guest-link scene, same as FamilyWindowPage'],
   ['pages/Operator.tsx', 'the auth gate (`loading || !canEnter`) — a session check, not a household read'],
   ['pages/SharePage.tsx', 'waits on the share-target payload being parsed, not on a fetch'],
 ])

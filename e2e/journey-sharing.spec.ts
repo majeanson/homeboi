@@ -2,6 +2,7 @@ import { test, expect, type Route, type Page } from '@playwright/test'
 import { mockApi, seedState, BASE } from './mocks'
 import { test as test4 } from './fixtures'
 import { openKitEntry } from './kit'
+import { assertNoBleed } from './overflow'
 
 // JOURNEY — SHARING & GUESTS (review #43; was share-links.spec.ts + guest-scenes.spec.ts + guest-settings.spec.ts + share-doors.spec.ts + share-routed.spec.ts + share-business.spec.ts + partage-public.spec.ts + readonly-states.spec.ts).
 //
@@ -339,6 +340,43 @@ test.describe('guest-scenes', () => {
       await expect(page.locator('.guest-expired')).toBeVisible()
       await expect(page.locator('.guest-expired__title')).toBeVisible()
     })
+  }
+
+  // One failed request is not a dead link: a 5xx, a 429 or a dropped connection offers
+  // « Réessayer », and the page the family sent opens once the server answers. Only a
+  // 401/403 may say « demande un nouveau lien ».
+  const WINDOWS: { path: string; body: unknown; shows: string }[] = [
+    { path: '/handoff', body: { kind: 'sitter', householdName: 'Maison Tremblay', emergency: [{ name: 'Mamie', phone: '450-555-0201' }] }, shows: 'Mamie' },
+    { path: '/welcome', body: { householdName: 'Maison Tremblay', wifi: { ssid: 'BellFibe-1234', password: null }, houseRules: null, binDay: null }, shows: 'BellFibe-1234' },
+    { path: '/family', body: { kind: 'family', householdName: 'Maison Tremblay', upcoming: [], birthdays: [{ name: 'Léa', at: 1_749_400_000, age: 6 }], photos: [] }, shows: 'Léa' },
+    { path: '/courrier', body: { kind: 'postbox', householdName: 'Maison Tremblay', receipt: null }, shows: 'Maison Tremblay' },
+  ]
+  for (const { path, body, shows } of WINDOWS) {
+    for (const failure of [500, 429, 'abort'] as const) {
+      test(`${path}: a failed read (${failure}) offers « Réessayer », never the expired state`, async ({ page }) => {
+        await mockApi(page)
+        let down = true
+        await page.route('**/api/guest/window**', (route) => {
+          if (!down) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) })
+          if (failure === 'abort') return route.abort('connectionreset')
+          return route.fulfill({ status: failure, contentType: 'application/json', body: '{"error":"boom"}' })
+        })
+        await seedState(page, { theme: 'day', lang: 'fr' })
+        await page.goto(path)
+
+        // The query retries twice by itself (1 s, then 2 s) before it calls the read failed.
+        const retry = page.getByRole('button', { name: 'Réessayer' })
+        await expect(retry).toBeVisible({ timeout: 12_000 })
+        await expect(page.locator('.guest-expired')).toHaveCount(0)
+        await assertNoBleed(page, '.scene')
+
+        down = false
+        await retry.click()
+        await expect(page.getByText(shows).first()).toBeVisible()
+        await expect(retry).toHaveCount(0)
+        await expect(page.locator('.guest-expired')).toHaveCount(0)
+      })
+    }
   }
 
   test('/welcome: a valid link shows content, never the expired state', async ({ page }) => {
@@ -1026,6 +1064,32 @@ test.describe('partage-public', () => {
     await expect(page.getByText('Ce partage n’existe plus ou a expiré.')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Découvrir Babillard' })).toBeVisible()
   })
+
+  for (const failure of [500, 'abort'] as const) {
+    test(`a failed read (${failure}) offers « Réessayer », never « n’existe plus »`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await mockApi(page, { signedIn: false })
+      await seedState(page, { theme: 'day', audience: 'parent', lang: 'fr', surface: 'mobile' })
+      let down = true
+      await page.route('**/api/share-public**', (route: Route) => {
+        if (!down) return route.fulfill(json(RECIPE_SHARE))
+        if (failure === 'abort') return route.abort('connectionreset')
+        return route.fulfill({ status: failure, contentType: 'application/json', body: '{"error":"boom"}' })
+      })
+
+      await page.goto('/partage/shX')
+      const retry = page.getByRole('button', { name: 'Réessayer' })
+      await expect(retry).toBeVisible()
+      await expect(page.getByText('Ce partage n’existe plus ou a expiré.')).toHaveCount(0)
+      await expect(page.getByRole('link', { name: 'Découvrir Babillard' })).toBeVisible()
+      await assertNoBleed(page, '.partage')
+
+      down = false
+      await retry.click()
+      await expect(page.locator('.shared-recipe__title')).toHaveText('Spaghetti maison')
+      await expect(retry).toHaveCount(0)
+    })
+  }
 
   test('signed-in: « Ajouter à mon livre » copies the recipe (POST /api/recipes) then opens it', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })

@@ -9,10 +9,11 @@ import { useT } from '../i18n'
 import { fetchPublicShare, type PublicShare } from '../lib/share'
 import { importRecipeShare, importEventShare, importRoutineShare } from '../lib/shareImport'
 import { RECIPES_KEY } from '../lib/recipes'
-import { api } from '../lib/api'
+import { api, isStatus } from '../lib/api'
 import { EVENTS_KEY, BOARD_KEY, MONTH_KEY, ROUTINES_KEY, MEMBERS_KEY } from '../lib/queryKeys'
 import { useAuth } from '../lib/auth'
 import { EmptyState } from '../components/EmptyState'
+import { loadStateOf } from '../components/Fallback'
 import { StatusMessage } from '../components/StatusMessage'
 import { Icon } from '../components/Icon'
 import { SharedRecipeView } from '../components/share/SharedRecipeView'
@@ -37,12 +38,15 @@ export function PartagePage() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
-  const { data, isLoading, isError } = useQuery({
+  const q = useQuery({
     queryKey: [...SHARE_PUBLIC_KEY, id],
     queryFn: () => fetchPublicShare(id),
     enabled: !!id,
     retry: false,
   })
+  const { data } = q
+  // Only the endpoint's 404 means the share is gone; any other failure offers a retry.
+  const gone = isStatus(q.error, 404)
 
   useEffect(() => {
     if (data) document.title = `${data.label || t.shareLink.joinTitle} · Babillard`
@@ -84,12 +88,10 @@ export function PartagePage() {
         </Link>
       </header>
       <main className="partage__body">
-        {isLoading ? (
-          <StatusMessage tone="info">…</StatusMessage>
-        ) : isError || !data ? (
+        {!data ? (
           <>
-            <EmptyState tone="calm">{t.shareLink.notFound}</EmptyState>
-            {joinFoot}
+            {gone ? <EmptyState tone="calm">{t.shareLink.notFound}</EmptyState> : loadStateOf(q)}
+            {q.isError && joinFoot}
           </>
         ) : (
           <>
