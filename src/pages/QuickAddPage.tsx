@@ -2,6 +2,7 @@ import { SearchField } from '../components/SearchField'
 import { useRef, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { EmptyState } from '../components/EmptyState'
+import { loadStateOf } from '../components/Fallback'
 import { useWrite, writeFailed } from '../lib/write'
 import { useCreateWithUndo } from '../lib/undoCreate'
 import { useUndoToast, useNotice } from '../lib/toast'
@@ -37,7 +38,7 @@ export function QuickAddPage() {
   const notice = useNotice()
   const close = useSceneClose('/liste')
   useEscapeKey(close)
-  const items = useQuickItems()
+  const { items, read } = useQuickItems()
 
   const [q, setQ] = useState('')
   const [alpha, setAlpha] = useState(false)
@@ -251,7 +252,11 @@ export function QuickAddPage() {
               {oftenItems.map(renderChip)}
             </>
           )}
-          {shown.length === 0 && !canAddTyped && <EmptyState>{t.list.quickEmpty}</EmptyState>}
+          {/* Whatever did load is offered as is. With nothing to offer, say why: a source still
+              coming, one that failed, or (only once all three answered) nothing to suggest. */}
+          {shown.length === 0 &&
+            (loadStateOf(read, { shape: 'row', count: 5 }) ??
+              (!canAddTyped && <EmptyState>{t.list.quickEmpty}</EmptyState>))}
         </div>
       </div>
     </div>

@@ -17,6 +17,7 @@ import { useConfirm } from '../lib/confirm'
 import { MEMBERS_KEY } from '../lib/queryKeys'
 import { SceneHead } from '../components/SceneHead'
 import { EmptyState } from '../components/EmptyState'
+import { loadStateOf } from '../components/Fallback'
 import { Avatar } from '../components/Avatar'
 import { Icon } from '../components/Icon'
 import { DrawPad } from '../components/DrawPad'
@@ -52,7 +53,7 @@ export function DrawingGalleryPage() {
   useEscapeKey(close)
   const { toddler } = useLens()
   const ro = isGuest()
-  const { data } = useGallery()
+  const galleryQuery = useGallery()
   // Who drew it + when — the gallery should credit the author and the date, not just
   // show anonymous works. Members give us the face/name behind each drawing's member_id.
   // The FULL member rows (/api/members) — birthday included, so a drawing can
@@ -86,7 +87,9 @@ export function DrawingGalleryPage() {
     unsavedRef.current = next
     setUnsaved(next)
   }
-  const drawings = data?.drawings ?? []
+  const drawings = galleryQuery.data?.drawings ?? []
+  // « Aucun dessin » is only said once the server did.
+  const wait = loadStateOf(galleryQuery, { shape: 'card' })
 
   async function onPin(d: { media_key: string; scene_key: string | null }, id: string) {
     try {
@@ -151,7 +154,7 @@ export function DrawingGalleryPage() {
             <Icon name="plus-bold" size={18} /> {t.memo.draw}
           </button>
         )}
-        {drawings.length === 0 ? (
+        {wait ?? (drawings.length === 0 ? (
           <EmptyState tone="calm">{t.memo.galleryEmpty}</EmptyState>
         ) : (
           // B-11 (bmad/09): the gallery reads as the family album — grouped by
@@ -231,7 +234,7 @@ export function DrawingGalleryPage() {
               </div>
             </section>
           ))
-        )}
+        ))}
       </div>
       {/* Ask how to continue a kept drawing before opening the pad (#14): modify in
           place, an independent copy, or a faded calque. */}

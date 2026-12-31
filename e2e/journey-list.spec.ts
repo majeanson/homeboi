@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { APP, settle, isApi, expectApi } from './interact'
 import { BOARD, mockApi, seedState, type Audience, type Lang } from './mocks'
 import { boxOf, settled } from './measure'
-import { test as test4 } from './fixtures'
+import { test as test4, stubGet } from './fixtures'
 
 // JOURNEY — LA LISTE (review #43; was interactions-list.spec.ts + liste-advanced.spec.ts + liste-swipe-delete.spec.ts + quickadd-remove.spec.ts + aisle-sort.spec.ts + list-row-fit.spec.ts + delete-confirm.spec.ts).
 //
@@ -725,6 +725,95 @@ test4.describe('quickadd-remove', () => {
         .filter((d) => d > 1)
     })
     expect(overflow, 'no child may bleed past the row’s right edge').toEqual([])
+  })
+})
+
+// ───────────── the ⚡ says when its suggestions did not load (2026-12-30) ─────────────
+// Three reads feed it (history, predictions, the open list) and only their rows reached the
+// page: pending or refused, it said « Rien à proposer ».
+test4.describe('quick-add says when it did not load', () => {
+  const EMPTY = 'Rien à proposer pour l’instant.'
+  const RIZ = { items: [{ key: 'riz', text: 'Riz', count: 2, lastAt: 1, searchTerms: null }] }
+  const NONE = { list: { items: [] }, ghost: { ghosts: [], staples: [] } }
+  const retry = (page: Page) => page.getByRole('button', { name: 'Réessayer' })
+  const row = (page: Page, name: string) => page.locator('.qa__row', { hasText: name })
+  type First = Parameters<typeof stubGet>[2]
+
+  async function open(page: Page, first: { list: First; ghost: First; board?: First }) {
+    const reads = {
+      list: await stubGet(page, 'list', first.list, { anyQuery: true }),
+      ghost: await stubGet(page, 'ghost', first.ghost),
+      board: await stubGet(page, 'board', first.board ?? BOARD),
+    }
+    await page.goto('/liste/quick')
+    await expect(page.locator('.qa__search')).toBeVisible({ timeout: 15_000 })
+    return reads
+  }
+  async function addTyped(page: Page, text: string) {
+    const posted = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/api/list'))
+    await page.locator('.qa__search input').fill(text)
+    await page.locator('.qa__chip--new').click()
+    expect((await posted).postDataJSON().text).toBe(text)
+  }
+
+  test4.beforeEach(async ({ app }) => app.boot({ viewport: { width: 390, height: 844 }, state: { calm: true } }))
+
+  for (const width of [320, 390, 820]) {
+    test4(`at ${width}px: one retry, which asks again only for what failed`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 860 })
+      const reads = await open(page, { list: 500, ghost: NONE.ghost })
+      await expect(retry(page)).toHaveCount(1, { timeout: 20_000 })
+      await expect(page.getByText(EMPTY)).toHaveCount(0)
+      for (const el of [page.locator('.load-error'), retry(page), page.locator('.qa__search')]) {
+        const box = await boxOf(el)
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width).toBeLessThanOrEqual(width)
+      }
+
+      let ghostAsked = 0
+      page.on('request', (r) => {
+        if (new URL(r.url()).pathname === '/api/ghost') ghostAsked++
+      })
+      reads.list.answer = RIZ
+      await retry(page).click()
+      await expect(row(page, 'Riz')).toBeVisible()
+      await expect(page.locator('.load-error')).toHaveCount(0)
+      expect(ghostAsked).toBe(0)
+    })
+  }
+
+  test4('reads in flight show a wait, and typing still adds', async ({ page }) => {
+    await open(page, { list: 'hold', ghost: NONE.ghost })
+    await expect(page.locator('.qa .skeleton')).toBeVisible()
+    await expect(page.getByText(EMPTY)).toHaveCount(0)
+    await addTyped(page, 'Farine')
+  })
+
+  test4('typing still adds over failed reads', async ({ page }) => {
+    await open(page, { list: 500, ghost: 500, board: 500 })
+    await expect(retry(page)).toHaveCount(1, { timeout: 20_000 })
+    await addTyped(page, 'Farine')
+    await expect(page.locator('.qa__count')).toContainText('1')
+    await expect(page.getByText(EMPTY)).toHaveCount(0)
+  })
+
+  test4('what did load is offered while another source is down', async ({ page }) => {
+    const reads = await open(page, { list: RIZ, ghost: 500 })
+    await expect(row(page, 'Riz')).toBeVisible()
+    await expect.poll(() => reads.ghost.failures).toBeGreaterThan(0)
+    await expect(row(page, 'Riz')).toBeVisible()
+  })
+
+  test4('the open list alone failing is a failure too', async ({ page }) => {
+    await open(page, { ...NONE, board: 500 })
+    await expect(retry(page)).toHaveCount(1, { timeout: 20_000 })
+    await expect(page.getByText(EMPTY)).toHaveCount(0)
+  })
+
+  test4('nothing to suggest is said once every source answered', async ({ page }) => {
+    await open(page, NONE)
+    await expect(page.getByText(EMPTY)).toBeVisible({ timeout: 15_000 })
+    await expect(page.locator('.skeleton, .load-error')).toHaveCount(0)
   })
 })
 

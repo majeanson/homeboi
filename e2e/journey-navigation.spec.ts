@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { boxOf, settled } from './measure'
 import { mockApi, seedState, BASE, MMID, notesFromMots, somedayTask } from './mocks'
 import { APP, settle, expectApi } from './interact'
-import { test as test2, test as test3, test as test4, test as test5, test as test10, test as test11 } from './fixtures'
+import { test as test2, test as test3, test as test4, test as test5, test as test10, test as test11, stubGet } from './fixtures'
 
 // JOURNEY — FINDING THINGS & LANDING ON THEM (review #43; was interactions-navigation.spec.ts + nav-tabs.spec.ts + nav-restructure.spec.ts + guide-deeplink.spec.ts + door-landing.spec.ts + door-sweep.spec.ts + embedded-door.spec.ts + stale-link.spec.ts + search.spec.ts + search-landing.spec.ts + back-closes-overlay.spec.ts).
 //
@@ -1264,6 +1264,127 @@ test10.describe('search-landing', () => {
     })
     await page.locator('.search__row', { hasText: 'Vaisselle' }).click()
     await expect(page).toHaveURL(/view=taches/)
+  })
+})
+
+// ───────────── « Rien trouvé » waits for every read (2026-12-30) ─────────────
+// Some twenty reads feed Recherche and each failure became an empty list, so a read that
+// never answered said « Rien trouvé »; any unrelated request put « Recherche… » back.
+test10.describe('search says when a read did not answer', () => {
+  const NOTHING = /Rien trouvé/
+  const SEARCHING = 'Recherche…'
+  const retry = (page: Page) => page.getByRole('button', { name: 'Réessayer' })
+  const rows = (page: Page) => page.locator('.search__row')
+  const BIZ = { businesses: [{ id: 'b1', name: 'Zzyx Plomberie', category: null, phone: null, email: null, address: null, website: null, notes: null, photoKey: null, colour: null }] }
+  // A word no fixture and no guide card holds.
+  const MISS = '/search?q=zzyx'
+
+  for (const width of [320, 390, 820]) {
+    test10(`at ${width}px: no hit and a failed read is a retry, for that read alone`, async ({ page, app }) => {
+      await app.boot({ viewport: { width, height: 860 } })
+      const biz = await stubGet(page, 'businesses', 500)
+      await page.goto(MISS)
+      await expect(retry(page)).toHaveCount(1, { timeout: 20_000 })
+      await expect(page.getByText(NOTHING)).toHaveCount(0)
+      for (const el of [page.locator('.load-error'), retry(page)]) {
+        const box = await boxOf(el)
+        expect(box.x).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width).toBeLessThanOrEqual(width)
+      }
+
+      // The unpolled reads that answered are left alone.
+      const again: string[] = []
+      page.on('request', (r) => again.push(new URL(r.url()).pathname))
+      biz.answer = BIZ
+      await retry(page).click()
+      await expect(rows(page)).toHaveCount(1)
+      await expect(page.locator('.load-error')).toHaveCount(0)
+      expect(again).toContain('/api/businesses')
+      expect(again.filter((p) => ['/api/cercle', '/api/carnets', '/api/family-notes', '/api/members'].includes(p))).toEqual([])
+    })
+  }
+
+  test10('some hits and a failed read: the hits stay, with one retry below', async ({ page, app }) => {
+    await app.boot({ viewport: { width: 390, height: 844 } })
+    const biz = await stubGet(page, 'businesses', 500)
+    await page.goto('/search?q=spag')
+    await expect(rows(page).first()).toBeVisible({ timeout: 15_000 })
+    await expect(retry(page)).toHaveCount(1, { timeout: 20_000 })
+    const count = await rows(page).count()
+    expect(count).toBeGreaterThan(0)
+    const [last, line] = [await boxOf(rows(page).last()), await boxOf(page.locator('.load-error'))]
+    expect(line.y).toBeGreaterThanOrEqual(last.y + last.height)
+
+    biz.answer = { businesses: [] }
+    await retry(page).click()
+    await expect(page.locator('.load-error')).toHaveCount(0)
+    await expect(rows(page)).toHaveCount(count)
+  })
+
+  test10('a slow read keeps « Recherche… »', async ({ page, app }) => {
+    await app.boot()
+    await stubGet(page, 'home-projects', 'hold')
+    await page.goto(MISS)
+    await expect(page.getByText(SEARCHING)).toBeVisible({ timeout: 15_000 })
+    await settled(page)
+    await expect(page.getByText(SEARCHING)).toBeVisible()
+    await expect(page.getByText(NOTHING)).toHaveCount(0)
+  })
+
+  test10('every read answered: « Rien trouvé », whatever else the app is asking', async ({ page, app }) => {
+    await app.boot()
+    await stubGet(page, 'health', 'hold') // the AI flag: not a source of this page's results
+    await page.goto(MISS)
+    await expect(page.getByText(NOTHING)).toBeVisible({ timeout: 15_000 })
+    await expect(page.locator('.load-error')).toHaveCount(0)
+  })
+
+  test10('mots and the household’s cars count as reads too', async ({ page, app }) => {
+    await app.boot()
+    const mots = await stubGet(page, 'notes', 500)
+    await stubGet(page, 'household', 500)
+    await page.goto(MISS)
+    await expect(retry(page)).toHaveCount(1, { timeout: 20_000 })
+    mots.answer = { notes: [] }
+    await retry(page).click()
+    // The household still refuses: not « Rien trouvé » yet.
+    await expect(page.getByText(SEARCHING)).toBeVisible()
+    await expect(retry(page)).toHaveCount(1, { timeout: 20_000 })
+    await expect(page.getByText(NOTHING)).toHaveCount(0)
+  })
+
+  test10('the guide answers with every read down', async ({ page, app }) => {
+    await app.boot()
+    await page.route('**/api/**', (route) => (route.request().method() === 'GET' ? route.abort('failed') : route.fallback()))
+    await page.goto('/search?q=routine')
+    await expect(page.getByRole('heading', { name: 'Aide et guide' })).toBeVisible({ timeout: 15_000 })
+    await expect(rows(page).first()).toBeVisible()
+  })
+
+  // What the server refuses this session (the showcase allowlist hides the house map and the
+  // care log from a guest; trips are the operator's) is an answer, not a failure to retry.
+  for (const who of ['guest', 'device'] as const) {
+    test10(`a ${who} is not offered a retry for what it may not read`, async ({ page, app }) => {
+      await app.boot()
+      await page.route('**/api/guest/whoami**', (route) => route.fulfill({ json: { kind: 'showcase' } }))
+      await page.addInitScript((w) => localStorage.setItem(`babillard-${w}-token`, 'e2e-token'), who)
+      const trips = await stubGet(page, 'trips', 403)
+      const refused = who === 'guest' ? [await stubGet(page, 'home-pins', 403), await stubGet(page, 'care-log', 403)] : []
+      await page.goto(MISS)
+      await expect(page.getByText(NOTHING)).toBeVisible({ timeout: 20_000 })
+      await expect(page.locator('.load-error')).toHaveCount(0)
+      expect(trips.failures, 'a known 403 is not asked').toBe(0)
+      for (const r of refused) expect(r.failures).toBeGreaterThan(0)
+    })
+  }
+
+  test10('a signed-out device meets the pairing prompt, not « Rien trouvé »', async ({ page, app }) => {
+    await app.boot()
+    await page.route('**/api/**', (route) => (route.request().method() === 'GET' ? route.fulfill({ status: 401, json: { error: 'non' } }) : route.fallback()))
+    await page.goto(MISS)
+    await expect(page.locator('.pairprompt')).toHaveCount(1, { timeout: 15_000 })
+    await expect(page.getByText(NOTHING)).toHaveCount(0)
+    await expect(page.locator('.load-error')).toHaveCount(0)
   })
 })
 

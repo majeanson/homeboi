@@ -173,15 +173,19 @@ export function waitingRecipientIds(mots: Mot[]): Set<string> {
 // around it) while asking the server nothing: the board's Souvenirs card hides mots
 // from a read-only guest, and a guest fetch of /api/notes would only 403 into the
 // console.
-export function useAllMots(opts?: { live?: boolean; enabled?: boolean }): Mot[] {
-  const { data } = useQuery({
+export function useAllMotsQuery(opts?: { live?: boolean; enabled?: boolean }) {
+  return useQuery({
     queryKey: MOTS_KEY,
     queryFn: () => api<{ notes: NoteWire[] }>('notes'),
     select: (d) => (d?.notes ?? []).map(motFromNote),
     enabled: opts?.enabled !== false,
     ...(opts?.live === false ? { staleTime: 5 * 60_000 } : live),
   })
-  return data ?? []
+}
+
+// Its rows alone, for a surface that has nothing to say while they are not in.
+export function useAllMots(opts?: { live?: boolean; enabled?: boolean }): Mot[] {
+  return useAllMotsQuery(opts).data ?? []
 }
 
 // Shared read of the cache with SCHEDULED mots gated out — the single chokepoint, so a

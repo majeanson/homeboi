@@ -3,9 +3,11 @@ import { SearchField } from '../components/SearchField'
 import { StatusMessage } from '../components/StatusMessage'
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { useQuery, useIsFetching } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useT, useLang } from '../i18n'
-import { api } from '../lib/api'
+import { api, isStatus, isUnauthorized } from '../lib/api'
+import { needsOperator } from '../lib/device'
+import { allReads } from '../lib/reads'
 import { guideHref } from '../lib/settingsNav'
 import { useAi } from '../lib/ai'
 import { fold } from '../lib/normalize'
@@ -26,7 +28,7 @@ import type { TaskItem } from '../lib/tasks'
 import { type ReserveData, RESERVE_KEY, type MealRow, type MealIdea, type MealIdeasData, MEAL_IDEAS_KEY } from '../components/kitchen/types'
 import { useCars } from '../lib/carPrefs'
 import { useHabits } from '../lib/habits'
-import { useAllMots } from '../lib/mots'
+import { useAllMotsQuery } from '../lib/mots'
 import { useTrips, tripDateLabel, VOYAGE_ICON } from '../components/voyage/voyage'
 import { NO_ROWS, useRecipes, useBoardData, usePantry, useMeals } from '../lib/queryHooks'
 // A stable empty list (NO_ROWS is typed `never[]`, which a memo dependency must not churn).
@@ -38,6 +40,8 @@ import { pictoFor } from '../lib/picto'
 import { type EventRow } from '../components/board/types'
 import { SceneHead } from '../components/SceneHead'
 import { EmptyState } from '../components/EmptyState'
+import { PairPrompt } from '../components/Fallback'
+import { LoadError } from '../components/LoadError'
 import { Avatar } from '../components/Avatar'
 import { Cluster } from '../components/Layout'
 import { Icon, InlineIcon, type IconName } from '../components/Icon'
@@ -122,72 +126,101 @@ export function SearchPage() {
     }
   }
 
-  const recipesData = useRecipes().data?.recipes ?? NO_ROWS
-  const board = useBoardData().data
+  const recipesQ = useRecipes()
+  const recipesData = recipesQ.data?.recipes ?? NO_ROWS
+  const boardQ = useBoardData()
+  const board = boardQ.data
   // /api/cercle carries BOTH the people directory and the household animals (#pets):
   // read both off the one shared cache — no extra fetch — and search each as its own
   // section (a pet has its own /cercle/pet/:id card).
   // /api/cercle carries the people, the pets AND the named groups (#groups) — read
   // all three off the one shared cache, no extra fetch. Groups had no SEARCH_INDEX
   // entry, so a named « Les cousins » returned nothing (Wave S).
-  const cercleData = useQuery({ queryKey: CERCLE_KEY, queryFn: () => api<{ contacts: Contact[]; pets: Pet[]; groups?: ContactGroupRaw[] }>('cercle') }).data
+  const cercleQ = useQuery({ queryKey: CERCLE_KEY, queryFn: () => api<{ contacts: Contact[]; pets: Pet[]; groups?: ContactGroupRaw[] }>('cercle') })
+  const cercleData = cercleQ.data
   const contacts = cercleData?.contacts ?? NO_ROWS
   const pets = cercleData?.pets ?? NO_ROWS
   const groups = cercleData?.groups ?? NO_ROWS
   // Le cercle → Famille → "Notes & recommandations" — searchable too (text only;
   // media-only notes carry no text so they don't surface here).
-  const familyNotes = useQuery({ queryKey: FAMILY_NOTES_KEY, queryFn: () => api<{ notes: FamilyNote[] }>('family-notes') }).data?.notes ?? NO_ROWS
+  const familyNotesQ = useQuery({ queryKey: FAMILY_NOTES_KEY, queryFn: () => api<{ notes: FamilyNote[] }>('family-notes') })
+  const familyNotes = familyNotesQ.data?.notes ?? NO_ROWS
   // Le cercle → Business: the services / vendors directory (vet, plumber…).
-  const businesses = useQuery({ queryKey: BUSINESSES_KEY, queryFn: () => api<{ businesses: Business[] }>('businesses') }).data?.businesses ?? NO_ROWS
+  const businessesQ = useQuery({ queryKey: BUSINESSES_KEY, queryFn: () => api<{ businesses: Business[] }>('businesses') })
+  const businesses = businessesQ.data?.businesses ?? NO_ROWS
   // Kid routines — the same ROUTINES_KEY cache the Routines tab + Réglages fill.
-  const routines = useQuery({ queryKey: ROUTINES_KEY, queryFn: () => api<{ routines: Routine[] }>('routines') }).data?.routines ?? NO_ROWS
+  const routinesQ = useQuery({ queryKey: ROUTINES_KEY, queryFn: () => api<{ routines: Routine[] }>('routines') })
+  const routines = routinesQ.data?.routines ?? NO_ROWS
   // Every task, one list (/api/tasks, the Tâches view's own cache): a to-do, a recurring task
   // and a project are all « Tâches ».
-  const tasks = useQuery({ queryKey: TASKS_KEY, queryFn: () => api<{ tasks: TaskItem[] }>('tasks') }).data?.tasks ?? NO_TASKS
+  const tasksQ = useQuery({ queryKey: TASKS_KEY, queryFn: () => api<{ tasks: TaskItem[] }>('tasks') })
+  const tasks = tasksQ.data?.tasks ?? NO_TASKS
   // Garde-manger: "ce qui s'achève" (running-low) + La réserve (the stash). Both
   // live under the kitchen Pantry tab; each item links there.
-  const low = usePantry().data?.low ?? NO_ROWS
-  const reserve = useQuery({ queryKey: RESERVE_KEY, queryFn: () => api<ReserveData>('reserve') }).data?.reserve ?? NO_ROWS
+  const pantryQ = usePantry()
+  const low = pantryQ.data?.low ?? NO_ROWS
+  const reserveQ = useQuery({ queryKey: RESERVE_KEY, queryFn: () => api<ReserveData>('reserve') })
+  const reserve = reserveQ.data?.reserve ?? NO_ROWS
   // « L'auto » — the household car(s); a name match jumps to the /voiture week view.
-  const cars = useCars().cars
+  const { cars, read: carsQ } = useCars()
   // « Les carnets » (cared-for things: house/car/appliances) — name/notes match jumps
   // to the carnet scene. Home projects (Projets & Entretien) — a title/notes match jumps
   // to its carnet (if linked) or Réglages ▸ Corvées. Both were missing from search.
-  const carnets = useQuery({ queryKey: CARNETS_KEY, queryFn: () => api<{ carnets: Carnet[] }>('carnets') }).data?.carnets ?? NO_ROWS
-  const homeProjects = useQuery({ queryKey: HOME_PROJECTS_KEY, queryFn: () => api<{ projects: HomeProject[] }>('home-projects') }).data?.projects ?? NO_ROWS
+  const carnetsQ = useQuery({ queryKey: CARNETS_KEY, queryFn: () => api<{ carnets: Carnet[] }>('carnets') })
+  const carnets = carnetsQ.data?.carnets ?? NO_ROWS
+  const homeProjectsQ = useQuery({ queryKey: HOME_PROJECTS_KEY, queryFn: () => api<{ projects: HomeProject[] }>('home-projects') })
+  const homeProjects = homeProjectsQ.data?.projects ?? NO_ROWS
   // A carnet's SERVICE HISTORY (care_log) and its « en cas de pépin » map pins
   // (home_pins) — both were missing from search (a water-heater invoice note or the
   // "où est la valve d'eau" pin returned nothing). Read the WHOLE household at once
   // (no `?carnet=` → every entry), keyed on the bare CARE_LOG_KEY / HOME_PINS_KEY so
   // this global index never collides with the per-carnet [...KEY, id] caches the scene
   // uses. A hit links to its carnet's « Le carnet » tab (?seg=carnet).
-  const careLog = useQuery({ queryKey: CARE_LOG_KEY, queryFn: () => api<{ entries: CareLog[] }>('care-log') }).data?.entries ?? NO_ROWS
-  const homePins = useQuery({ queryKey: HOME_PINS_KEY, queryFn: () => api<{ pins: HomePin[] }>('home-pins') }).data?.pins ?? NO_ROWS
+  const careLogQ = useQuery({ queryKey: CARE_LOG_KEY, queryFn: () => api<{ entries: CareLog[] }>('care-log') })
+  const careLog = careLogQ.data?.entries ?? NO_ROWS
+  const homePinsQ = useQuery({ queryKey: HOME_PINS_KEY, queryFn: () => api<{ pins: HomePin[] }>('home-pins') })
+  const homePins = homePinsQ.data?.pins ?? NO_ROWS
   // « Mes dessins » (the kept-drawing gallery) — a drawing carries no text of its own,
   // so it's matched by its AUTHOR's name ("les dessins de Léa"); members give us the
   // name behind each member_id. A hit links to the gallery (/drawings).
-  const drawings = useQuery({ queryKey: DRAWINGS_KEY, queryFn: () => api<{ drawings: GalleryDrawing[] }>('drawings') }).data?.drawings ?? NO_ROWS
-  const members = useQuery({ queryKey: MEMBERS_KEY, queryFn: () => api<{ members: Member[] }>('members') }).data?.members ?? NO_ROWS
+  const drawingsQ = useQuery({ queryKey: DRAWINGS_KEY, queryFn: () => api<{ drawings: GalleryDrawing[] }>('drawings') })
+  const drawings = drawingsQ.data?.drawings ?? NO_ROWS
+  const membersQ = useQuery({ queryKey: MEMBERS_KEY, queryFn: () => api<{ members: Member[] }>('members') })
+  const members = membersQ.data?.members ?? NO_ROWS
   // Wave S — five more persistent kinds that were dark to Recherche. Each reads a
   // warm cache (or its shared hook) so no page pays a new fetch on this scene.
   // « Mes habitudes » (live:false — a search scene shouldn't add to the poll cadence).
   // 'defi' is never an ordinary habit row (visibleHabits invariant) — the standing
   // défi carrier must not surface as a searchable « habitude » either.
-  const allHabits = useHabits({ live: false }).data?.habits ?? NO_ROWS
+  const habitsQ = useHabits({ live: false })
+  const allHabits = habitsQ.data?.habits ?? NO_ROWS
   const habits = useMemo(() => allHabits.filter((h) => h.kind !== 'defi'), [allHabits])
   // « Mots » — every paper on the fridge since 0142 (the fridge memos and the old « Laisse
   // un mot » are one table): scheduled-but-unsurfaced ones are still the household's own
   // content, so they stay findable; a voice one by its transcript; media-only carry none.
-  const mots = useAllMots()
+  const motsQ = useAllMotsQuery()
+  const mots = motsQ.data ?? NO_ROWS
   // Plan des repas — only the FREE-TEXT suppers; recipe-linked ones surface via the
   // recipe section, so filter them out to avoid a duplicate hit.
-  const allMeals = useMeals().data?.days ?? NO_ROWS
+  const mealsQ = useMeals()
+  const allMeals = mealsQ.data?.days ?? NO_ROWS
   const meals = useMemo(() => allMeals.filter((m: MealRow) => !m.recipe_id), [allMeals])
   // Idées de repas — same free-text-only rule.
-  const allIdeas = useQuery({ queryKey: MEAL_IDEAS_KEY, queryFn: () => api<MealIdeasData>('meal-ideas') }).data?.ideas ?? NO_ROWS
+  const allIdeasQ = useQuery({ queryKey: MEAL_IDEAS_KEY, queryFn: () => api<MealIdeasData>('meal-ideas') })
+  const allIdeas = allIdeasQ.data?.ideas ?? NO_ROWS
   const mealIdeas = useMemo(() => allIdeas.filter((i: MealIdea) => !i.recipe_id), [allIdeas])
   // Voyage (privé) — the trip notebooks; a hit jumps to /voyage/:id.
-  const trips = useTrips().data?.trips ?? NO_ROWS
+  const tripsQ = useTrips()
+  const trips = tripsQ.data?.trips ?? NO_ROWS
+  // « Rien trouvé » is only said once EVERY read above has answered (2026-12-30). A read this
+  // session may not make has answered too, and « Réessayer » could not change it: the trips
+  // are the operator's, so a guest or a kiosk does not even ask (a disabled query would read
+  // as waiting for ever), and a guest link gets a 403 on the care log and the house pins
+  // (_lib/guestScope). A 401 is the whole session's: see PairPrompt below.
+  const asked = [recipesQ, boardQ, cercleQ, familyNotesQ, businessesQ, routinesQ, tasksQ, pantryQ, reserveQ, carsQ, carnetsQ, homeProjectsQ, careLogQ, homePinsQ, drawingsQ, membersQ, habitsQ, motsQ, mealsQ, allIdeasQ, ...(needsOperator() ? [] : [tripsQ])]
+  const signedOut = asked.some((r) => r.data === undefined && isUnauthorized(r.error))
+  const reads = allReads(asked.filter((r) => r.data !== undefined || !(isUnauthorized(r.error) || isStatus(r.error, 403))))
+  const loadError = reads.isError && <LoadError onRetry={() => void reads.refetch()} />
   // Name lookups for the row subtitles / drawing-author match.
   const carnetName = useMemo(() => new Map(carnets.map((c) => [c.id, c.name])), [carnets])
   const memberName = useMemo(() => new Map(members.map((m) => [m.id, m.display_name])), [members])
@@ -332,9 +365,6 @@ export function SearchPage() {
       res.notes.items.length +
       res.guide.items.length
     : 0
-  // Are any queries still in flight? Used to distinguish a cold-load "searching" from a
-  // genuine "no results" (so a deep-link doesn't flash "aucun résultat" before data lands).
-  const fetching = useIsFetching()
 
   return (
     <div className="scene search" aria-label={t.search.title}>
@@ -396,7 +426,11 @@ export function SearchPage() {
         ) : total === 0 ? (
           // A cold deep-link (/search?q=… with no warm cache) has its queries in flight —
           // say "searching" rather than the misleading "no results" until they settle.
-          fetching > 0 ? (
+          signedOut ? (
+            <PairPrompt />
+          ) : loadError ? (
+            loadError
+          ) : reads.data === undefined ? (
             <p className="search__hint mono">{t.search.searching}</p>
           ) : (
             <EmptyState>{t.search.noResults}</EmptyState>
@@ -860,6 +894,8 @@ export function SearchPage() {
             ]
               .sort((a, b) => a.best - b.best)
               .map((s) => s.node)}
+            {/* What did not load may hold more hits: one line, after the ones there are. */}
+            {loadError}
           </>
         )}
       </div>

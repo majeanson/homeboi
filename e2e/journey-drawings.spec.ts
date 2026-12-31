@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { mockApi, seedState, BASE, BOARD } from './mocks'
-import { boxOf } from './measure'
-import { test as test3 } from './fixtures'
+import { boxOf, settled } from './measure'
+import { test as test3, stubGet } from './fixtures'
 
 // JOURNEY — DRAWINGS (review #43; was drawings.spec.ts + drawing-zoom.spec.ts + drawing-age.spec.ts).
 //
@@ -322,6 +322,86 @@ test.describe('drawing-zoom', () => {
       // Three failures, three lines in the session log: none was reported twice.
       await page.locator('.undo-toast__more').click()
       await expect(said).toHaveCount(3)
+    })
+  })
+
+  // The wall got `data?.drawings ?? []`: a read pending or refused said « Aucun dessin gardé »
+  // over a child's whole collection (2026-12-30).
+  test3.describe('the wall says when it did not load', () => {
+    const EMPTY = 'Aucun dessin gardé'
+    const FULL = { drawings: [{ id: 'dg1', member_id: null, media_key: 'nm_g1', scene_key: null, created_at: BASE, saved_at: null }], more: false }
+    const retry = (page: Page) => page.getByRole('button', { name: 'Réessayer' })
+    const tiles = (page: Page) => page.locator('.drawgallery__item')
+    const add = (page: Page) => page.locator('.drawgallery__add')
+
+    async function expectFits(page: Page, sel: string, width: number) {
+      for (const el of await page.locator(sel).all()) {
+        const box = await boxOf(el)
+        expect(box.x, sel).toBeGreaterThanOrEqual(0)
+        expect(box.x + box.width, sel).toBeLessThanOrEqual(width)
+      }
+    }
+
+    for (const audience of ['parent', 'toddler'] as const) {
+      for (const width of [320, 390, 820]) {
+        test3(`${audience}, ${width}px: a wait, then a retry that brings the wall`, async ({ page, app }) => {
+          await app.boot({ viewport: { width, height: 860 }, state: { audience } })
+          const read = await stubGet(page, 'drawings', 'hold')
+          await page.goto('/drawings')
+          await expect(page.locator('.skeleton__block').first()).toBeVisible({ timeout: 15_000 })
+          await expect(page.getByText(EMPTY)).toHaveCount(0)
+          await expectFits(page, '.drawgallery__add, .skeleton__block', width)
+
+          read.answer = 500
+          await page.reload()
+          await expect(retry(page)).toBeVisible({ timeout: 20_000 })
+          await expect(page.getByText(EMPTY)).toHaveCount(0)
+          await expect(add(page)).toBeVisible()
+          await expectFits(page, '.drawgallery__add, .load-error, .load-error > *', width)
+
+          read.answer = FULL
+          await retry(page).click()
+          await expect(tiles(page)).toHaveCount(1)
+          await expect(page.locator('.load-error')).toHaveCount(0)
+        })
+      }
+    }
+
+    test3('a true empty answer says so', async ({ page, app }) => {
+      await app.boot()
+      await stubGet(page, 'drawings', { drawings: [], more: false })
+      await page.goto('/drawings')
+      await expect(page.getByText(EMPTY)).toBeVisible({ timeout: 15_000 })
+      await expect(page.locator('.skeleton, .load-error')).toHaveCount(0)
+    })
+
+    test3('a drawing saved over a failed read does not pass for the whole collection', async ({ page, app }) => {
+      await app.boot({ viewport: { width: 390, height: 844 } })
+      const read = await stubGet(page, 'drawings', 500)
+      const canvas = await openPad(page)
+      await expect.poll(() => read.failures, { timeout: 20_000 }).toBeGreaterThanOrEqual(3)
+      const before = read.failures
+      await drawStroke(page, await boxOf(canvas))
+      await page.getByRole('button', { name: 'Épingler', exact: true }).click()
+      await expect(page.locator('.drawpad')).toHaveCount(0)
+      // The save asks for the wall again; that read fails too.
+      await expect.poll(() => read.failures, { timeout: 20_000 }).toBeGreaterThanOrEqual(before + 3)
+      await expect(retry(page)).toBeVisible()
+      await expect(tiles(page)).toHaveCount(0)
+      await expect(page.getByText(EMPTY)).toHaveCount(0)
+    })
+
+    test3('a failed refetch keeps the wall', async ({ page, app }) => {
+      await app.boot()
+      const read = await stubGet(page, 'drawings', FULL)
+      await page.goto('/drawings')
+      await expect(tiles(page)).toHaveCount(1, { timeout: 15_000 })
+      read.answer = 500
+      await page.locator('.drawgallery__keep').click()
+      await expect.poll(() => read.failures, { timeout: 20_000 }).toBeGreaterThanOrEqual(3)
+      await settled(page)
+      await expect(tiles(page)).toHaveCount(1)
+      await expect(page.locator('.load-error')).toHaveCount(0)
     })
   })
 })

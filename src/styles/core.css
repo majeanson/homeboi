@@ -948,8 +948,9 @@ textarea.input {
   height: 56px;
 }
 /* A responsive grid of tiles, the same rhythm as the board masonry. */
+/* min(…, 100%): at 320 px the column is narrower than one tile, which ran off the edge. */
 .skeleton--card {
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 16px;
 }
 .skeleton--card .skeleton__block {

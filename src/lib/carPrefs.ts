@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from './api'
 import { HOUSEHOLD_KEY } from './queryKeys'
 import { useOperatorT } from '../i18n.operator'
+import type { LoadStateQuery } from '../components/Fallback'
 
 // The household's vehicle(s) for « L'auto », resolved from the household settings.
 // Custom & editable (Réglages ▸ L'auto, stored as a JSON column, migration 0067).
@@ -33,19 +34,21 @@ export interface CarPrefs {
   name: (id: string | null | undefined) => string | undefined
   color: (id: string | null | undefined) => string | undefined
   primary: Car | null // the first car — the default pick for a ride
+  // The query itself, for a surface that must tell « no such car » from « not read yet ».
+  read: LoadStateQuery & { error: unknown }
 }
 
 export function useCars(): CarPrefs {
   const o18n = useOperatorT()
   const defaults = seedCarDefaults(o18n.carDefaultName)
-  const { data } = useQuery({
+  const read = useQuery({
     queryKey: HOUSEHOLD_KEY,
     queryFn: () => api<{ cars?: Car[] | null }>('household'),
     staleTime: 5 * 60_000,
   })
   // null / undefined (not yet configured or not yet loaded) → seeded default; an
   // array (incl. []) → the household's own list.
-  const stored = data?.cars
+  const stored = read.data?.cars
   const cars = stored == null ? defaults : stored
   const byId = new Map(cars.map((c) => [c.id, c]))
   return {
@@ -54,5 +57,6 @@ export function useCars(): CarPrefs {
     name: (id) => (id ? byId.get(id)?.name : undefined),
     color: (id) => (id ? byId.get(id)?.color : undefined),
     primary: cars[0] ?? null,
+    read,
   }
 }

@@ -1,14 +1,16 @@
 // Quick-add candidates: past buys (history) merged with due-soon predictions
 // (ghosts), keyed by folded label so an item that's both collapses to one.
 // Anything already on the open list is dropped — the panel only offers re-adds.
-// Lives here (not inline in Liste) so both the Liste ⚡ badge count and the
-// /liste/quick page read the exact same set off the shared caches.
+// Reads off the shared caches; its one caller is the /liste/quick page (the ⚡ on La liste
+// is a plain door since its count went).
 import { useQuery } from '@tanstack/react-query'
 import { api } from './api'
 import { live } from './query'
 import { BOARD_KEY, GHOSTS_KEY, HISTORY_KEY } from './queryKeys'
 import { fetchGhosts } from './ghost'
 import { parseTerms } from './picks'
+import { allReads } from './reads'
+import type { LoadStateQuery } from '../components/Fallback'
 
 // One re-add candidate: something bought before (history) and/or near its renewal
 // point (a ghost 'due'/'soon'). Carries the flyer synonyms it last shopped with,
@@ -47,24 +49,27 @@ interface HistoryItem {
 // Accent/case-insensitive matching ("creme" finds "Crème").
 const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').trim()
 
-export function useQuickItems(): QuickItem[] {
+// `read` = the three sources as one, for a page with nothing to offer: whether they are all
+// in, still coming, or failed. Without it, a panel no source had answered said « Rien à
+// proposer » (2026-12-30).
+export function useQuickItems(): { items: QuickItem[]; read: LoadStateQuery } {
   // Reuses the shared ['board'] cache (no extra fetch); ghosts/history are quiet
   // best-effort layers — a failure just thins the panel, never breaks it.
-  const { data: board } = useQuery({ queryKey: BOARD_KEY, queryFn: () => api<{ list: ListRow[] }>('board'), ...live })
-  const { data: ghostsData } = useQuery({ queryKey: GHOSTS_KEY, queryFn: () => fetchGhosts(), retry: false })
-  const { data: history } = useQuery({
+  const boardQ = useQuery({ queryKey: BOARD_KEY, queryFn: () => api<{ list: ListRow[] }>('board'), ...live })
+  const ghostsQ = useQuery({ queryKey: GHOSTS_KEY, queryFn: () => fetchGhosts(), retry: false })
+  const historyQ = useQuery({
     queryKey: HISTORY_KEY,
     queryFn: () => api<{ items: HistoryItem[] }>('list?view=history').then((r) => r.items),
     retry: false,
     staleTime: 60_000,
   })
 
-  const list = board?.list ?? []
-  const ghosts = ghostsData?.ghosts ?? []
-  const standing = ghostsData?.staples ?? []
+  const list = boardQ.data?.list ?? []
+  const ghosts = ghostsQ.data?.ghosts ?? []
+  const standing = ghostsQ.data?.staples ?? []
   const openTexts = new Set(list.map((i) => fold(i.text)))
   const quickByLabel = new Map<string, QuickItem>()
-  for (const h of history ?? []) {
+  for (const h of historyQ.data ?? []) {
     const f = fold(h.text)
     if (!f || openTexts.has(f)) continue
     quickByLabel.set(f, { key: f, label: h.text, count: h.count, searchTerms: parseTerms(h.searchTerms), historyKey: h.key })
@@ -101,7 +106,7 @@ export function useQuickItems(): QuickItem[] {
   }
   const rankStatus = (s?: 'due' | 'soon') => (s === 'due' ? 0 : s === 'soon' ? 1 : 2)
   // Standing staples first (alphabetical), then the usual status/frequency order.
-  return [...quickByLabel.values()].sort(
+  const items = [...quickByLabel.values()].sort(
     (a, b) =>
       Number(!!b.always) - Number(!!a.always) ||
       (a.always && b.always ? a.label.localeCompare(b.label) : 0) ||
@@ -109,4 +114,5 @@ export function useQuickItems(): QuickItem[] {
       b.count - a.count ||
       a.label.localeCompare(b.label),
   )
+  return { items, read: allReads([historyQ, ghostsQ, boardQ]) }
 }
