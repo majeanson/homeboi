@@ -22,7 +22,7 @@ export function GuestExpired() {
   )
 }
 
-// `loadStateOf` for a page a guest link opens (Handoff, Welcome, FamilyWindow, Postbox):
+// `loadStateOf` for a page a guest link opens (Handoff, Welcome, FamilyWindow, Postbox, IntakeForm):
 // only the server's 401/403 means the link is dead. A dropped connection, a 429 or a 5xx
 // used to say « demande un nouveau lien » too, to a sitter whose link still worked.
 export function guestLoadStateOf(q: LoadStateQuery & { error: unknown }): ReactElement | null {

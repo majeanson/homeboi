@@ -2,6 +2,7 @@ import { type Page, type Request, test as test3, test as test6, test as test7 } 
 import { test, expect, type App } from './fixtures'
 import { boxOf, settled } from './measure'
 import { mockApi, seedState, type Theme, BASE } from './mocks'
+import { assertNoBleed } from './overflow'
 import { expectLineFits320, PNG_FILE, stubUploads, uploadFailed } from './interact'
 
 // JOURNEY — THE CERCLE (review #43; was cercle-crud.spec.ts + cercle-drag-group.spec.ts + cercle-visual.spec.ts + contact-photos.spec.ts + family-import.spec.ts + intake.spec.ts + postbox.spec.ts).
@@ -959,6 +960,128 @@ test6.describe('intake', () => {
     await expect(page.getByText(/Rose/).first()).toBeVisible()
     await expect(page.getByLabel('Prénom')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Plutôt nous laisser un mot ?' })).toHaveCount(0)
+  })
+
+  // THE FORM WAITS FOR ITS LINK (2026-12-31). It read only `data`: a revoked link still drew
+  // every field and refused the send after everything was typed, and until the greeting
+  // answered it asked for sections the operator had left out.
+  const FICHE = '/courrier?quoi=fiche'
+  const NO_SECTION = { bday: false, contact: false, addr: false, household: false, pets: false, photo: false }
+  const GREETING = { kind: 'postbox', householdName: 'Maison Tremblay', receipt: null, targetName: null }
+
+  // `answer` is read at each request, so a test flips it mid-way; `reads` counts the answers sent.
+  async function stubWindow(page: Page, first: number | 'abort' | object) {
+    const read = { answer: first, reads: 0 }
+    await page.route('**/api/guest/window**', async (route) => {
+      if (read.answer === 'abort') await route.abort('connectionreset')
+      else if (typeof read.answer === 'number')
+        await route.fulfill({ status: read.answer, contentType: 'application/json', body: '{"error":"boom"}' })
+      else await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(read.answer) })
+      read.reads++
+    })
+    return read
+  }
+
+  // The one background refetch this page has: the connection comes back on a greeting older
+  // than the client's 10 s staleTime. Returns once the LAST attempt is answered (a 500 is
+  // retried twice): checked any earlier, the read has not failed yet and nothing is proven.
+  async function failedRefetch(page: Page, read: { reads: number }, attempts: number) {
+    const last = read.reads + attempts
+    await page.clock.fastForward(11_000)
+    await page.context().setOffline(true)
+    await page.context().setOffline(false)
+    await expect
+      .poll(async () => {
+        await page.clock.runFor(1_000)
+        return read.reads
+      })
+      .toBe(last)
+    await page.clock.runFor(1_000)
+    await settled(page)
+  }
+
+  for (const status of [401, 403]) {
+    test6(`the details form: a dead link (${status}) says so before anyone types`, async ({ page }) => {
+      const read = await stubWindow(page, status)
+      await page.goto(FICHE)
+      await expect(page.locator('.guest-expired')).toBeVisible()
+      await expect(page.getByLabel('Prénom')).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Réessayer' })).toHaveCount(0)
+      expect(read.reads, 'a dead link is not retried').toBe(1)
+      await assertNoBleed(page, '.scene')
+    })
+  }
+
+  for (const failure of [500, 'abort'] as const) {
+    test6(`the details form: a failed read (${failure}) offers « Réessayer », and the retry brings the form`, async ({ page }) => {
+      const read = await stubWindow(page, failure)
+      await page.goto(FICHE)
+      // The query retries twice by itself (1 s, then 2 s) before it calls the read failed.
+      const retry = page.getByRole('button', { name: 'Réessayer' })
+      await expect(retry).toBeVisible({ timeout: 12_000 })
+      await expect(page.locator('.guest-expired')).toHaveCount(0)
+      await expect(page.getByLabel('Prénom')).toHaveCount(0)
+      await assertNoBleed(page, '.scene')
+
+      read.answer = GREETING
+      await retry.click()
+      await expect(page.getByLabel('Prénom')).toBeVisible()
+      await expect(retry).toHaveCount(0)
+      await assertNoBleed(page, '.scene')
+    })
+  }
+
+  test6('the details form: a slow read shows no field, then only the sections the link asks for', async ({ page }) => {
+    let answer = () => {}
+    const held = new Promise<void>((resolve) => (answer = resolve))
+    await page.route('**/api/guest/window**', async (route) => {
+      await held
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ...GREETING, scope: { ...NO_SECTION, pets: true } }),
+      })
+    })
+    await page.goto(FICHE)
+    const scene = page.locator('.scene.intake')
+    await expect(scene.locator('.loading')).toBeVisible()
+    await expect(scene.locator('input, textarea')).toHaveCount(0)
+    await expect(scene.locator('.intake__h')).toHaveCount(0)
+    await assertNoBleed(page, '.scene')
+
+    answer()
+    await expect(page.getByLabel('Prénom')).toBeVisible()
+    await expect(scene.locator('.intake__h')).toHaveText(['Tes informations', 'Tes animaux'])
+    await expect(page.getByLabel('Téléphone')).toHaveCount(0)
+  })
+
+  for (const [failure, attempts] of [[500, 3], [401, 1]] as const) {
+    test6(`the details form: typed text, then the « merci », survive a failed refetch (${failure})`, async ({ page }) => {
+      await page.clock.install()
+      const read = await stubWindow(page, GREETING)
+      await page.goto(FICHE)
+      const name = page.getByLabel('Prénom')
+      await name.fill('Mamie')
+
+      read.answer = failure
+      await failedRefetch(page, read, attempts)
+      await expect(name).toHaveValue('Mamie')
+      await expect(page.locator('.guest-expired')).toHaveCount(0)
+
+      await page.getByRole('button', { name: 'Envoyer' }).click()
+      await expect(page.getByText('Merci !')).toBeVisible()
+      await failedRefetch(page, read, attempts)
+      await expect(page.getByText('Merci !')).toBeVisible()
+    })
+  }
+
+  test6('the details form: the operator’s preview keeps its bar and every section', async ({ page }) => {
+    await stubWindow(page, GREETING)
+    const asked = page.waitForRequest((r) => r.url().includes('/api/guest/window?kind=postbox'))
+    await page.goto(`${FICHE}&preview=postbox`)
+    await asked
+    await expect(page.locator('.share-preview')).toBeVisible()
+    await expect(page.locator('.intake__h')).toHaveCount(3)
   })
 })
 

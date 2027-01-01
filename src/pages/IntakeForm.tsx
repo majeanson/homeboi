@@ -8,11 +8,12 @@ import '../styles/intake.css'
 import { useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useT } from '../i18n'
-import { api } from '../lib/api'
+import { api, isStatus } from '../lib/api'
 import { guestWindowKey } from '../lib/queryKeys'
 import { uploadMedia, MediaUnavailableError } from '../lib/uploadMedia'
 import { ContactFields, EMPTY_CONTACT_CORE, type ContactCoreValue } from '../components/cercle/ContactFields'
 import { SharePreviewBar, useSharePreview } from '../components/SharePreviewBar'
+import { guestLoadStateOf } from '../components/GuestExpired'
 import { Avatar } from '../components/Avatar'
 import { Icon, InlineIcon } from '../components/Icon'
 import { Chip } from '../components/Chip'
@@ -142,13 +143,17 @@ export function IntakeForm({ onSwitch }: { onSwitch?: (() => void) | undefined }
   const t = useT()
   const preview = useSharePreview()
 
-  const { data } = useQuery({
+  const q = useQuery({
     queryKey: guestWindowKey(preview, 'postbox'),
     queryFn: () => api<GreetingData>(`guest/window${preview ? `?kind=${preview}` : ''}`),
+    // The same rule as Courrier and Postbox, which share this key: a dead link won't recover.
+    retry: (count, err) => !isStatus(err, 401) && !isStatus(err, 403) && count < 2,
   })
+  const { data } = q
+  const wait = guestLoadStateOf(q)
 
-  // Which sections to show — chosen by the operator at link creation; default to all
-  // while the greeting loads (or for an operator preview without a scoped token).
+  // Which sections to show — chosen by the operator at link creation. An ANSWER without a
+  // scope means all of them; no answer yet means no form at all (`wait` below).
   const scope: IntakeScope = data?.scope ?? decodeIntakeScope(null)
 
   const [self, setSelf] = useState<ContactCoreValue>(EMPTY_CONTACT_CORE)
@@ -252,6 +257,17 @@ export function IntakeForm({ onSwitch }: { onSwitch?: (() => void) | undefined }
           <h2 className="intake__done-title">{t.intake.sentTitle}</h2>
           <p className="intake__done-sub mono">{t.intake.sentSub}</p>
         </div>
+      </div>
+    )
+  }
+
+  // A dead link says so before anyone types, and the form waits for the greeting: shown
+  // early, it asked for an address or birthdays the operator had left out of the link.
+  // After `done`, so nothing the read does later can replace the « merci ».
+  if (wait) {
+    return (
+      <div className="scene intake" aria-label={t.intake.title}>
+        <div className="scene__body intake__body">{wait}</div>
       </div>
     )
   }

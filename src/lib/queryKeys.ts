@@ -153,7 +153,7 @@ export const AI_ERRORS_KEY = ['ai-errors']
 // shared — seeding or clearing invalidates it and both surfaces agree at once.
 export const SAMPLE_KEY = ['sample']
 // Unifies the per-kind guest-window read keys: WelcomePage/HandoffPage/
-// FamilyWindowPage use no sub, Postbox uses 'postbox', IntakeForm uses 'intake'.
+// FamilyWindowPage use no sub, the letterbox's two slots (Postbox, IntakeForm) share 'postbox'.
 // `preview` is the operator's ?preview=<kind> override (null → 'self').
 export function guestWindowKey(preview: string | null | undefined, sub?: string) {
   return sub ? ['guest-window', preview ?? 'self', sub] : ['guest-window', preview ?? 'self']

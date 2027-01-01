@@ -111,6 +111,8 @@ now, so the repo-wide count is honest for the first time.
 
 ## 3. What just shipped
 
+**2026-12-31, the details form of the letterbox tells the truth about its link before anyone types.** `/courrier?quoi=fiche` read only `data`: a revoked link drew every field and refused the send at the end, and a slow greeting showed sections the operator had left out. It goes through `guestLoadStateOf` like its message slot; only an answer without a scope means every section, and the « merci » stays last (e2e `journey-cercle`).
+
 **2026-12-31, Bagages no longer hides the items of someone taken off the trip.** Their open items matched no group, so the tab said « Tout est emballé ». They now get a group under their own name after the travellers (`packingGroups`, `voyage.ts`), and an owner the loaded roster does not know falls under « Partagé ». A rename alone moves nothing, and the picker for adding still offers the travellers only (e2e `journey-voyage`).
 
 **2026-12-30, Recherche, « Mes dessins » and the ⚡ no longer say « nothing » before the server did.** Recherche follows its own reads, not `useIsFetching()`: « Rien trouvé » needs every one answered, a failed one gives a retry (below the hits when there are some), and what a guest or kiosk may not read is never one to retry. `lib/reads` (`allReads`) is the shared « several reads, one wait, one retry », which asks again only for what failed (e2e `journey-navigation`, `journey-drawings`, `journey-list`).
@@ -122,8 +124,6 @@ now, so the repo-wide count is honest for the first time.
 **2026-12-29, a trip tab no longer says it is empty or packed before the server did.** Both trip scenes flattened the notes, bags and claims to `[]`: a failed read said « Tout est emballé », and « On cuisine » could post over a supper already taken. Each tab now shows `loadStateOf` for its own read (the `wait` prop; a personal bag also needs the roster), while the other tabs, the add fields and the trip’s actions stay (e2e `journey-voyage`).
 
 **2026-12-28, « Avant de partir » and « Le point du jour » no longer say « rien » before the server did.** Both scenes and `TodoSection` flattened their read to `[]`, so a pending or failed one read as an empty day. They go through `loadStateOf`: the month read has one retry, in the plan section, for the events, corvées and day note; no défi is offered before the habits land; an add over a missing list no longer seeds the cache with that one row (e2e `journey-offline`, `journey-habits`).
-
-**2026-12-28, the day page never opens a blank note over one that exists.** A save replaces the day's note, but `/api/day-notes` answers from today forward only, so a past day (or a failed read) looked note-free and offered ＋. A past day's note now comes from the page's own `/api/month` read; until the read that owns the date holds data, the note's place shows `LoadState` and `?focus=note` waits. Saves, clears and undos paint at once and refresh `MONTH_KEY` (e2e `journey-day-page`).
 
 **Scanner probes get a plain 404, not the SPA shell**, in three rounds in `worker/neverARoute.ts`: by extension and dotfile (`be95c45e`, `/.git/config`, `/phpinfo.php~`), then a case-insensitive first-segment denylist (`d81244fd`, `/actuator`, `/sidekiq`, `/id_rsa`), then lockfiles, `/phpinfo`, `/console`, `/debug` (`c740abfa`; `f9f3f1cd` adds `/env`, `/info`; 2026-12-12 adds the WordPress/Drupal/OpenCart `/files`, `/uploads`, `/images`, `/sites`, `/admin`). Never an allowlist: a new route must not start with one of those words.
 
