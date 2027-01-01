@@ -397,6 +397,103 @@ test.describe('voyage', () => {
       await expect(page.getByText('Doudou')).toBeVisible()
     })
   })
+
+  // Someone taken off the trip keeps what is in their bag (2026-12-31): their items matched no
+  // group, so the tab hid them and said « Tout est emballé ».
+  test.describe('the bag of someone who is off the trip', () => {
+    const PACKED = 'Tout est emballé. Bon voyage !'
+    const LEFT = { id: 'pk3', trip_id: 'trip1', member_id: 'm1', text: 'Chargeur de téléphone', packed_at: null, position: 0, created_at: BASE }
+    const MEMBERS = [
+      { id: 'm1', display_name: 'Marie-Antoinette', colour: '#C2563A', is_child: 0, avatar_kind: 'color', avatar_ref: '#C2563A' },
+      { id: 'm3', display_name: 'Léa', colour: '#5891AC', is_child: 1, avatar_kind: 'color', avatar_ref: '#5891AC' },
+      { id: 'm4', display_name: 'Tom', colour: '#7a8b6f', is_child: 1, avatar_kind: 'color', avatar_ref: '#7a8b6f' },
+    ]
+    const group = (page: Page, name: string) =>
+      page.locator('.voyage-packing__group', { has: page.locator('.sec-label b', { hasText: name }) })
+
+    for (const width of [320, 390, 820]) {
+      test(`at ${width}px: shows under their name, keeps its owner on a rename, moves, then packs`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 860 })
+        await stubVoyage(page)
+        await stubGet(page, 'members', { members: MEMBERS })
+        // A small server: a PATCH lands, so the next read shows what it did.
+        let item: object = LEFT
+        const patches: object[] = []
+        await page.route('**/api/trip-packing**', (route) => {
+          if (route.request().method() !== 'PATCH') return route.fulfill({ json: { items: [item] } })
+          const { packed, ...change } = route.request().postDataJSON() as { packed?: boolean }
+          patches.push(change)
+          item = { ...item, ...change, ...(packed ? { packed_at: BASE } : {}) }
+          return route.fulfill({ json: { ok: true } })
+        })
+        const noOverflow = () =>
+          expect
+            .poll(
+              () =>
+                page
+                  .locator('.voyage-packing')
+                  .evaluate((el, w) => [...el.querySelectorAll('*')].filter((c) => c.getBoundingClientRect().right > w + 1).map((c) => c.className), width),
+              { message: `overflow at ${width}px` },
+            )
+            .toEqual([])
+
+        await page.goto('/voyage/trip1?vue=bagages')
+        const theirs = group(page, 'Marie-Antoinette')
+        await expect(theirs.getByText('Chargeur de téléphone')).toBeVisible({ timeout: 15_000 })
+        await expect(page.getByText(PACKED)).toHaveCount(0)
+        // Adding is still for the travellers and the shared list.
+        const picker = page.locator('.voyage-packing__who')
+        await expect(picker).toContainText('Léa')
+        await expect(picker).not.toContainText('Marie-Antoinette')
+        await noOverflow()
+
+        // A rename alone leaves the item where it is.
+        await theirs.getByRole('button', { name: 'Modifier' }).click()
+        const move = theirs.getByRole('combobox', { name: 'Quelle valise ?' })
+        await expect(move).toHaveValue('m1')
+        await expect(move.locator('option')).toHaveText(['Partagé', 'Léa', 'Tom', 'Marie-Antoinette'])
+        await noOverflow()
+        await theirs.getByRole('textbox', { name: 'Modifier' }).fill('Chargeur USB')
+        await theirs.getByRole('button', { name: 'Enregistrer' }).click()
+        await expect(theirs.getByText('Chargeur USB')).toBeVisible()
+        expect(patches).toEqual([{ id: 'pk3', text: 'Chargeur USB' }])
+
+        // Packed by mistake: « Annuler » brings it back to the same bag.
+        await theirs.getByRole('button', { name: 'Marquer comme emballé' }).click()
+        await expect(theirs).toHaveCount(0)
+        await expect(page.getByText(PACKED)).toBeVisible()
+        await page.getByRole('button', { name: 'Annuler' }).click()
+        await expect(theirs.getByText('Chargeur USB')).toBeVisible()
+
+        // Moved to the shared list, it takes their group away with it.
+        await theirs.getByRole('button', { name: 'Modifier' }).click()
+        await move.selectOption('')
+        await theirs.getByRole('button', { name: 'Enregistrer' }).click()
+        await expect(group(page, 'Partagé').getByText('Chargeur USB')).toBeVisible()
+        await expect(theirs).toHaveCount(0)
+        expect(patches[1]).toEqual({ id: 'pk3', text: 'Chargeur USB', member_id: null })
+
+        await page.getByRole('button', { name: 'Marquer comme emballé' }).click()
+        await expect(page.getByText(PACKED)).toBeVisible()
+        await expect(page.locator('.voyage-packing__group')).toHaveCount(0)
+      })
+    }
+
+    test('an owner nobody knows: the item sits in the shared list, and a rename does not move it', async ({ page }) => {
+      await stubVoyage(page)
+      await stubGet(page, 'members', { members: MEMBERS })
+      await stubGet(page, 'trip-packing', { items: [{ ...LEFT, member_id: 'gone' }] }, { anyQuery: true })
+      await page.goto('/voyage/trip1?vue=bagages')
+      const shared = group(page, 'Partagé')
+      await expect(shared.getByText('Chargeur de téléphone')).toBeVisible({ timeout: 15_000 })
+      await shared.getByRole('button', { name: 'Modifier' }).click()
+      await expect(shared.getByRole('combobox', { name: 'Quelle valise ?' })).toHaveValue('')
+      await shared.getByRole('textbox', { name: 'Modifier' }).fill('Chargeur USB')
+      const patch = page.waitForRequest(isApi('PATCH', 'trip-packing'))
+      await shared.getByRole('button', { name: 'Enregistrer' }).click()
+      expect((await patch).postDataJSON()).toEqual({ id: 'pk3', text: 'Chargeur USB' })
+    })
+  })
 })
 
 // ── folded from voyage-share.spec.ts ──────────────────────────────────────────────

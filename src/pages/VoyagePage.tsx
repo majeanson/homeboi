@@ -215,7 +215,7 @@ function VoyageInner() {
             />
             {vue === 'itineraire' && <VoyageItinerary trip={trip} notes={notes} faces={tripFaces} wait={notesWait} />}
             {vue === 'infos' && <VoyageInfos trip={trip} notes={notes} faces={tripFaces} wait={notesWait} />}
-            {vue === 'bagages' && <PackingList trip={trip} items={packing} faces={tripFaces} wait={packingWait} />}
+            {vue === 'bagages' && <PackingList trip={trip} items={packing} faces={tripFaces} household={membersQ.data && allFaces} wait={packingWait} />}
             {vue === 'documents' && <VoyageDocuments trip={trip} notes={notes} wait={notesWait} />}
           </>
         )}

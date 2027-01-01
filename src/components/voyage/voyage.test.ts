@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { tripDays, tripCategoryIcon, TRIP_CATEGORIES, sharedNoteToTripNote, reorderPatches, type SharedTripNote } from './voyage'
+import { tripDays, tripCategoryIcon, TRIP_CATEGORIES, sharedNoteToTripNote, reorderPatches, packingGroups, type PackingItem, type SharedTripNote } from './voyage'
 import { localDayStart, addLocalDays } from '../../lib/localDay'
 
 // tripDays drives the Itinéraire tab (one section per day) AND the calendar band
@@ -132,6 +132,63 @@ describe('reorderPatches', () => {
     expect(reorderPatches(day, -1, 0)).toEqual([])
     expect(reorderPatches(day, 0, 2)).toEqual([])
     expect(reorderPatches([], 0, 0)).toEqual([])
+  })
+})
+
+// Bagages: every open item shows in exactly one group, whoever owns it.
+describe('packingGroups', () => {
+  const face = (id: string) => ({ id, name: id.toUpperCase(), colour: null })
+  const ana = face('ana')
+  const bo = face('bo')
+  const cy = face('cy')
+  const household = [ana, bo, cy]
+  const item = (id: string, member_id: string | null, packed_at: number | null = null): PackingItem => ({
+    id,
+    trip_id: 't1',
+    member_id,
+    text: id,
+    packed_at,
+    position: 0,
+    created_at: 0,
+  })
+  const shape = (...args: Parameters<typeof packingGroups>) =>
+    packingGroups(...args).map((g) => [g.face?.id ?? 'shared', g.rows.map((r) => r.id)])
+
+  it('puts the shared list first, then the travellers in their order', () => {
+    const items = [item('a', 'cy'), item('b', null), item('c', 'bo'), item('d', 'cy')]
+    expect(shape(items, [bo, cy], household)).toEqual([
+      ['shared', ['b']],
+      ['bo', ['c']],
+      ['cy', ['a', 'd']],
+    ])
+  })
+
+  it('gives someone off the trip a group of their own, after the travellers', () => {
+    expect(shape([item('a', 'ana'), item('b', 'cy')], [bo, cy], household)).toEqual([
+      ['cy', ['b']],
+      ['ana', ['a']],
+    ])
+  })
+
+  it('shows an item whose owner nobody knows in the shared list', () => {
+    expect(shape([item('a', 'gone'), item('b', null)], [bo], household)).toEqual([['shared', ['a', 'b']]])
+    expect(shape([item('a', 'gone')], [], [])).toEqual([['shared', ['a']]])
+  })
+
+  it('does not call an owner unknown before the roster answered', () => {
+    expect(shape([item('a', 'ana'), item('b', null)], [], undefined)).toEqual([['shared', ['b']]])
+  })
+
+  it('with nobody set on the trip, everyone is a traveller, once each', () => {
+    expect(shape([item('a', 'bo'), item('b', 'ana')], household, household)).toEqual([
+      ['ana', ['b']],
+      ['bo', ['a']],
+    ])
+  })
+
+  it('ignores packed items, and a group leaves with its last one', () => {
+    expect(shape([item('a', 'ana', 1), item('b', null, 1), item('c', 'bo')], [bo], household)).toEqual([['bo', ['c']]])
+    expect(shape([item('a', 'ana', 1)], [bo], household)).toEqual([])
   })
 })
 

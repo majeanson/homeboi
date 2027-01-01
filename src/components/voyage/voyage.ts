@@ -13,6 +13,7 @@ import {
   SHARED_TRIP_PACKING_KEY,
   SHARED_TRIP_CLAIMS_KEY,
 } from '../../lib/queryKeys'
+import type { MemberFace } from '../../lib/faces'
 import type { IconName } from '../Icon'
 
 // « Voyage » shared types + read hooks + the category taxonomy. One place so the
@@ -59,6 +60,26 @@ export interface PackingItem {
   packed_at: number | null
   position: number
   created_at: number
+}
+
+// The Bagages groups: the shared list, the travellers, then whoever is off the trip but still
+// has something to pack. Every open item lands in exactly one, so none is ever hidden
+// (2026-12-31: someone taken off the trip kept their items, and the tab said all was packed).
+// `household` = the whole roster, undefined until it has answered: an owner it cannot name YET
+// is not an unknown one, so that item is left to the load state. Pure (unit-tested).
+export function packingGroups(
+  items: PackingItem[],
+  travellers: MemberFace[],
+  household: MemberFace[] | undefined,
+): { face: MemberFace | null; rows: PackingItem[] }[] {
+  const open = items.filter((i) => i.packed_at == null)
+  const going = new Set(travellers.map((f) => f.id))
+  const faces = [...travellers, ...(household ?? []).filter((f) => !going.has(f.id))]
+  const known = new Set(faces.map((f) => f.id))
+  return [
+    { face: null, rows: open.filter((i) => i.member_id == null || (household && !known.has(i.member_id))) },
+    ...faces.map((face) => ({ face, rows: open.filter((i) => i.member_id === face.id) })),
+  ].filter((g) => g.rows.length > 0)
 }
 
 // The ONE category set — used by the Infos chips, a note's heading icon, and the
