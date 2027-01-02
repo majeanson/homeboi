@@ -34,7 +34,7 @@ jobs:
       # The reach each page showed last run: a reach flip is red only when two runs in a
       # row see it (e2e/recipe-live.spec.ts says why). The newest saved record wins.
       - name: Restore the previous run's reach
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: recipe-reach.json
           key: recipe-reach-${{ github.run_id }}
@@ -49,7 +49,7 @@ jobs:
           RECIPE_REACH_NEXT: recipe-reach.json
       - name: Save this run's reach
         if: ${{ !cancelled() && hashFiles('recipe-reach.json') != '' }}
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: recipe-reach.json
           key: recipe-reach-${{ github.run_id }}-${{ github.run_attempt }}
