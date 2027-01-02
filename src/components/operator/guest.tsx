@@ -10,7 +10,7 @@ import { settingsHref } from '../../lib/settingsNav'
 import { OperatorSection } from './OperatorSection'
 import { IntakeReview } from './IntakeReview'
 import { PostboxReview } from './PostboxReview'
-import { api, isUnauthorized } from '../../lib/api'
+import { api, isStatus, isUnauthorized } from '../../lib/api'
 import { isGuest, type GuestKind } from '../../lib/device'
 import { useWrite } from '../../lib/write'
 import { CERCLE_KEY, SHARES_KEY, HOUSEHOLD_KEY } from '../../lib/queryKeys'
@@ -600,26 +600,27 @@ const SHARE_KIND_ICON: Record<ShareKind, IconName> = {
   family: 'user-bold',
 }
 
-function ShareRows({ shares }: { shares: ShareLedgerEntry[] }) {
+// What SharedOutList hands its rows: one withdrawal at a time, and one line for how it ended.
+interface RowsWithdraw {
+  busy: boolean
+  withdraw: (send: () => Promise<unknown>, key: readonly string[], done: 'revoked' | null) => Promise<void>
+}
+
+function ShareRows({ shares, busy, withdraw }: { shares: ShareLedgerEntry[] } & RowsWithdraw) {
   const t = useT()
   const { lang } = useLang()
-  const qc = useQueryClient()
   const confirm = useConfirm()
-  const [busyId, setBusyId] = useState<string | null>(null)
   if (shares.length === 0) return null
   const loc = lang === 'fr' ? 'fr-CA' : 'en-CA'
 
   async function revoke(id: string) {
     if (!(await confirm({ message: t.shareLink.revokeConfirm, confirmLabel: t.shareLink.revoke, tone: 'danger' }))) return
-    setBusyId(id)
-    try {
-      await revokeShare(id)
-      await qc.invalidateQueries({ queryKey: SHARES_KEY })
-    } catch {
-      /* the refetch reconciles — leave the row */
-    } finally {
-      setBusyId(null)
-    }
+    // A 404 = the copy is already gone, which is what was asked: the refetch drops the row.
+    const send = () =>
+      revokeShare(id).catch((err: unknown) => {
+        if (!isStatus(err, 404)) throw err
+      })
+    await withdraw(send, SHARES_KEY, null)
   }
 
   return (
@@ -638,7 +639,7 @@ function ShareRows({ shares }: { shares: ShareLedgerEntry[] }) {
                 </span>
               )}
             </span>
-            <button type="button" className="btn btn--ghost mono" disabled={busyId === s.id} onClick={() => void revoke(s.id)}>
+            <button type="button" className="btn btn--ghost mono" disabled={busy} onClick={() => void revoke(s.id)}>
               <InlineIcon name="x-bold" /> {t.shareLink.revoke}
             </button>
           </li>
@@ -660,13 +661,10 @@ interface GuestLinkRow {
   expires_at: number
 }
 
-function LinkRows({ links }: { links: GuestLinkRow[] }) {
+function LinkRows({ links, busy, withdraw }: { links: GuestLinkRow[] } & RowsWithdraw) {
   const t = useT()
   const { lang } = useLang()
-  const qc = useQueryClient()
   const confirm = useConfirm()
-  const [busyId, setBusyId] = useState<string | null>(null)
-  const [revoked, setRevoked] = useState(false)
   if (links.length === 0) return null
   const loc = lang === 'fr' ? 'fr-CA' : 'en-CA'
   const kindLabel = (k: GuestKind) => t.guest[KINDS.find((x) => x.kind === k)?.labelKey ?? 'kindShowcase']
@@ -676,16 +674,7 @@ function LinkRows({ links }: { links: GuestLinkRow[] }) {
     // in this codebase; an ordinary time-boxed link keeps the old one-tap revoke.
     if (standing && !(await confirm({ message: t.guest.revokeStandingConfirm, confirmLabel: t.guest.revoke, tone: 'danger' })))
       return
-    setBusyId(id)
-    try {
-      await api('guest-links', { method: 'POST', body: { revokeId: id } })
-      setRevoked(true)
-      await qc.invalidateQueries({ queryKey: GUEST_LINKS_KEY })
-    } catch {
-      /* the list refetch reconciles — leave the row */
-    } finally {
-      setBusyId(null)
-    }
+    await withdraw(() => api('guest-links', { method: 'POST', body: { revokeId: id } }), GUEST_LINKS_KEY, 'revoked')
   }
   return (
     <>
@@ -716,18 +705,13 @@ function LinkRows({ links }: { links: GuestLinkRow[] }) {
             <button
               type="button"
               className="btn btn--ghost mono"
-              disabled={busyId === l.id}
+              disabled={busy}
               onClick={() => void revoke(l.id, !!l.standing)}
             >
               <InlineIcon name="x-bold" /> {t.guest.revoke}
             </button>
           </li>
         ))}
-      {revoked && (
-        <li>
-          <StatusMessage tone="success">{t.guest.revoked}</StatusMessage>
-        </li>
-      )}
     </>
   )
 }
@@ -740,8 +724,15 @@ function LinkRows({ links }: { links: GuestLinkRow[] }) {
 // Nothing shared renders nothing, but only once BOTH reads have said so: a failed one used
 // to look the same, and hid a live link together with its « Révoquer » (2026-12-26). The two
 // reads share one wait and one retry, which asks again only for what failed.
+//
+// A withdrawal that failed says so, network down included: both catches were empty, and the
+// button simply came back while the link still opened (2027-01-01). Online-only on purpose:
+// a revoke queued in the outbox would look done while the link is still alive.
 function SharedOutList() {
   const t = useT()
+  const qc = useQueryClient()
+  const [busy, setBusy] = useState(false)
+  const [outcome, setOutcome] = useState<'revoked' | 'failed' | null>(null)
   const linksQ = useQuery({ queryKey: GUEST_LINKS_KEY, queryFn: () => api<{ links: GuestLinkRow[] }>('guest-links') })
   const sharesQ = useShares()
   const links = linksQ.data?.links ?? []
@@ -751,6 +742,24 @@ function SharedOutList() {
   const retry = () => failed.forEach((q) => void q.refetch())
   const wait = missing.length > 0 ? loadStateOf({ data: undefined, isError: failed.length > 0, refetch: retry }, { shape: 'row', count: 1 }) : null
   const hasRows = links.length > 0 || shares.length > 0
+  // The last row takes its line with it: a link minted later must not open on « Lien révoqué ».
+  useEffect(() => {
+    if (!hasRows) setOutcome(null)
+  }, [hasRows])
+  const withdraw: RowsWithdraw['withdraw'] = async (send, key, done) => {
+    setBusy(true)
+    setOutcome(null)
+    try {
+      await send()
+      setOutcome(done)
+      await qc.invalidateQueries({ queryKey: key })
+    } catch (err) {
+      // A 401 stays quiet: the auth-lost path owns that screen (lib/writeFailed).
+      if (!isUnauthorized(err)) setOutcome('failed')
+    } finally {
+      setBusy(false)
+    }
+  }
   if (!wait && !hasRows) return null
   return (
     <div className="operator__guest-links">
@@ -758,10 +767,12 @@ function SharedOutList() {
       <p className="operator__hint mono">{t.guest.sharedOutHint}</p>
       {hasRows && (
         <ul className="operator__list meal-slots">
-          <LinkRows links={links} />
-          <ShareRows shares={shares} />
+          <LinkRows links={links} busy={busy} withdraw={withdraw} />
+          <ShareRows shares={shares} busy={busy} withdraw={withdraw} />
         </ul>
       )}
+      {outcome === 'revoked' && <StatusMessage tone="success">{t.guest.revoked}</StatusMessage>}
+      {outcome === 'failed' && <StatusMessage tone="error">{t.common.saveFailed}</StatusMessage>}
       {wait}
     </div>
   )

@@ -806,6 +806,103 @@ test.describe('config-panels-system', () => {
     expect(JSON.parse(req.postData() || '{}')).toMatchObject({ revokeId: 'l1' })
   })
 
+  // A withdrawal that failed used to say nothing: the button came back and the link still
+  // opened (2027-01-01). `answer.next` is what the next withdrawal gets.
+  async function sharedOut(page: Page, first: number | 'abort') {
+    const answer = { next: first }
+    let links = ['Mamie', 'Voisine'].map((label, i) => ({ id: `l${i + 1}`, kind: 'sitter', target_key: null, standing: 0, label, created_at: BASE, expires_at: BASE + 86_400 }))
+    let shares = [{ id: 's1', kind: 'recipe', label: 'Pâté chinois', createdAt: BASE, expiresAt: null }]
+    for (const path of ['guest-links', 'share']) {
+      await page.route(
+        (url) => url.pathname === `/api/${path}`,
+        (route) => {
+          const req = route.request()
+          if (req.method() === 'GET') return route.fulfill({ json: path === 'share' ? { shares } : { links } })
+          if (answer.next === 'abort') return route.abort('internetdisconnected')
+          const { id, revokeId } = req.postDataJSON() as { id?: string; revokeId?: string }
+          // 404 = someone else already withdrew it: it is gone from the next read too.
+          if (answer.next === 200 || answer.next === 404) {
+            links = links.filter((l) => l.id !== revokeId)
+            shares = shares.filter((s) => s.id !== id)
+          }
+          return route.fulfill({ status: answer.next, json: answer.next === 200 ? { ok: true } : { error: 'panne' } })
+        },
+      )
+    }
+    await page.goto('/settings?tab=settings&focus=guestLinks')
+    const list = page.locator('.operator__guest-links')
+    const row = (label: string) => list.locator('li', { hasText: label })
+    const button = (label: string) => row(label).getByRole('button', { name: 'Révoquer' })
+    const failed = list.getByRole('alert').filter({ hasText: 'Pas enregistré — réessaie.' })
+    const revoked = list.getByText('Lien révoqué')
+    const confirm = () => page.locator('.confirm').getByRole('button', { name: 'Révoquer' }).click()
+    await expect(button('Mamie')).toBeVisible({ timeout: 15_000 })
+    await expect(button('Pâté chinois')).toBeVisible()
+    return { answer, list, row, button, failed, revoked, confirm }
+  }
+
+  for (const [what, how] of [['a 500', 500], ['no network', 'abort']] as const) {
+    test(`a guest link whose revoke meets ${what} says so, and the retry works`, async ({ page }) => {
+      const s = await sharedOut(page, how)
+      await s.button('Mamie').click()
+      await expect(s.failed).toBeVisible()
+      await expect(s.list.getByText('panne')).toHaveCount(0)
+      await expect(s.revoked).toHaveCount(0)
+      await expect(s.button('Mamie')).toBeEnabled()
+      s.answer.next = 200
+      await s.button('Mamie').click()
+      await expect(s.revoked).toBeVisible()
+      await expect(s.failed).toHaveCount(0)
+      await expect(s.row('Mamie')).toHaveCount(0)
+    })
+  }
+
+  test('« Lien révoqué » does not outlive a second revoke that failed', async ({ page }) => {
+    const s = await sharedOut(page, 200)
+    await s.button('Mamie').click()
+    await expect(s.revoked).toBeVisible()
+    await expect(s.row('Mamie')).toHaveCount(0)
+    s.answer.next = 500
+    await s.button('Voisine').click()
+    await expect(s.failed).toBeVisible()
+    await expect(s.revoked).toHaveCount(0)
+    await expect(s.button('Voisine')).toBeEnabled()
+  })
+
+  test('a shared copy whose withdrawal fails says so, and its row stays', async ({ page }) => {
+    const s = await sharedOut(page, 500)
+    await s.button('Pâté chinois').click()
+    await s.confirm()
+    await expect(s.failed).toBeVisible()
+    await expect(s.list.getByText('panne')).toHaveCount(0)
+    await expect(s.button('Pâté chinois')).toBeEnabled()
+  })
+
+  test('a shared copy already gone (404) leaves the list without an error', async ({ page }) => {
+    const s = await sharedOut(page, 404)
+    await s.button('Pâté chinois').click()
+    await s.confirm()
+    await expect(s.row('Pâté chinois')).toHaveCount(0)
+    await expect(s.button('Mamie')).toBeEnabled()
+    await expect(s.failed).toHaveCount(0)
+  })
+
+  for (const width of [320, 390, 820]) {
+    test(`the failed-revoke line fits at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      const s = await sharedOut(page, 500)
+      await s.button('Mamie').click()
+      await expect(s.failed).toBeVisible()
+      const line = await boxOf(s.failed)
+      const list = await boxOf(s.list)
+      expect(line.x).toBeGreaterThanOrEqual(list.x - 1)
+      expect(line.x + line.width).toBeLessThanOrEqual(Math.min(width, list.x + list.width + 1))
+      // The box is as wide as its column whatever it holds: the words must fit inside it.
+      expect(await s.failed.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+    })
+  }
+
   test('the sitter info block patches household with the typed fields', async ({ page }) => {
     // The block seeds itself from a mount fetch, so wait for that to land before
     // typing: the field must hold what we typed at the moment we save, not whatever
